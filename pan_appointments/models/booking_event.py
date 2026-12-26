@@ -116,7 +116,7 @@ class AppointmentBooking(models.Model):
                 booking.with_context(pan_appointment_import=True).write(
                     {"start": start, "stop": stop}
                 )
-                booking._tell_change(before != (start, stop), state)
+                booking._tell_change(before != (start, stop), state, booking.user_id)
             else:
                 booking.with_context(pan_from_event=True).write(
                     {"start": start, "stop": stop}

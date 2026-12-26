@@ -51,7 +51,8 @@ def naive(moment):
 
 
 def valid_tz(name):
-    return name if name in pytz.all_timezones_set else None
+    known = isinstance(name, str) and name in pytz.all_timezones_set
+    return name if known else None
 
 
 def merge(intervals):

@@ -73,6 +73,9 @@ class AppointmentBooking(models.Model):
             ids = kind._get_free_people(
                 people, agenda, self.start, self.stop, self.places
             )
+            if not ids and self.stop <= fields.Datetime.now():
+                # Over already: it is put in afterwards
+                ids = people.ids[:1]
             if not ids:
                 raise SlotTaken(self.env._("Nobody is free at that time."))
             self.user_id = kind._pick_person(ids, self.start)

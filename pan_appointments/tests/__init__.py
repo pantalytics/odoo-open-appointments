@@ -1,0 +1,11 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from . import test_booking
+from . import test_calendar
+from . import test_concurrent
+from . import test_mail
+from . import test_online
+from . import test_people
+from . import test_resources
+from . import test_rights
+from . import test_times

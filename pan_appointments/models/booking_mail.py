@@ -3,7 +3,6 @@
 import base64
 
 from odoo import models
-from odoo.tools import is_html_empty
 
 
 class AppointmentBooking(models.Model):
@@ -72,18 +71,32 @@ class AppointmentBooking(models.Model):
             colleagues -= self.env.user.partner_id
         return colleagues - self.partner_id
 
-    def _notify_colleagues(self, news):
+    def _tell_other_person(self, before, told):
+        """Who it was with, and who it is with now. ``told``: they get the news of the move already."""
         self.ensure_one()
-        for colleague in self._get_colleagues():
+        booking = self.sudo()
+        me = self.env.user.partner_id
+        booking._notify(before.partner_id - me, "other")
+        if not told and self.state in ("request", "booked"):
+            booking._notify(self.user_id.partner_id - me, self.state)
+
+    def _notify_colleagues(self, news):
+        self._notify(self._get_colleagues(), news)
+
+    def _notify(self, colleagues, news):
+        self.ensure_one()
+        for colleague in colleagues:
             user = colleague.user_ids.filtered(lambda u: not u.share)[:1]
             lang = colleague.lang or self.env.lang or "en_US"
             booking = self.with_context(lang=lang)
-            titles = {
-                "request": self.with_context(lang=lang).env._("To confirm: %s"),
-                "booked": self.with_context(lang=lang).env._("New appointment: %s"),
-                "moved": self.with_context(lang=lang).env._("Moved: %s"),
-                "cancelled": self.with_context(lang=lang).env._("Cancelled: %s"),
-            }
+            _ = booking.env._
+            title = {
+                "request": _("To confirm: %s", booking.display_name),
+                "booked": _("New appointment: %s", booking.display_name),
+                "moved": _("Moved: %s", booking.display_name),
+                "cancelled": _("Cancelled: %s", booking.display_name),
+                "other": _("With somebody else: %s", booking.display_name),
+            }[news]
             tz = user.tz or self.type_id.tz
             body = self.env["ir.qweb"]._render(
                 "pan_appointments.colleague_message",
@@ -97,7 +110,7 @@ class AppointmentBooking(models.Model):
             )
             booking.message_notify(
                 partner_ids=colleague.ids,
-                subject=titles[news] % booking.display_name,
+                subject=title,
                 body=body,
                 email_layout_xmlid="mail.mail_notification_light",
                 email_from=self._get_sender(),
@@ -110,6 +123,3 @@ class AppointmentBooking(models.Model):
         """The company, as what a customer types is never the sender of a mail."""
         self.ensure_one()
         return self.company_id.email_formatted or self.env.user.email_formatted
-
-    def _has_confirmation(self):
-        return not is_html_empty(self.type_id.message_confirmation)

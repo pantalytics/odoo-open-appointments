@@ -287,10 +287,12 @@ class AppointmentBooking(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        for vals in vals_list:
-            vals["token"] = secrets.token_urlsafe(24)
+        vals_list = [{**v, "token": secrets.token_urlsafe(24)} for v in vals_list]
         bookings = super(
-            AppointmentBooking, self.with_context(mail_create_nosubscribe=True)
+            AppointmentBooking,
+            self.with_context(
+                mail_create_nosubscribe=True, mail_auto_subscribe_no_notify=True
+            ),
         ).create(vals_list)
         if self._is_importing():
             return bookings.with_env(self.env)
@@ -308,6 +310,8 @@ class AppointmentBooking(models.Model):
                 b.type_id.id != vals["type_id"] for b in self
             ):
                 raise UserError(self.env._("Make a new appointment for another type."))
+        # Who gets it is told by us, with the time and the customer
+        self = self.with_context(mail_auto_subscribe_no_notify=True)
         if self._is_importing() or self.env.context.get("pan_raw") is RAW:
             return super().write(vals)
         if "start" in vals and not vals.get("stop"):
@@ -336,20 +340,24 @@ class AppointmentBooking(models.Model):
         } & vals.keys():  # fmt: skip
             return result
         for booking in self:
-            start, stop, state, _person = before[booking]
+            start, stop, state, person = before[booking]
             if "places" in vals and booking.line_ids and "resource_ids" not in vals:
                 booking._set_lines(booking.line_ids.resource_id)
             if booking.state in HOLDING:
                 booking._check_free()
             booking._sync_event()
-            booking._tell_change((start, stop) != (booking.start, booking.stop), state)
+            booking._tell_change(
+                (start, stop) != (booking.start, booking.stop), state, person
+            )
         return result
 
-    def _tell_change(self, moved, state):
+    def _tell_change(self, moved, state, person):
         """One mail for one change: what is over, and coming or not coming, is no news for the customer."""
         self.ensure_one()
         if self.stop <= fields.Datetime.now():
             return
+        if person != self.user_id and state in OPEN:
+            self._tell_other_person(person, moved)
         if self.state == "cancelled" != state:
             self._tell("cancelled")
         elif self.state == "booked" and state in ("request", "cancelled"):
@@ -359,12 +367,19 @@ class AppointmentBooking(models.Model):
         elif moved and self.state in OPEN:
             self._tell("moved")
 
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_coming(self):
+        """The mail about it would be deleted along with it, before it is sent."""
+        now = fields.Datetime.now()
+        if any(b.state in OPEN and b.stop > now for b in self):
+            raise UserError(
+                self.env._(
+                    "Cancel the appointment first, so that the customer is told."
+                )
+            )
+
     def unlink(self):
-        """The meeting goes with it. Who has an appointment that is still to come is told."""
-        coming = self.filtered(
-            lambda b: b.state in OPEN and b.stop > fields.Datetime.now()
-        )
-        coming.write({"state": "cancelled"})
+        """The meeting goes with it."""
         events = self.sudo().event_id.with_context(pan_from_booking=True)
         result = super().unlink()
         events.exists().unlink()

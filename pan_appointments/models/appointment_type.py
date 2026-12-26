@@ -221,12 +221,20 @@ class AppointmentType(models.Model):
             if kind.start_datetime >= kind.end_datetime:
                 raise ValidationError(self.env._("The period ends before it starts."))
 
-    @api.constrains("is_published")
-    def _check_publish(self):
-        # Rights: a user makes own types to share by link, only an administrator puts one on the page
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._check_publish(vals_list)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._check_publish([vals])
+        return super().write(vals)
+
+    def _check_publish(self, vals_list):
+        """A user makes types of their own to share by link, only an administrator puts one on the page."""
         if (
-            not self.env.su
-            and any(self.mapped("is_published"))
+            any(vals.get("is_published") for vals in vals_list)
+            and not self.env.su
             and not self.env.user.has_group("pan_appointments.group_manager")
         ):
             raise UserError(self.env._("Only an administrator can publish."))
