@@ -3,6 +3,8 @@
 from collections import defaultdict
 from datetime import timedelta
 
+import pytz
+
 from odoo import fields, models
 
 from ..tools import (
@@ -358,8 +360,9 @@ class AppointmentResource(models.Model):
                 )
                 continue
             if calendar:
+                # On the clock of the hours. A resource has one of its own that nobody sees or chose
                 intervals = calendar._work_intervals_batch(
-                    first, last, resource.resource_id
+                    first, last, resource.resource_id, tz=pytz.timezone(calendar.tz)
                 )[resource.resource_id.id]
                 hours = merge((naive(i[0]), naive(i[1])) for i in intervals)
                 closed[resource.id] = invert(hours, start, stop)

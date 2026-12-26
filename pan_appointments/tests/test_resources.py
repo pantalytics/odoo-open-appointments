@@ -200,6 +200,7 @@ class TestResources(AppointmentCase):
                 {"name": "x", "dayofweek": "1", "hour_from": 10, "hour_to": 12, "day_period": "morning"})]}
         )  # fmt: skip
         self.tables.resource_calendar_id = calendar
+        self.tables.resource_id.tz = "America/New_York"
         self.assertEqual(self._starts(self.lunch), ["02 10:00", "02 11:00"])
         self.assertFalse(self._starts(self.lunch, first=at(3, 0), last=at(4, 0)))
 
