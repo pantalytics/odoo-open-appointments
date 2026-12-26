@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <data noupdate="1">
+    <record id="mail_request" model="mail.template">
+        <field name="name">Appointment: Requested</field>
+        <field name="model_id" ref="model_pan_appointment_booking" />
+        <field name="subject">Request received: {{ object.type_id.name }} {{ object.when }}</field>
+        <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+        <field name="reply_to">{{ (object.user_id or object.type_id.user_id).email_formatted or object.company_id.email_formatted }}</field>
+        <field name="lang">{{ object._get_lang() }}</field>
+        <field name="use_default_to" eval="False" />
+        <field name="auto_delete" eval="False" />
+        <field name="body_html" type="html">
+<div>
+    <p>Hello<t t-if="not ctx.get('pan_guest')"> <t t-out="object.contact_name or ''">Ann Smith</t></t>,</p>
+    <p>We have received your request. You get another email once it is confirmed.</p>
+    <t t-call="pan_appointments.mail_details" />
+    <p t-if="not ctx.get('pan_guest')" style="margin: 16px 0;">
+        <a t-att-href="object.url" style="background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;">View Appointment</a>
+    </p>
+    <p><t t-out="object.company_id.name or ''">My Company</t></p>
+</div>
+        </field>
+    </record>
+    <record id="mail_booked" model="mail.template">
+        <field name="name">Appointment: Booked</field>
+        <field name="model_id" ref="model_pan_appointment_booking" />
+        <field name="subject">Booked: {{ object.type_id.name }} {{ object.when }}</field>
+        <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+        <field name="reply_to">{{ (object.user_id or object.type_id.user_id).email_formatted or object.company_id.email_formatted }}</field>
+        <field name="lang">{{ object._get_lang() }}</field>
+        <field name="use_default_to" eval="False" />
+        <field name="auto_delete" eval="False" />
+        <field name="body_html" type="html">
+<div>
+    <p>Hello<t t-if="not ctx.get('pan_guest')"> <t t-out="object.contact_name or ''">Ann Smith</t></t>,</p>
+    <p>Your appointment is booked.</p>
+    <t t-call="pan_appointments.mail_details" />
+    <div t-if="not is_html_empty(object.type_id.message_confirmation)" t-out="object.type_id.message_confirmation" />
+    <p t-if="not ctx.get('pan_guest')" style="margin: 16px 0;">
+        <a t-att-href="object.url" style="background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;">Move or Cancel</a>
+    </p>
+    <p><t t-out="object.company_id.name or ''">My Company</t></p>
+</div>
+        </field>
+    </record>
+    <record id="mail_moved" model="mail.template">
+        <field name="name">Appointment: Moved</field>
+        <field name="model_id" ref="model_pan_appointment_booking" />
+        <field name="subject">Moved: {{ object.type_id.name }} {{ object.when }}</field>
+        <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+        <field name="reply_to">{{ (object.user_id or object.type_id.user_id).email_formatted or object.company_id.email_formatted }}</field>
+        <field name="lang">{{ object._get_lang() }}</field>
+        <field name="use_default_to" eval="False" />
+        <field name="auto_delete" eval="False" />
+        <field name="body_html" type="html">
+<div>
+    <p>Hello<t t-if="not ctx.get('pan_guest')"> <t t-out="object.contact_name or ''">Ann Smith</t></t>,</p>
+    <p>Your appointment has a new time.</p>
+    <t t-call="pan_appointments.mail_details" />
+    <p t-if="not ctx.get('pan_guest')" style="margin: 16px 0;">
+        <a t-att-href="object.url" style="background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;">Move or Cancel</a>
+    </p>
+    <p><t t-out="object.company_id.name or ''">My Company</t></p>
+</div>
+        </field>
+    </record>
+    <record id="mail_cancelled" model="mail.template">
+        <field name="name">Appointment: Cancelled</field>
+        <field name="model_id" ref="model_pan_appointment_booking" />
+        <field name="subject">Cancelled: {{ object.type_id.name }} {{ object.when }}</field>
+        <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+        <field name="reply_to">{{ (object.user_id or object.type_id.user_id).email_formatted or object.company_id.email_formatted }}</field>
+        <field name="lang">{{ object._get_lang() }}</field>
+        <field name="use_default_to" eval="False" />
+        <field name="auto_delete" eval="False" />
+        <field name="body_html" type="html">
+<div>
+    <p>Hello<t t-if="not ctx.get('pan_guest')"> <t t-out="object.contact_name or ''">Ann Smith</t></t>,</p>
+    <p>Your appointment is cancelled.</p>
+    <t t-call="pan_appointments.mail_details" />
+    <p t-if="object.cancel_reason" style="white-space: pre-line;"><t t-out="object.cancel_reason">We are closed that day.</t></p>
+    <p t-if="not ctx.get('pan_guest')" style="margin: 16px 0;">
+        <a t-att-href="object.url" style="background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;">View Appointment</a>
+    </p>
+    <p><t t-out="object.company_id.name or ''">My Company</t></p>
+</div>
+        </field>
+    </record>
+    <record id="mail_reminder" model="mail.template">
+        <field name="name">Appointment: Reminder</field>
+        <field name="model_id" ref="model_pan_appointment_booking" />
+        <field name="subject">Reminder: {{ object.type_id.name }} {{ object.when }}</field>
+        <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
+        <field name="reply_to">{{ (object.user_id or object.type_id.user_id).email_formatted or object.company_id.email_formatted }}</field>
+        <field name="lang">{{ object._get_lang() }}</field>
+        <field name="use_default_to" eval="False" />
+        <field name="auto_delete" eval="False" />
+        <field name="body_html" type="html">
+<div>
+    <p>Hello<t t-if="not ctx.get('pan_guest')"> <t t-out="object.contact_name or ''">Ann Smith</t></t>,</p>
+    <p>This is a reminder of your appointment.</p>
+    <t t-call="pan_appointments.mail_details" />
+    <div t-if="not is_html_empty(object.type_id.message_confirmation)" t-out="object.type_id.message_confirmation" />
+    <p t-if="not ctx.get('pan_guest')" style="margin: 16px 0;">
+        <a t-att-href="object.url" style="background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;">Move or Cancel</a>
+    </p>
+    <p><t t-out="object.company_id.name or ''">My Company</t></p>
+</div>
+        </field>
+    </record>
+    </data>
+
+    <template id="mail_details">
+        <table style="border-collapse: collapse;">
+            <tr>
+                <td style="padding: 4px 16px 4px 0; color: #676F7B; vertical-align: top;">What</td>
+                <td style="padding: 4px 0;"><b t-out="object.type_id.name" /></td>
+            </tr>
+            <tr>
+                <td style="padding: 4px 16px 4px 0; color: #676F7B; vertical-align: top;">When</td>
+                <td style="padding: 4px 0;">
+                    <b t-out="object.when" />
+                    <div t-if="not object.type_id.hide_timezone" style="color: #676F7B; font-size: 12px;" t-out="object.tz" />
+                </td>
+            </tr>
+            <tr t-if="object.user_id">
+                <td style="padding: 4px 16px 4px 0; color: #676F7B; vertical-align: top;">With</td>
+                <td style="padding: 4px 0;" t-out="object.user_id.name" />
+            </tr>
+            <tr t-if="object.type_id.manage_capacity">
+                <td style="padding: 4px 16px 4px 0; color: #676F7B; vertical-align: top;">People</td>
+                <td style="padding: 4px 0;" t-out="object.places" />
+            </tr>
+            <tr t-if="object.type_id._get_location()">
+                <td style="padding: 4px 16px 4px 0; color: #676F7B; vertical-align: top;">Where</td>
+                <td style="padding: 4px 0;" t-out="object.type_id._get_location()" />
+            </tr>
+            <tr t-if="object.state == 'booked' and object.event_id.videocall_location">
+                <td style="padding: 4px 16px 4px 0; color: #676F7B; vertical-align: top;">Video Call</td>
+                <td style="padding: 4px 0;"><a t-att-href="object.event_id.videocall_location" t-out="object.event_id.videocall_location" /></td>
+            </tr>
+        </table>
+    </template>
+
+    <template id="colleague_message">
+        <div>
+            <table style="border-collapse: collapse;">
+                <tr><td style="padding: 4px 16px 4px 0; color: #676F7B;">When</td><td><b t-out="when" /> (<t t-out="tz" />)</td></tr>
+                <tr><td style="padding: 4px 16px 4px 0; color: #676F7B;">Customer</td><td t-out="booking.contact_name" /></tr>
+                <tr t-if="booking.email"><td style="padding: 4px 16px 4px 0; color: #676F7B;">Email</td><td t-out="booking.email" /></tr>
+                <tr t-if="booking.phone"><td style="padding: 4px 16px 4px 0; color: #676F7B;">Phone</td><td t-out="booking.phone" /></tr>
+                <tr t-if="booking.line_ids"><td style="padding: 4px 16px 4px 0; color: #676F7B;">Resources</td><td t-out="', '.join(booking.line_ids.resource_id.mapped('name'))" /></tr>
+                <tr t-if="booking.places &gt; 1"><td style="padding: 4px 16px 4px 0; color: #676F7B;">People</td><td t-out="booking.places" /></tr>
+                <tr t-if="booking.cancel_reason and booking.state == 'cancelled'"><td style="padding: 4px 16px 4px 0; color: #676F7B;">Reason</td><td t-out="booking.cancel_reason" /></tr>
+            </table>
+        </div>
+    </template>
+</odoo>

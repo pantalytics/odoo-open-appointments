@@ -1,0 +1,314 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+import uuid
+from datetime import timedelta
+
+from odoo import fields, http
+from odoo.http import request
+
+from ..models.booking_places import SlotTaken
+from ..tools import day_start, to_local
+from .common import Access, clean, to_int, to_moment
+from .main import AppointmentController
+
+ONE_MINUTE = timedelta(minutes=1)
+
+
+class BookingController(Access, http.Controller):
+    """Booking a time, and what the customer does with it afterwards."""
+
+    @http.route(
+        "/appointments/<int:type_id>/details",
+        type="http",
+        auth="public",
+        website=True,
+        sitemap=False,
+    )
+    def details(self, type_id, start=None, invite=None, **kwargs):
+        kind, link = self._get_type(type_id, invite)
+        moment = to_moment(start)
+        if not moment or self._is_abroad(kind):
+            return request.redirect(
+                f"/appointments/{type_id}?invite={link.token or ''}"
+            )
+        user = request.env.user
+        filled = {}
+        if not user._is_public():
+            filled = {
+                "name": user.partner_id.name,
+                "email": user.partner_id.email,
+                "phone": user.partner_id.phone,
+            }
+        return self._render_details(kind, link, moment, kwargs, filled)
+
+    def _render_details(self, kind, link, start, post, filled, errors=None, taken=None):
+        """The form. After an error with everything as it was, and other times when this one is taken."""
+        tz = self._get_tz(kind, post.get("tz"))
+        places = min(
+            max(to_int(post.get("places"), 1), 1),
+            self._get_max_places(kind, link),
+        )
+        chosen = self._get_who(kind, link, post.get("who"))
+        others = []
+        if taken:
+            day = to_local(start, tz).date()
+            free = kind._get_free(
+                day_start(day, tz),
+                day_start(day + timedelta(days=1), tz),
+                chosen,
+                places,
+            )
+            others = [
+                (s.strftime("%Y-%m-%dT%H:%M"), self._format(kind, s, e, tz))
+                for s, e, _ids in free
+            ]
+        stop = next(
+            (
+                e
+                for s, e, _ids in kind._get_free(
+                    start, start + ONE_MINUTE, chosen, places
+                )
+            ),
+            None,
+        )
+        if not stop and not taken:
+            return request.redirect(
+                f"/appointments/{kind.id}?invite={link.token or ''}&tz={tz}&taken=1"
+            )
+        response = request.render(
+            "pan_appointments.details_page",
+            {
+                "kind": kind,
+                "company": kind._get_company(),
+                "invite": link.token or "",
+                "start": start.strftime("%Y-%m-%dT%H:%M"),
+                "when": stop and self._format(kind, start, stop, tz),
+                "tz": tz,
+                "places": places,
+                "who": to_int(post.get("who")) if kind.assign != "auto" else 0,
+                "chosen": chosen if kind.assign != "auto" and post.get("who") else None,
+                "location": kind._get_location(),
+                "questions": kind.question_ids.filtered("active"),
+                "key": clean(post.get("key")) or uuid.uuid4().hex,
+                "filled": filled,
+                "answers": {
+                    name: request.httprequest.form.getlist(name)
+                    for name in request.httprequest.form
+                    if name.startswith("question_")
+                },
+                "errors": errors or {},
+                "taken": taken,
+                "others": others,
+            },
+        )
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    def _format(self, kind, start, stop, tz):
+        booking = kind.env["pan.appointment.booking"].new(
+            {"type_id": kind.id, "start": start, "stop": stop}
+        )
+        return booking._format_when(tz, request.env.lang)
+
+    @http.route(
+        "/appointments/<int:type_id>/book",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        website=True,
+        sitemap=False,
+        captcha="pan_appointment",
+    )
+    def book(self, type_id, start=None, invite=None, key=None, **post):
+        kind, link = self._get_type(type_id, invite)
+        moment = to_moment(start)
+        Booking = kind.env["pan.appointment.booking"].sudo()
+        key = clean(key, 64)
+        done = Booking.search([("key", "=", key)], limit=1) if key else Booking
+        if done:
+            # Pressed twice, or sent again after a bad connection
+            return request.redirect(f"/appointments/booking/{done.token}?new=1")
+        if not moment or not key or self._is_abroad(kind) or post.get("website"):
+            # The last one is a field nobody sees: only a robot fills it in
+            return request.redirect(
+                f"/appointments/{type_id}?invite={link.token or ''}"
+            )
+        post["key"] = key
+        values, guests, answers, errors = self._read_form(kind, post)
+        if errors:
+            return self._render_details(kind, link, moment, post, post, errors)
+        tz = self._get_tz(kind, post.get("tz"))
+        partner = self._find_partner(values, tz)
+        if self._is_over_limit(kind, partner):
+            errors["email"] = request.env._(
+                "You have appointments already. Move or cancel one of them first."
+            )
+            return self._render_details(kind, link, moment, post, post, errors)
+        places = min(
+            max(to_int(post.get("places"), 1), 1), self._get_max_places(kind, link)
+        )
+        who = self._get_who(kind, link, post.get("who"))
+        try:
+            with request.env.cr.savepoint():
+                booking = Booking._book_online(
+                    kind,
+                    moment,
+                    who,
+                    places,
+                    {
+                        **values,
+                        "partner_id": partner.id,
+                        "guest_ids": [
+                            (4, self._find_partner({"email": g}, tz).id) for g in guests
+                        ],
+                        "answer_ids": [(0, 0, a) for a in answers],
+                        "invite_id": link.id,
+                        "tz": tz,
+                        "lang": request.env.lang,
+                        "key": key,
+                    },
+                )
+        except SlotTaken as error:
+            return self._render_details(
+                kind, link, moment, post, post, taken=error.args[0]
+            )
+        return request.redirect(f"/appointments/booking/{booking.token}?new=1")
+
+    def _is_over_limit(self, kind, partner):
+        if not kind.customer_limit:
+            return False
+        kind.env["pan.appointment.lock"].sudo()._take([f"partner-{partner.id}"])
+        coming = (
+            kind.env["pan.appointment.booking"]
+            .sudo()
+            .search_count(
+                [
+                    ("type_id", "=", kind.id),
+                    ("partner_id", "=", partner.id),
+                    ("state", "in", ("request", "booked")),
+                    ("stop", ">", fields.Datetime.now()),
+                ]
+            )
+        )
+        return coming >= kind.customer_limit
+
+    # Afterwards. Only a button changes something: mail programs open every link by themselves
+
+    @http.route(
+        "/appointments/booking/<string:token>",
+        type="http",
+        auth="public",
+        website=True,
+        sitemap=False,
+    )
+    def booking(self, token, new=None, late=None, **kwargs):
+        booking = self._get_booking(token)
+        return self._private(
+            request.render(
+                "pan_appointments.booking_page",
+                {
+                    "booking": booking,
+                    "kind": booking.type_id,
+                    "company": booking.company_id,
+                    "when": booking._format_when(booking.tz, request.env.lang),
+                    "location": booking.type_id._get_location(),
+                    "can_change": booking._can_change(),
+                    "contact": booking.user_id or booking.type_id.user_id,
+                    "new": new,
+                    "late": late,
+                },
+            )
+        )
+
+    def _private(self, response):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "same-origin"
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+        return response
+
+    @http.route(
+        "/appointments/booking/<string:token>/appointment.ics",
+        type="http",
+        auth="public",
+        sitemap=False,
+    )
+    def calendar_file(self, token, **kwargs):
+        booking = self._get_booking(token)
+        event = booking.event_id
+        ics = event and event.active and event._get_ics_file().get(event.id)
+        if not ics:
+            raise request.not_found()
+        return request.make_response(
+            ics,
+            [
+                ("Content-Type", "text/calendar; charset=utf-8"),
+                ("Content-Disposition", 'attachment; filename="appointment.ics"'),
+            ],
+        )
+
+    @http.route(
+        "/appointments/booking/<string:token>/move",
+        type="http",
+        auth="public",
+        website=True,
+        sitemap=False,
+        methods=["GET"],
+    )
+    def move(self, token, tz=None, **kwargs):
+        booking = self._get_booking(token)
+        kind = self._in_context(booking.type_id)
+        if not booking._can_change() or not kind.active:
+            return request.redirect(f"/appointments/booking/{token}?late=1")
+        return self._private(
+            AppointmentController()._render_pick(
+                kind,
+                booking.invite_id,
+                who=self._get_current(booking),
+                tz=tz or booking.tz,
+                booking=booking,
+            )
+        )
+
+    def _get_current(self, booking):
+        return booking.user_id.id or booking.line_ids.resource_id[:1].id
+
+    @http.route(
+        "/appointments/booking/<string:token>/moved",
+        type="http",
+        auth="public",
+        website=True,
+        sitemap=False,
+        methods=["POST"],
+    )
+    def moved(self, token, start=None, who=None, **kwargs):
+        booking = self._get_booking(token)
+        kind, moment = self._in_context(booking.type_id), to_moment(start)
+        if not booking._can_change() or not kind.active:
+            return request.redirect(f"/appointments/booking/{token}?late=1")
+        try:
+            if not moment:
+                raise SlotTaken("")
+            with request.env.cr.savepoint():
+                booking._move_online(
+                    moment, self._get_who(kind, booking.invite_id, who)
+                )
+        except SlotTaken:
+            return request.redirect(f"/appointments/booking/{token}/move?taken=1")
+        return request.redirect(f"/appointments/booking/{token}?new=1")
+
+    @http.route(
+        "/appointments/booking/<string:token>/cancel",
+        type="http",
+        auth="public",
+        website=True,
+        sitemap=False,
+        methods=["POST"],
+    )
+    def cancel(self, token, reason=None, **kwargs):
+        booking = self._get_booking(token)
+        if booking.state == "cancelled":
+            return request.redirect(f"/appointments/booking/{token}")
+        if not booking._can_change():
+            return request.redirect(f"/appointments/booking/{token}?late=1")
+        booking._cancel(clean(reason, 500) or False)
+        return request.redirect(f"/appointments/booking/{token}")

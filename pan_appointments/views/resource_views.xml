@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="resource_form" model="ir.ui.view">
+        <field name="name">pan.appointment.resource.form</field>
+        <field name="model">pan.appointment.resource</field>
+        <field name="arch" type="xml">
+            <form string="Resource">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
+                    <field name="active" invisible="1" />
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}" />
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1><field name="name" placeholder="e.g. Meeting Room 1" /></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="capacity" />
+                            <field name="shareable" />
+                            <field name="linked_resource_ids" widget="many2many_tags" options="{'no_create': True}" />
+                        </group>
+                        <group>
+                            <field name="resource_calendar_id" string="Working Hours" placeholder="Always available" />
+                            <field name="type_ids" widget="many2many_tags" options="{'no_create': True}" />
+                            <field name="company_id" groups="base.group_multi_company" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description" />
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="resource_list" model="ir.ui.view">
+        <field name="name">pan.appointment.resource.list</field>
+        <field name="model">pan.appointment.resource</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+                <field name="capacity" sum="Total" />
+                <field name="shareable" />
+                <field name="linked_resource_ids" widget="many2many_tags" optional="show" />
+                <field name="resource_calendar_id" optional="hide" />
+                <field name="company_id" groups="base.group_multi_company" optional="show" />
+            </list>
+        </field>
+    </record>
+    <record id="resource_kanban" model="ir.ui.view">
+        <field name="name">pan.appointment.resource.kanban</field>
+        <field name="model">pan.appointment.resource</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside><field name="image_128" widget="image" options="{'size': [48, 48]}" /></aside>
+                        <main>
+                            <field name="name" class="fw-bold" />
+                            <span>Capacity: <field name="capacity" /></span>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="resource_search" model="ir.ui.view">
+        <field name="name">pan.appointment.resource.search</field>
+        <field name="model">pan.appointment.resource</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="type_ids" />
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]" />
+            </search>
+        </field>
+    </record>
+    <record id="resource_action" model="ir.actions.act_window">
+        <field name="name">Resources</field>
+        <field name="res_model">pan.appointment.resource</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add a room, a table or anything else to book</p></field>
+    </record>
+    <record id="leave_action" model="ir.actions.act_window">
+        <field name="name">Closed</field>
+        <field name="res_model">resource.calendar.leaves</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('resource_id.resource_type', '=', 'material')]</field>
+    </record>
+</odoo>

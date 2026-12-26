@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="demo_question_topic" model="pan.appointment.question">
+        <field name="name">What is it about?</field>
+        <field name="question_type">select</field>
+        <field name="question_required" eval="True" />
+        <field name="answer_ids" eval="[Command.create({'name': 'A new project'}), Command.create({'name': 'A question'}), Command.create({'name': 'Something else'})]" />
+    </record>
+    <record id="demo_type_intro" model="pan.appointment.type">
+        <field name="name">Introduction</field>
+        <field name="duration">0.5</field>
+        <field name="is_published" eval="True" />
+        <field name="user_id" ref="base.user_admin" />
+        <field name="user_ids" eval="[Command.set([ref('base.user_admin'), ref('base.user_demo')])]" />
+        <field name="assign">time_first</field>
+        <field name="show_avatars" eval="True" />
+        <field name="question_ids" eval="[Command.set([ref('demo_question_topic')])]" />
+        <field name="slot_ids" eval="[Command.create({'weekday': str(d), 'start_hour': 9, 'end_hour': 17}) for d in range(1, 6)]" />
+    </record>
+    <record id="demo_table_1" model="pan.appointment.resource">
+        <field name="name">Table 1</field>
+        <field name="capacity">2</field>
+    </record>
+    <record id="demo_table_2" model="pan.appointment.resource">
+        <field name="name">Table 2</field>
+        <field name="capacity">4</field>
+        <field name="linked_resource_ids" eval="[Command.set([ref('demo_table_1')])]" />
+    </record>
+    <record id="demo_table_3" model="pan.appointment.resource">
+        <field name="name">Table 3</field>
+        <field name="capacity">6</field>
+    </record>
+    <record id="demo_type_table" model="pan.appointment.type">
+        <field name="name">Table for Lunch</field>
+        <field name="duration">1.5</field>
+        <field name="is_published" eval="True" />
+        <field name="user_id" ref="base.user_admin" />
+        <field name="based_on">resources</field>
+        <field name="user_ids" eval="[Command.clear()]" />
+        <field name="resource_ids" eval="[Command.set([ref('demo_table_1'), ref('demo_table_2'), ref('demo_table_3')])]" />
+        <field name="manage_capacity" eval="True" />
+        <field name="slot_ids" eval="[Command.create({'weekday': str(d), 'start_hour': 12, 'end_hour': 15}) for d in range(1, 8)]" />
+    </record>
+</odoo>

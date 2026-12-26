@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <template id="portal_home" name="Appointments on the Portal" inherit_id="portal.portal_my_home" priority="45">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_client_category_enable" t-value="True" />
+        </xpath>
+        <div id="portal_client_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/pan_appointments/static/description/icon.png'" />
+                <t t-set="title">Your Appointments</t>
+                <t t-set="url" t-value="'/my/appointments'" />
+                <t t-set="text">Move or cancel an appointment</t>
+                <t t-set="placeholder_count" t-value="'appointment_count'" />
+            </t>
+        </div>
+    </template>
+
+    <template id="portal_breadcrumbs" name="Appointments Breadcrumbs" inherit_id="portal.portal_breadcrumbs" priority="45">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'appointments'" class="breadcrumb-item active">Appointments</li>
+        </xpath>
+    </template>
+
+    <template id="my_appointments" name="My Appointments">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False" />
+            <p t-if="not bookings">You have no appointments.</p>
+            <t t-if="bookings" t-call="portal.portal_table">
+                <thead><tr><th>When</th><th>What</th><th class="text-end">Status</th></tr></thead>
+                <tbody>
+                    <tr t-foreach="bookings" t-as="booking">
+                        <td><a t-attf-href="/appointments/booking/#{booking.token}" t-out="booking._format_when(booking.tz, lang)" /></td>
+                        <td t-out="booking.type_id.name" />
+                        <td class="text-end"><span t-attf-class="badge #{'text-bg-warning' if booking.state == 'request' else 'text-bg-secondary' if booking.state == 'cancelled' else 'text-bg-success'}" t-field="booking.state" /></td>
+                    </tr>
+                </tbody>
+            </t>
+        </t>
+    </template>
+</odoo>

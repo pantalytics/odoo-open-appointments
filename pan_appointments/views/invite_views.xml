@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="invite_form" model="ir.ui.view">
+        <field name="name">pan.appointment.invite.form</field>
+        <field name="model">pan.appointment.invite</field>
+        <field name="arch" type="xml">
+            <form string="Link">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active" />
+                    <field name="active" invisible="1" />
+                    <group>
+                        <field name="url" widget="CopyClipboardChar" />
+                        <field name="short_code" />
+                        <field name="type_ids" widget="many2many_tags" options="{'no_create': True}" />
+                        <field name="choice" widget="radio" />
+                        <field name="user_ids" widget="many2many_avatar_user" options="{'no_create': True}" invisible="choice != 'some'" />
+                        <field name="resource_ids" widget="many2many_tags" options="{'no_create': True}" invisible="choice != 'some'" />
+                        <field name="booking_count" invisible="not id" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="invite_form_share" model="ir.ui.view">
+        <field name="name">pan.appointment.invite.form.share</field>
+        <field name="model">pan.appointment.invite</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Share">
+                <group>
+                    <field name="url" widget="CopyClipboardChar" />
+                    <field name="short_code" />
+                    <field name="type_ids" widget="many2many_tags" options="{'no_create': True}" />
+                    <field name="choice" widget="radio" />
+                    <field name="user_ids" widget="many2many_avatar_user" options="{'no_create': True}" invisible="choice != 'some'" />
+                    <field name="resource_ids" widget="many2many_tags" options="{'no_create': True}" invisible="choice != 'some'" />
+                </group>
+                <footer>
+                    <button special="save" string="Save" class="btn-primary" data-hotkey="q" />
+                    <button special="cancel" string="Close" class="btn-secondary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="invite_list" model="ir.ui.view">
+        <field name="name">pan.appointment.invite.list</field>
+        <field name="model">pan.appointment.invite</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="type_ids" widget="many2many_tags" />
+                <field name="url" widget="CopyClipboardChar" />
+                <field name="user_ids" widget="many2many_avatar_user" optional="show" />
+                <field name="resource_ids" widget="many2many_tags" optional="hide" />
+                <field name="booking_count" />
+            </list>
+        </field>
+    </record>
+    <record id="invite_action" model="ir.actions.act_window">
+        <field name="name">Links</field>
+        <field name="res_model">pan.appointment.invite</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Create a link to share</p></field>
+    </record>
+</odoo>

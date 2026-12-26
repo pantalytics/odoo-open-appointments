@@ -1,0 +1,40 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+{
+    "name": "Open Appointments",
+    "summary": "Customers book a time online with a person, a room or a table, and move or cancel it themselves",
+    "version": "19.0.1.0.0",
+    "category": "Services/Appointment",
+    "author": "Pantalytics B.V.",
+    "website": "https://github.com/pantalytics/odoo-open-appointments",
+    "license": "LGPL-3",
+    "depends": ["calendar", "portal", "resource"],
+    "data": [
+        "security/appointments_groups.xml",
+        "security/ir.model.access.csv",
+        "security/appointments_rules.xml",
+        "data/mail_templates.xml",
+        "wizard/cancel_views.xml",
+        "wizard/close_views.xml",
+        "views/booking_views.xml",
+        "views/question_views.xml",
+        "views/resource_views.xml",
+        "views/invite_views.xml",
+        "views/type_views.xml",
+        "views/calendar_views.xml",
+        "views/menus.xml",
+        "views/pages_pick.xml",
+        "views/pages_booking.xml",
+        "views/portal.xml",
+    ],
+    "demo": ["data/demo.xml"],
+    "assets": {
+        "web.assets_frontend": [
+            "pan_appointments/static/src/js/pick.js",
+            "pan_appointments/static/src/js/details.js",
+            "pan_appointments/static/src/scss/appointments.scss",
+        ],
+    },
+    "application": True,
+    "installable": True,
+}

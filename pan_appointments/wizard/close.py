@@ -1,0 +1,64 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo import fields, models
+from odoo.exceptions import UserError
+
+
+class AppointmentClose(models.TransientModel):
+    """Rooms or tables that cannot be booked for a while."""
+
+    _name = "pan.appointment.close"
+    _description = "Close Resources"
+
+    resource_ids = fields.Many2many(
+        "pan.appointment.resource",
+        required=True,
+        default=lambda self: (
+            self.env.context.get("active_ids")
+            if self.env.context.get("active_model") == "pan.appointment.resource"
+            else False
+        ),
+    )
+    start = fields.Datetime("From", required=True)
+    stop = fields.Datetime("Until", required=True)
+    reason = fields.Char()
+
+    def action_apply(self):
+        if self.start >= self.stop:
+            raise UserError(self.env._("It ends before it starts."))
+        self.resource_ids.check_access("write")
+        self.env["resource.calendar.leaves"].sudo().create(
+            [
+                {
+                    "name": self.reason or self.env._("Closed"),
+                    "resource_id": resource.resource_id.id,
+                    "calendar_id": resource.resource_calendar_id.id,
+                    "company_id": resource.company_id.id,
+                    "date_from": self.start,
+                    "date_to": self.stop,
+                }
+                for resource in self.resource_ids
+            ]
+        )
+        booked = self.env["pan.appointment.booking"].search(
+            [
+                ("line_ids.resource_id", "in", self.resource_ids.ids),
+                ("state", "in", ("request", "booked")),
+                ("start", "<", self.stop),
+                ("stop", ">", self.start),
+            ]
+        )
+        if not booked:
+            return {"type": "ir.actions.act_window_close"}
+        # Closing cancels nothing by itself: show who has to be called
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "pan_appointments.booking_action"
+        )
+        action.update(
+            name=self.env._("Booked While Closed"),
+            domain=[("id", "in", booked.ids)],
+            view_mode="list,form",
+            views=[(False, "list"), (False, "form")],
+            context={},
+        )
+        return action

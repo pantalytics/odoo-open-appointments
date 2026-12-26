@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <template id="error" name="Appointment: Field Error">
+        <div t-if="errors.get(field)" class="invalid-feedback d-block" t-attf-id="error_#{field}" t-out="errors[field]" />
+    </template>
+
+    <template id="details_page" name="Appointment: Details">
+        <t t-call="portal.frontend_layout">
+            <t t-set="title" t-value="kind.name" />
+            <div id="wrap" class="o_pan_appointments o_pan_details container py-4 py-lg-5">
+                <t t-set="back" t-valuef="/appointments/#{kind.id}?invite=#{invite}&amp;tz=#{tz}&amp;places=#{places}&amp;who=#{who or ''}" />
+                <div class="row g-4 g-lg-5">
+                    <div class="col-12 col-lg-4">
+                        <h1 class="h3" t-out="kind.name" />
+                        <p t-if="when" class="mb-1"><b t-out="when" /></p>
+                        <p t-if="not kind.hide_timezone" class="small text-muted mb-2" t-out="tz" />
+                        <p t-if="chosen" class="mb-2" t-out="', '.join(chosen.mapped('name'))" />
+                        <p t-if="places &gt; 1" class="mb-2"><t t-out="places" /> people</p>
+                        <t t-call="pan_appointments.type_facts" />
+                        <a t-att-href="back" class="d-inline-block mt-3">Change the time</a>
+                    </div>
+                    <div class="col-12 col-lg-8">
+                        <form method="post" t-attf-action="/appointments/#{kind.id}/book" data-captcha="pan_appointment" class="o_pan_form" novalidate="novalidate">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                            <input type="hidden" name="invite" t-att-value="invite" />
+                            <input type="hidden" name="places" t-att-value="places" />
+                            <input type="hidden" name="who" t-att-value="who or ''" />
+                            <input type="hidden" name="tz" t-att-value="tz" />
+                            <input type="hidden" name="key" t-att-value="key" />
+                            <input t-if="not taken" type="hidden" name="start" t-att-value="start" />
+                            <div t-if="taken" class="alert alert-warning" role="alert">
+                                <p t-out="taken" t-att-class="'mb-2' if others else 'mb-0'" />
+                                <div t-if="others">
+                                    <label class="form-label" for="start">Another time on this day</label>
+                                    <select id="start" name="start" class="form-select">
+                                        <option t-foreach="others" t-as="other" t-att-value="other[0]" t-out="other[1]" />
+                                    </select>
+                                </div>
+                                <a t-else="" t-att-href="back" class="alert-link">Choose another time</a>
+                            </div>
+                            <div t-if="errors" class="alert alert-danger" role="alert">Check the fields below.</div>
+                            <div class="mb-3">
+                                <label class="form-label" for="name">Name <span class="text-danger" aria-hidden="true">*</span></label>
+                                <input id="name" name="name" type="text" maxlength="100" autocomplete="name" required="required" t-attf-class="form-control #{'is-invalid' if errors.get('name') else ''}" t-att-value="filled.get('name')" t-att-aria-describedby="'error_name' if errors.get('name') else None" />
+                                <t t-call="pan_appointments.error"><t t-set="field" t-valuef="name" /></t>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="email">Email <span class="text-danger" aria-hidden="true">*</span></label>
+                                <input id="email" name="email" type="email" maxlength="200" autocomplete="email" required="required" t-attf-class="form-control #{'is-invalid' if errors.get('email') else ''}" t-att-value="filled.get('email')" t-att-aria-describedby="'error_email' if errors.get('email') else None" />
+                                <t t-call="pan_appointments.error"><t t-set="field" t-valuef="email" /></t>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="phone">Phone <span t-if="kind.phone_required" class="text-danger" aria-hidden="true">*</span></label>
+                                <input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" t-att-required="kind.phone_required or None" t-attf-class="form-control #{'is-invalid' if errors.get('phone') else ''}" t-att-value="filled.get('phone')" t-att-aria-describedby="'error_phone' if errors.get('phone') else None" />
+                                <t t-call="pan_appointments.error"><t t-set="field" t-valuef="phone" /></t>
+                            </div>
+                            <div class="o_pan_extra" aria-hidden="true">
+                                <label for="website">Website</label>
+                                <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+                            </div>
+                            <t t-foreach="questions" t-as="question" t-call="pan_appointments.question" />
+                            <div t-if="kind.allow_guests" class="mb-3">
+                                <label class="form-label" for="guests">Email of guests</label>
+                                <textarea id="guests" name="guests" rows="2" maxlength="2000" t-attf-class="form-control #{'is-invalid' if errors.get('guests') else ''}" t-out="filled.get('guests') or ''" />
+                                <t t-call="pan_appointments.error"><t t-set="field" t-valuef="guests" /></t>
+                            </div>
+                            <button t-if="not taken or others" type="submit" class="btn btn-primary btn-lg">
+                                <t t-if="kind.auto_confirm">Book</t><t t-else="">Send Request</t>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="question" name="Appointment: Question">
+        <t t-set="field" t-valuef="question_#{question.id}" />
+        <t t-set="given" t-value="answers.get(field) or []" />
+        <t t-set="wrong" t-value="errors.get(field)" />
+        <t t-set="several" t-value="question.question_type in ('radio', 'checkbox')" />
+        <div class="mb-3" t-att-role="'group' if several else None" t-att-aria-labelledby="'label_' + field if several else None">
+            <label class="form-label" t-att-for="None if several else field" t-attf-id="label_#{field}">
+                <t t-out="question.name" /> <span t-if="question.question_required" class="text-danger" aria-hidden="true">*</span>
+            </label>
+            <div t-if="not is_html_empty(question.extra_comment)" class="small text-muted" t-field="question.extra_comment" />
+            <input t-if="question.question_type in ('char', 'phone')" t-att-id="field" t-att-name="field" t-att-type="'tel' if question.question_type == 'phone' else 'text'" maxlength="2000" t-att-placeholder="question.placeholder or None" t-att-required="question.question_required or None" t-attf-class="form-control #{'is-invalid' if wrong else ''}" t-att-value="given[0] if given else None" />
+            <textarea t-elif="question.question_type == 'text'" t-att-id="field" t-att-name="field" rows="3" maxlength="2000" t-att-placeholder="question.placeholder or None" t-att-required="question.question_required or None" t-attf-class="form-control #{'is-invalid' if wrong else ''}" t-out="given[0] if given else ''" />
+            <select t-elif="question.question_type == 'select'" t-att-id="field" t-att-name="field" t-att-required="question.question_required or None" t-attf-class="form-select #{'is-invalid' if wrong else ''}">
+                <option value=""><t t-out="question.placeholder or ''" /></option>
+                <option t-foreach="question.answer_ids" t-as="answer" t-att-value="answer.id" t-att-selected="str(answer.id) in given" t-out="answer.name" />
+            </select>
+            <div t-else="" t-foreach="question.answer_ids" t-as="answer" class="form-check">
+                <input class="form-check-input" t-att-type="question.question_type" t-attf-id="answer_#{answer.id}" t-att-name="field" t-att-value="answer.id" t-att-checked="str(answer.id) in given" />
+                <label class="form-check-label" t-attf-for="answer_#{answer.id}" t-out="answer.name" />
+            </div>
+            <t t-call="pan_appointments.error" />
+        </div>
+    </template>
+
+    <template id="booking_page" name="Appointment: Booking">
+        <t t-call="portal.frontend_layout">
+            <t t-set="title" t-value="kind.name" />
+            <div id="wrap" class="o_pan_appointments container py-4 py-lg-5">
+                <div class="o_pan_narrow mx-auto">
+                    <div t-if="late" class="alert alert-warning" role="alert">This appointment can no longer be changed here.</div>
+                    <h1 class="h2 mb-3">
+                        <t t-if="booking.state == 'cancelled'"><i class="fa fa-times-circle text-danger me-2" role="img" aria-hidden="true" />Cancelled</t>
+                        <t t-elif="booking.state == 'request'"><i class="fa fa-hourglass-half text-warning me-2" role="img" aria-hidden="true" />Request sent</t>
+                        <t t-else=""><i class="fa fa-check-circle text-success me-2" role="img" aria-hidden="true" />Booked</t>
+                    </h1>
+                    <p t-if="booking.state == 'request'">You get an email once it is confirmed.</p>
+                    <p t-elif="booking.state == 'cancelled' and booking.cancel_reason" class="o_pan_reason" t-out="booking.cancel_reason" />
+                    <dl class="row mb-3">
+                        <dt class="col-4 col-sm-3">What</dt>
+                        <dd class="col-8 col-sm-9" t-out="kind.name" />
+                        <dt class="col-4 col-sm-3">When</dt>
+                        <dd class="col-8 col-sm-9">
+                            <span t-out="when" />
+                            <div t-if="not kind.hide_timezone" class="small text-muted" t-out="booking.tz" />
+                        </dd>
+                        <t t-if="booking.user_id">
+                            <dt class="col-4 col-sm-3">With</dt>
+                            <dd class="col-8 col-sm-9" t-out="booking.user_id.name" />
+                        </t>
+                        <t t-if="kind.assign != 'auto' and booking.line_ids">
+                            <dt class="col-4 col-sm-3">Resources</dt>
+                            <dd class="col-8 col-sm-9" t-out="', '.join(booking.line_ids.resource_id.mapped('name'))" />
+                        </t>
+                        <t t-if="kind.manage_capacity">
+                            <dt class="col-4 col-sm-3">People</dt>
+                            <dd class="col-8 col-sm-9" t-out="booking.places" />
+                        </t>
+                        <t t-if="location">
+                            <dt class="col-4 col-sm-3">Where</dt>
+                            <dd class="col-8 col-sm-9"><a t-attf-href="https://www.openstreetmap.org/search?query=#{url_quote(location)}" target="_blank" rel="noopener noreferrer" t-out="location" /></dd>
+                        </t>
+                        <t t-if="booking.state == 'booked' and booking.event_id.videocall_location">
+                            <dt class="col-4 col-sm-3">Video Call</dt>
+                            <dd class="col-8 col-sm-9 text-break"><a t-att-href="booking.event_id.videocall_location" t-out="booking.event_id.videocall_location" /></dd>
+                        </t>
+                        <t t-if="booking.answer_ids">
+                            <t t-foreach="booking.answer_ids.question_id" t-as="question">
+                                <dt class="col-4 col-sm-3" t-out="question.name" />
+                                <dd class="col-8 col-sm-9 o_pan_reason" t-out="', '.join(booking.answer_ids.filtered(lambda a: a.question_id == question).mapped('value'))" />
+                            </t>
+                        </t>
+                    </dl>
+                    <div t-if="booking.state == 'booked' and not is_html_empty(kind.message_confirmation)" class="mb-3" t-field="kind.message_confirmation" />
+                    <div class="d-flex flex-wrap gap-2" t-if="booking.state in ('request', 'booked')">
+                        <a t-if="booking.event_id and booking.state == 'booked'" class="btn btn-primary" t-attf-href="/appointments/booking/#{booking.token}/appointment.ics"><i class="fa fa-calendar-plus-o me-1" aria-hidden="true" />Add to Calendar</a>
+                        <a t-if="can_change and kind.active" class="btn btn-outline-primary" t-attf-href="/appointments/booking/#{booking.token}/move">Move</a>
+                    </div>
+                    <details t-if="can_change" class="mt-3">
+                        <summary class="text-danger">Cancel Appointment</summary>
+                        <form method="post" t-attf-action="/appointments/booking/#{booking.token}/cancel" class="mt-2">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                            <label class="form-label" for="reason">Reason</label>
+                            <textarea id="reason" name="reason" class="form-control mb-2" rows="2" maxlength="500" />
+                            <button type="submit" class="btn btn-danger">Cancel Appointment</button>
+                        </form>
+                    </details>
+                    <p t-elif="booking.state in ('request', 'booked') and contact.partner_id.email" class="mt-3 text-muted">
+                        To change this appointment, contact <a t-attf-href="mailto:#{contact.partner_id.email}" t-out="contact.name" />.
+                    </p>
+                    <a t-if="booking.state == 'cancelled' and kind.active and (kind.is_published or booking.invite_id)" class="btn btn-primary mt-2" t-attf-href="/appointments/#{kind.id}#{'?invite=' + booking.invite_id.token if booking.invite_id else ''}">Book Again</a>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
