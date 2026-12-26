@@ -61,7 +61,9 @@ Its idea to subtract meetings and leaves from the working hours is the same as o
 | Moved by the customer and to be confirmed again: the mail of a request | It also takes the old time out of their calendar |
 | The address on the contact of somebody with a login is never filled in | A new password goes there |
 | A contact of another company cannot be chosen | The booking copies name and address, and is written as superuser |
-| A changed person is told to both colleagues, not to the customer | The time and place did not change |
+| A changed person is told to both colleagues, and to the customer when customers choose the person | Otherwise nothing they chose changed |
+| Who plans by hand is warned, not stopped: busy, closed, too many people, outside the opening hours | A chair can be added and a room opened. Only a place somebody else has is refused |
+| Closing goes through Close Resources, also from Configuration | It shows who is booked in that time |
 
 ## Not there
 

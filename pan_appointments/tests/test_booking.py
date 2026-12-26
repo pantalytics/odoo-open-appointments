@@ -227,7 +227,22 @@ class TestBooking(AppointmentCase):
             {"name": "Dentist", "start": at(2, 8), "stop": at(2, 9), "user_id": self.ann.id,
              "partner_ids": [Command.set(self.ann.partner_id.ids)]}
         )  # fmt: skip
-        self.assertTrue(self._book(user_id=self.ann.id).is_busy)
+        booking = self._book(user_id=self.ann.id)
+        self.assertEqual(booking.warning, "Ann has something else at this time.")
+
+    def test_outside_the_opening_hours_is_told(self):
+        booking = self._book(user_id=self.ann.id)
+        self.assertFalse(booking.warning)
+        booking.write({"start": at(3, 2)})
+        self.assertEqual(booking.warning, "Outside the opening hours.")
+
+    def test_archived_colleague_keeps_the_hours(self):
+        """Without anybody they would read as the hours of everybody."""
+        slot = self.kind.slot_ids[0]
+        slot.user_ids = self.bob
+        self.bob.active = False
+        self.env.invalidate_all()
+        self.assertEqual(slot.user_ids, self.bob)
 
     def test_old_bookings_can_be_put_in(self):
         """What is over is put in without a check, twice at the same time if need be."""

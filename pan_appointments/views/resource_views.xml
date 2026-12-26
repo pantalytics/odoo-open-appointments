@@ -85,10 +85,27 @@
         <field name="view_mode">list,kanban,form</field>
         <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Add a room, a table or anything else to book</p></field>
     </record>
+    <record id="leave_list" model="ir.ui.view">
+        <field name="name">resource.calendar.leaves.list.closed</field>
+        <field name="model">resource.calendar.leaves</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" default_order="date_from desc">
+                <header>
+                    <button name="%(close_action)d" type="action" string="Close Resources" class="btn-primary" display="always" />
+                </header>
+                <field name="resource_id" />
+                <field name="date_from" />
+                <field name="date_to" />
+                <field name="name" />
+            </list>
+        </field>
+    </record>
     <record id="leave_action" model="ir.actions.act_window">
         <field name="name">Closed</field>
         <field name="res_model">resource.calendar.leaves</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('resource_id.resource_type', '=', 'material')]</field>
+        <field name="view_ids" eval="[Command.clear(), Command.create({'view_mode': 'list', 'view_id': ref('leave_list')}), Command.create({'view_mode': 'form'})]" />
     </record>
 </odoo>

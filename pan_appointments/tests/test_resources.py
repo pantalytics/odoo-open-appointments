@@ -101,6 +101,22 @@ class TestResources(AppointmentCase):
         self.assertEqual(first.line_ids.capacity_used, 4)
         self.assertNotIn("02 09:00", self._starts(self.lunch))
 
+    def test_too_many_or_closed_is_told(self):
+        """Who plans may squeeze in a chair, and is told."""
+        booking = self._book(
+            self.lunch, places=2, resource_ids=[Command.set(self.two.ids)]
+        )
+        self.assertFalse(booking.warning)
+        booking.places = 5
+        self.assertEqual(booking.warning, "There is room for 2 people.")
+        booking.places = 2
+        self.env["resource.calendar.leaves"].create(
+            {"name": "Paint", "resource_id": self.two.resource_id.id, "calendar_id": False,
+             "date_from": at(2, 0), "date_to": at(2, 23)}
+        )  # fmt: skip
+        booking.invalidate_recordset(["warning"])
+        self.assertEqual(booking.warning, f"{self.two.name} is closed at this time.")
+
     def test_empty_shared_room_is_not_too_full_either(self):
         self.lunch.resource_ids = self.four
         self.four.shareable = True

@@ -2,10 +2,11 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from datetime import timedelta
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 
+from ..tools import overlaps
 from .booking import HOLDING, OPEN, RAW
 
 
@@ -22,6 +23,34 @@ class AppointmentBooking(models.Model):
         """The pages offer another time after a SlotTaken. Odoo's own screens show only a plain UserError."""
         online = self.env.context.get("pan_online")
         return SlotTaken(text) if online else UserError(text)
+
+    @api.depends("type_id", "start", "stop", "user_id", "resource_ids", "places")
+    def _compute_warning(self):
+        """What a customer could not book and a colleague can: told to who plans, not refused."""
+        for booking in self:
+            lines = []
+            if booking.type_id and booking.start and booking.stop:
+                lines = booking._get_warnings()
+            booking.warning = "\n".join(lines) or False
+
+    def _get_warnings(self):
+        self.ensure_one()
+        _ = self.env._
+        kind, start, stop = self.type_id.sudo(), self.start, self.stop
+        person, resources = self.user_id, self.resource_ids._origin.sudo()
+        if person:
+            agenda = kind._get_people_agenda(person, start, stop, self._origin)
+            busy = agenda[person.id][0]
+            if any(first < stop and last > start for first, last in busy or []):
+                yield _("%s has something else at this time.", person.name)
+        for resource in resources:
+            if overlaps(resource._get_closed(start, stop)[resource.id], start, stop):
+                yield _("%s is closed at this time.", resource.name)
+        room = sum(resources.mapped("capacity"))
+        if resources and kind.manage_capacity and self.places > room:
+            yield _("There is room for %s people.", room)
+        if not kind._is_open(start, stop, person if person else resources):
+            yield _("Outside the opening hours.")
 
     def _get_holding(self, start, stop, booking, domain):
         """The bookings that keep their time between start and stop, but for ``booking``."""
@@ -123,6 +152,16 @@ class AppointmentBooking(models.Model):
             if taken and not kind._has_places(
                 taken, mine.start, mine.stop, mine.places
             ):
+                here = (mine.start, mine.stop, kind.id)
+                if kind.user_capacity > 1 and all(t[:3] == here for t in taken):
+                    left = kind.user_capacity - sum(t[3] for t in taken)
+                    raise self._get_refusal(
+                        self.env._(
+                            "%(type)s has %(count)s places left at that time.",
+                            type=kind.name,
+                            count=max(left, 0),
+                        )
+                    )
                 raise self._get_refusal(
                     self.env._(
                         "%s has another appointment at that time.", mine.user_id.name

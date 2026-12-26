@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261215\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:42+0000\n"
-"PO-Revision-Date: 2026-12-26 13:42+0000\n"
+"POT-Creation-Date: 2026-12-26 13:57+0000\n"
+"PO-Revision-Date: 2026-12-26 13:57+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -29,6 +29,12 @@ msgstr ""
 
 #. module: pan_appointments
 #. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "%(type)s has %(count)s places left at that time."
+msgstr ""
+
+#. module: pan_appointments
+#. odoo-python
 #: code:addons/pan_appointments/models/appointment_type.py:0
 #: code:addons/pan_appointments/models/resource.py:0
 msgid "%s (copy)"
@@ -38,6 +44,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_appointments/models/booking_places.py:0
 msgid "%s has another appointment at that time."
+msgstr ""
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "%s has something else at this time."
+msgstr ""
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "%s is closed at this time."
 msgstr ""
 
 #. module: pan_appointments
@@ -711,6 +729,7 @@ msgstr ""
 #: model:ir.actions.act_window,name:pan_appointments.close_action
 #: model:ir.model,name:pan_appointments.model_pan_appointment_close
 #: model_terms:ir.ui.view,arch_db:pan_appointments.close_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.leave_list
 msgid "Close Resources"
 msgstr ""
 
@@ -907,6 +926,7 @@ msgstr ""
 
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__email
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
 #: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
 msgid "Email"
 msgstr ""
@@ -1178,11 +1198,6 @@ msgstr ""
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_calendar_event__pan_is_booking
 msgid "Is Appointment"
-msgstr ""
-
-#. module: pan_appointments
-#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__is_busy
-msgid "Is Busy"
 msgstr ""
 
 #. module: pan_appointments
@@ -1594,6 +1609,12 @@ msgid ""
 msgstr ""
 
 #. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "Outside the opening hours."
+msgstr ""
+
+#. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
 msgid "Page"
 msgstr ""
@@ -1604,6 +1625,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__user_ids
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__user_ids
 #: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__based_on__users
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_kanban
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_list
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
 #: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
 #: model_terms:ir.ui.view,arch_db:pan_appointments.mail_details
@@ -1979,6 +2002,12 @@ msgid "There is nothing to book at the moment."
 msgstr ""
 
 #. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "There is room for %s people."
+msgstr ""
+
+#. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
 msgid "This appointment can no longer be changed here."
 msgstr ""
@@ -2190,6 +2219,11 @@ msgid "Video Call"
 msgstr ""
 
 #. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__warning
+msgid "Warning"
+msgstr ""
+
+#. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
 msgid "Website"
 msgstr ""
@@ -2318,11 +2352,6 @@ msgstr ""
 #. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.question_form
 msgid "e.g. What is it about?"
-msgstr ""
-
-#. module: pan_appointments
-#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
-msgid "has something else at this time."
 msgstr ""
 
 #. module: pan_appointments

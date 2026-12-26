@@ -276,6 +276,52 @@ const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth 
         return JSON.stringify(got) === JSON.stringify(["booked", "cancelled", 0]) || [got, u.errors];
     });
 
+    await check("E10", "dragged to a taken time in the calendar, it goes back", async () => {
+        const first = await byHand(`Fourth ${RUN}`, "09");
+        const weeks = 3 + (Date.now() % 25);
+        const today = new Date();
+        const day = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - today.getUTCDay() + 7 * weeks + 3));
+        const iso = day.toISOString().slice(0, 10);
+        const put = (id, hour) => admin.call(BOOKING, "write", [[id], {start: `${iso} ${hour}:00:00`, stop: `${iso} ${hour}:30:00`}]);
+        await put(first.id, "09");
+        const second = await admin.create(BOOKING, {...first.values, start: `${iso} 11:00:00`, stop: `${iso} 11:30:00`});
+        const u = await open("admin");
+        const {page} = u;
+        const results = [];
+        const events = {
+            appointments: ["odoo/appointments-booked", first.id, second],
+            calendar: ["odoo/calendar", ...(await Promise.all([first.id, second].map(async (id) => (await admin.get(BOOKING, id, "event_id"))[0])))],
+        };
+        for (const [name, [path, one, two]] of Object.entries(events)) {
+            await u.go(path);
+            if (name === "appointments") {
+                await page.click(".o_switch_view.o_calendar");
+            }
+            await page.waitForSelector(".o_calendar_view .fc-timegrid");
+            for (let i = 0; i < weeks; i++) {
+                await page.click(".o_calendar_button_next");
+                await page.waitForTimeout(150);
+            }
+            const at = (id) => page.locator(`.fc-event[data-event-id="${id}"]`).first();
+            await at(two).waitFor();
+            await at(two).scrollIntoViewIfNeeded();
+            const [a, b] = [await at(one).boundingBox(), await at(two).boundingBox()];
+            await page.mouse.move(b.x + b.width / 2, b.y + 4);
+            await page.mouse.down();
+            await page.mouse.move(b.x + b.width / 2, (a.y + b.y) / 2, {steps: 8});
+            await page.mouse.move(a.x + a.width / 2, a.y + 4, {steps: 8});
+            await page.mouse.up();
+            await page.waitForSelector(".modal-dialog, .o_notification");
+            const said = await page.locator(".modal-dialog, .o_notification").first().innerText();
+            await page.locator(".modal-dialog .modal-footer button").first().click({timeout: 2000}).catch(() => {});
+            await u.settle(500);
+            const c = await at(two).boundingBox();
+            results.push([name, /another appointment/.test(said) || said, Math.abs(c.y - b.y) < 5 || [b.y, c.y]]);
+        }
+        await u.close();
+        return results.every((r) => r[1] === true && r[2] === true) || results;
+    });
+
     await quit();
     done();
 })();

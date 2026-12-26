@@ -147,6 +147,13 @@ class TestOnline(HttpCase):
         ):
             self.assertIn(text, response.text)
 
+    def test_half_an_address(self):
+        page = self._book(email="jan@example")
+        self.assertIn("Fill in a valid email address.", page.text)
+        self.assertFalse(self._bookings())
+        # Where the mail went, to see a mistake
+        self.assertIn("jan@example.com", self._book(email="jan@example.com").text)
+
     def test_script_in_a_name(self):
         response = self._book(name="<script>alert(1)</script>", email="x")
         self.assertNotIn("<script>alert(1)", response.text)

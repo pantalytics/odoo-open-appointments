@@ -84,6 +84,29 @@ class AppointmentType(models.Model):
             day += timedelta(days=1)
         return dict(sorted(moments.items()))
 
+    def _is_open(self, start, stop, who):
+        """Whether start to stop is within the opening hours, for one of ``who``."""
+        self.ensure_one()
+        if self.category == "anytime":
+            return True
+        field = "user_ids" if self.based_on == "users" else "resource_ids"
+        hours = []
+        for slot in self.slot_ids.with_context(active_test=False):
+            if slot[field] and not slot[field] & who:
+                continue
+            if self.category == "custom" and slot.slot_type == "unique":
+                hours.append(slot._get_moment())
+            elif self.category != "custom" and slot.slot_type == "recurring":
+                day = to_local(start, self.tz).date()
+                if int(slot.weekday) == day.isoweekday():
+                    hours.append(
+                        (
+                            to_utc(at_hour(day, slot.start_hour), self.tz),
+                            to_utc(at_hour(day, slot.end_hour), self.tz),
+                        )
+                    )
+        return any(first <= start and stop <= last for first, last in merge(hours))
+
     def _get_free(self, start, stop, who=None, places=1, booking=None):
         """The times from start to stop somebody can book, with who or what is free then.
 

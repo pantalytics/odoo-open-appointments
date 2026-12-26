@@ -15,8 +15,8 @@
                     <button name="action_book_again" type="object" string="Book Again" invisible="not id or state != 'cancelled' or not can_handle or stop &lt; now" />
                     <field name="state" widget="statusbar" statusbar_visible="request,booked,attended" />
                 </header>
-                <div class="alert alert-warning mb-0" role="alert" invisible="not is_busy or state not in ('request', 'booked')">
-                    <field name="user_id" readonly="1" nolabel="1" options="{'no_open': True}" /> has something else at this time.
+                <div class="alert alert-warning mb-0" role="alert" invisible="not warning or state not in ('request', 'booked')">
+                    <field name="warning" nolabel="1" />
                 </div>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -91,7 +91,7 @@
                 <field name="type_id" />
                 <field name="user_id" widget="many2one_avatar_user" optional="show" />
                 <field name="resource_ids" widget="many2many_tags" optional="show" />
-                <field name="places" optional="hide" />
+                <field name="places" sum="People" optional="show" />
                 <field name="email" optional="hide" />
                 <field name="phone" optional="show" />
                 <field name="company_id" groups="base.group_multi_company" optional="hide" />
@@ -107,12 +107,16 @@
             <kanban default_order="start" records_draggable="0" group_create="0" group_edit="0" group_delete="0">
                 <templates>
                     <t t-name="card">
-                        <field name="contact_name" class="fw-bold" />
+                        <div class="d-flex">
+                            <field name="contact_name" class="fw-bold" />
+                            <field name="state" widget="badge" class="ms-auto" decoration-warning="state == 'request'" decoration-success="state in ('booked', 'attended')" decoration-danger="state == 'no_show'" />
+                        </div>
                         <field name="type_id" class="text-muted" />
                         <field name="start" />
                         <footer class="pt-0">
                             <field name="resource_ids" widget="many2many_tags" />
-                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto" />
+                            <span invisible="places &lt; 2" title="People"><i class="fa fa-users me-1" aria-hidden="true" /><field name="places" /></span>
+                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto" invisible="not user_id" />
                         </footer>
                     </t>
                 </templates>
@@ -124,11 +128,12 @@
         <field name="name">pan.appointment.booking.calendar</field>
         <field name="model">pan.appointment.booking</field>
         <field name="arch" type="xml">
-            <calendar date_start="start" date_stop="stop" color="type_id" mode="week" event_open_popup="1" quick_create="0">
+            <calendar js_class="pan_appointment_calendar" date_start="start" date_stop="stop" color="type_id" mode="week" event_open_popup="1" quick_create="0">
                 <field name="contact_name" />
                 <field name="type_id" filters="1" />
                 <field name="user_id" filters="1" />
                 <field name="resource_ids" />
+                <field name="places" />
                 <field name="phone" />
                 <field name="state" />
             </calendar>
@@ -171,9 +176,11 @@
                 <filter name="request" string="To Confirm" domain="[('state', '=', 'request')]" />
                 <filter name="booked" string="Booked" domain="[('state', '=', 'booked')]" />
                 <filter name="no_show" string="No Show" domain="[('state', '=', 'no_show')]" />
+                <separator />
                 <filter name="not_cancelled" string="Not Cancelled" domain="[('state', '!=', 'cancelled')]" />
                 <separator />
                 <filter name="coming" string="Upcoming" domain="[('stop', '&gt;=', 'now')]" />
+                <separator />
                 <filter name="today" string="Today" domain="[('start', '&gt;=', 'today'), ('start', '&lt;', 'today +1d')]" />
                 <filter name="start" string="Date" date="start" />
                 <group>

@@ -104,7 +104,7 @@
         <t t-call="portal.frontend_layout">
             <t t-set="title" t-value="kind.name" />
             <div id="wrap" class="o_pan_appointments container py-4 py-lg-5">
-                <div class="o_pan_narrow mx-auto">
+                <div class="o_pan_narrow o_pan_booked mx-auto">
                     <div t-if="late" class="alert alert-warning" role="alert">This appointment can no longer be changed here.</div>
                     <h1 class="h2 mb-3">
                         <t t-if="booking.state == 'cancelled'"><i class="fa fa-times-circle text-danger me-2" role="img" aria-hidden="true" />Cancelled</t>
@@ -140,6 +140,10 @@
                         <t t-if="booking.state == 'booked' and booking.event_id.videocall_location">
                             <dt class="col-4 col-sm-3">Video Call</dt>
                             <dd class="col-8 col-sm-9 text-break"><a t-att-href="booking.event_id.videocall_location" t-out="booking.event_id.videocall_location" /></dd>
+                        </t>
+                        <t t-if="booking.email">
+                            <dt class="col-4 col-sm-3">Email</dt>
+                            <dd class="col-8 col-sm-9 text-break" t-out="booking.email" />
                         </t>
                         <t t-if="booking.answer_ids">
                             <t t-foreach="booking.answer_ids.question_id" t-as="question">

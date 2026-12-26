@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261215\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:42+0000\n"
-"PO-Revision-Date: 2026-12-26 13:42+0000\n"
+"POT-Creation-Date: 2026-12-26 13:57+0000\n"
+"PO-Revision-Date: 2026-12-26 13:57+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: nl\n"
@@ -30,6 +30,12 @@ msgstr "%(resource)s heeft plaats voor %(count)s personen."
 
 #. module: pan_appointments
 #. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "%(type)s has %(count)s places left at that time."
+msgstr "%(type)s heeft nog %(count)s plaatsen op die tijd."
+
+#. module: pan_appointments
+#. odoo-python
 #: code:addons/pan_appointments/models/appointment_type.py:0
 #: code:addons/pan_appointments/models/resource.py:0
 msgid "%s (copy)"
@@ -40,6 +46,18 @@ msgstr "%s (kopie)"
 #: code:addons/pan_appointments/models/booking_places.py:0
 msgid "%s has another appointment at that time."
 msgstr "%s heeft op dat moment een andere afspraak."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "%s has something else at this time."
+msgstr "%s heeft iets anders op deze tijd."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "%s is closed at this time."
+msgstr "%s is gesloten op deze tijd."
 
 #. module: pan_appointments
 #. odoo-python
@@ -785,6 +803,7 @@ msgstr "Sluiten"
 #: model:ir.actions.act_window,name:pan_appointments.close_action
 #: model:ir.model,name:pan_appointments.model_pan_appointment_close
 #: model_terms:ir.ui.view,arch_db:pan_appointments.close_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.leave_list
 msgid "Close Resources"
 msgstr "Resources sluiten"
 
@@ -981,6 +1000,7 @@ msgstr "Bewerken"
 
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__email
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
 #: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
 msgid "Email"
 msgstr "E-mail"
@@ -1257,11 +1277,6 @@ msgstr "Introductie"
 #: model:ir.model.fields,field_description:pan_appointments.field_calendar_event__pan_is_booking
 msgid "Is Appointment"
 msgstr "Is afspraak"
-
-#. module: pan_appointments
-#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__is_busy
-msgid "Is Busy"
-msgstr "Is bezet"
 
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__message_is_follower
@@ -1682,6 +1697,12 @@ msgstr ""
 "beginnen."
 
 #. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "Outside the opening hours."
+msgstr "Buiten de openingstijden."
+
+#. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
 msgid "Page"
 msgstr "Pagina"
@@ -1692,6 +1713,8 @@ msgstr "Pagina"
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__user_ids
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__user_ids
 #: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__based_on__users
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_kanban
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_list
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
 #: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
 #: model_terms:ir.ui.view,arch_db:pan_appointments.mail_details
@@ -2071,6 +2094,12 @@ msgid "There is nothing to book at the moment."
 msgstr "Er is op dit moment niets te boeken."
 
 #. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "There is room for %s people."
+msgstr "Er is plaats voor %s personen."
+
+#. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
 msgid "This appointment can no longer be changed here."
 msgstr "Deze afspraak kan hier niet meer gewijzigd worden."
@@ -2282,6 +2311,11 @@ msgid "Video Call"
 msgstr "Videogesprek"
 
 #. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__warning
+msgid "Warning"
+msgstr "Waarschuwing"
+
+#. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
 msgid "Website"
 msgstr "Website"
@@ -2411,11 +2445,6 @@ msgstr "bijv. Vergaderruimte 1"
 #: model_terms:ir.ui.view,arch_db:pan_appointments.question_form
 msgid "e.g. What is it about?"
 msgstr "bijv. Waar gaat het over?"
-
-#. module: pan_appointments
-#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
-msgid "has something else at this time."
-msgstr "heeft op dit moment iets anders."
 
 #. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.type_form

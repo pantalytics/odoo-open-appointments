@@ -156,6 +156,12 @@ class TestPeople(AppointmentCase):
         self._online(places=1, partner_id=self.other.id)
         self.assertEqual(len(self._starts()), 2)
 
+    def test_full_group_by_hand_says_how_many(self):
+        self.kind.write({"user_capacity": 3, "manage_capacity": True})
+        self._book(places=2, user_id=self.ann.id)
+        with self.assertRaisesRegex(UserError, "1 places left"):
+            self._book(places=2, user_id=self.ann.id, partner_id=self.other.id)
+
     def test_group_has_one_start(self):
         self.kind.write({"user_capacity": 3, "interval": 0.5})
         self._online()

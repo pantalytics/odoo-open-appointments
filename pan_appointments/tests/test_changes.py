@@ -97,3 +97,14 @@ class TestChanges(MailCase):
         self.assertEqual(form.tz, self.kind.tz)
         form.partner_id = self.other
         self.assertEqual(form.tz, "America/New_York")
+
+    def test_customer_who_chose_the_person_is_told(self):
+        self.kind.user_ids |= self.bob
+        booking = self._online(user_id=self.ann.id)
+        self._mark()
+        booking.user_id = self.bob
+        self.assertFalse(self._mails(self.customer))
+        self.kind.assign = "who_first"
+        booking.user_id = self.ann
+        self.assertEqual(self._subjects(self.customer), ["Booked"])
+        self.assertIn("Ann", self._mails(self.customer).body_html)

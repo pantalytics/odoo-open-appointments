@@ -123,7 +123,7 @@ class Access:
         if not name or "://" in name or "www." in name:
             # Nobody is called like a website: that is somebody who wants our mail to advertise theirs
             errors["name"] = _("Fill in your name.")
-        if not values["email"]:
+        if "." not in values["email"].rpartition("@")[2]:
             errors["email"] = _("Fill in a valid email address.")
         if values["phone"] and not self._is_phone(values["phone"]):
             errors["phone"] = _("Fill in a valid phone number.")
@@ -134,7 +134,7 @@ class Access:
             text = clean(post.get("guests"), MAX_TEXT)
             words = [w for w in re.split(r"[\s,;]+", text) if w]
             guests = [email_normalize(w) for w in words]
-            if not all(guests):
+            if not all(g and "." in g.rpartition("@")[2] for g in guests):
                 errors["guests"] = _("Fill in valid email addresses.")
             elif len(guests) > MAX_GUESTS:
                 errors["guests"] = _("You can bring %s guests at most.", MAX_GUESTS)

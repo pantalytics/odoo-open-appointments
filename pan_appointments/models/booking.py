@@ -134,7 +134,7 @@ class AppointmentBooking(models.Model):
     )
     move_count = fields.Integer("Moved by the Customer", copy=False, readonly=True)
     key = fields.Char(copy=False, readonly=True, groups="base.group_system")
-    is_busy = fields.Boolean(compute="_compute_is_busy")
+    warning = fields.Text(compute="_compute_warning")
     can_handle = fields.Boolean(compute="_compute_can_handle")
 
     _token_unique = models.Constraint("UNIQUE(token)", "This token is in use.")
@@ -268,22 +268,6 @@ class AppointmentBooking(models.Model):
         for booking in self:
             name = booking.contact_name or booking.partner_id.name
             booking.display_name = ", ".join(filter(None, [name, booking.type_id.name]))
-
-    @api.depends("start", "stop", "user_id")
-    def _compute_is_busy(self):
-        """Something else in the calendar of the person: told to who plans, not refused."""
-        for booking in self:
-            person = booking.user_id
-            if not (person and booking.start and booking.stop and booking.type_id):
-                booking.is_busy = False
-                continue
-            agenda = booking.type_id._get_people_agenda(
-                person, booking.start, booking.stop, booking._origin
-            )
-            booking.is_busy = bool(agenda[person.id][0]) and any(
-                start < booking.stop and stop > booking.start
-                for start, stop in agenda[person.id][0]
-            )
 
     @api.depends_context("uid")
     def _compute_can_handle(self):

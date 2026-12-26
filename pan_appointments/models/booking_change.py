@@ -146,6 +146,14 @@ class AppointmentBooking(models.Model):
             news = "moved"
         if news:
             booking._tell(news, told)
+        elif (
+            before["person"] != self.user_id
+            and self.state in OPEN
+            and self.type_id.sudo().assign != "auto"
+        ):
+            # They chose who it is with
+            everybody = booking.partner_id | booking.guest_ids
+            booking._mail_customers(self.state, everybody - told)
 
     def _tell_new_people(self, before):
         """Who was not in it before has not heard of it: they hear what it is now, instead of what changed."""

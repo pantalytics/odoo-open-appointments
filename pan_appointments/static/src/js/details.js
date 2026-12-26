@@ -39,4 +39,14 @@ export class PanDetails extends Interaction {
     }
 }
 
+/** Booked: who comes after them at the same screen does not see who they are. */
+export class PanBooked extends Interaction {
+    static selector = ".o_pan_booked";
+
+    start() {
+        sessionStorage.removeItem("pan_details");
+    }
+}
+
 registry.category("public.interactions").add("pan_appointments.details", PanDetails);
+registry.category("public.interactions").add("pan_appointments.booked", PanBooked);

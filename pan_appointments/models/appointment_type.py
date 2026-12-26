@@ -428,8 +428,13 @@ class AppointmentSlot(models.Model):
     start_datetime = fields.Datetime("Start")
     end_datetime = fields.Datetime("End")
     allday = fields.Boolean("All Day")
-    user_ids = fields.Many2many("res.users", string="Only With")
-    resource_ids = fields.Many2many("pan.appointment.resource", string="Only For")
+    # Archived ones as well: without anybody it would read as for everybody
+    user_ids = fields.Many2many(
+        "res.users", string="Only With", context={"active_test": False}
+    )
+    resource_ids = fields.Many2many(
+        "pan.appointment.resource", string="Only For", context={"active_test": False}
+    )
 
     @api.constrains(
         "slot_type", "weekday", "start_hour", "end_hour", "start_datetime",

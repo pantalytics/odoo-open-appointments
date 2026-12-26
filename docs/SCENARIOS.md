@@ -52,6 +52,8 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | M12 | Colleague | Changes customer, person, guests and time in one go | Everybody hears once, what is true for them | must | unit |
 | M13 | Colleague | Corrects the email address | The mail goes there, the old link stops | must | unit |
 | M14 | Customer | Moves an appointment that needs confirming | Told that it waits, the old time leaves their calendar | must | unit |
+| M15 | Colleague | Drags an appointment to a taken time, in either calendar | Refused with the reason, and it goes back | must | E10 |
+| M16 | Customer | Chose the person, and gets another | Told | must | unit |
 
 ## Never twice
 
@@ -65,6 +67,7 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | N06 | Person | Has a meeting, a day off, or does not work | Not offered | must | unit |
 | N07 | Colleague | Books over another booking by hand | Refused, with the reason | must | E08, unit |
 | N08 | Colleague | Puts more people in a shared room than fit | Refused | must | unit |
+| N09 | Colleague | Plans too many people, in a closed room or outside the opening hours | Warned, not stopped | must | unit |
 
 ## Running it
 
