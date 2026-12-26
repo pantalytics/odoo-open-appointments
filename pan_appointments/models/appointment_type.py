@@ -5,8 +5,6 @@ from odoo.addons.base.models.res_partner import _tz_get
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import is_html_empty
 
-from ..tools import to_utc
-
 
 class AppointmentType(models.Model):
     _name = "pan.appointment.type"
@@ -268,13 +266,18 @@ class AppointmentType(models.Model):
                 for vals in vals_list
             ]
         kinds = super().create(vals_list)
+        kinds._check_shown()
         # Not what was sent: a default in the context publishes as well
         self._check_publish([{"is_published": k.is_published} for k in kinds])
         return kinds
 
     def write(self, vals):
         self._check_publish([vals])
+        before = {kind: kind._get_shown() for kind in self}
         result = super().write(vals)
+        # Odoo looks before the change only: not into another company, nor another kind of type
+        self.check_access("write")
+        self._check_shown(before)
         if "reminder_ids" in vals:
             domain = [
                 ("type_id", "in", self.ids),
@@ -285,6 +288,21 @@ class AppointmentType(models.Model):
                 domain
             )._schedule_reminders()
         return result
+
+    def _get_shown(self):
+        """Who and what the customer sees with it, as superuser: a field hides what the user may not read."""
+        kind = self.sudo().with_context(active_test=False)
+        return kind.location_id, kind.user_id | kind.user_ids, kind.resource_ids
+
+    def _check_shown(self, before=None):
+        """The page shows names and an address to everybody: nobody puts there what they cannot see."""
+        if self.env.su:
+            return
+        for kind in self:
+            shown = kind._get_shown()
+            known = before[kind] if before else [r.browse() for r in shown]
+            for records, old in zip(shown, known):
+                (records - old).sudo(False).check_access("read")
 
     def _check_publish(self, vals_list):
         """A user makes types of their own to share by link, only an administrator puts one on the page."""
@@ -400,89 +418,3 @@ class AppointmentType(models.Model):
     def action_toggle_published(self):
         for kind in self:
             kind.is_published = not kind.is_published
-
-
-class AppointmentSlot(models.Model):
-    """Opening hours of one day of the week, or one fixed time."""
-
-    _name = "pan.appointment.slot"
-    _description = "Appointment Opening Hours"
-    _order = "type_id, slot_type, weekday, start_hour, start_datetime, id"
-
-    type_id = fields.Many2one(
-        "pan.appointment.type", required=True, index=True, ondelete="cascade"
-    )
-    category = fields.Selection(related="type_id.category")
-    based_on = fields.Selection(related="type_id.based_on")
-    slot_type = fields.Selection(
-        [("recurring", "Every Week"), ("unique", "Once")],
-        default="recurring",
-        required=True,
-    )
-    weekday = fields.Selection(
-        [
-            ("1", "Monday"),
-            ("2", "Tuesday"),
-            ("3", "Wednesday"),
-            ("4", "Thursday"),
-            ("5", "Friday"),
-            ("6", "Saturday"),
-            ("7", "Sunday"),
-        ],
-        "Day",
-        default="1",
-    )
-    start_hour = fields.Float("From", default=9.0)
-    end_hour = fields.Float("To", default=17.0)
-    start_datetime = fields.Datetime("Start")
-    end_datetime = fields.Datetime("End")
-    allday = fields.Boolean("All Day")
-    # Archived ones as well: without anybody it would read as for everybody
-    user_ids = fields.Many2many(
-        "res.users", string="Only With", context={"active_test": False}
-    )
-    resource_ids = fields.Many2many(
-        "pan.appointment.resource", string="Only For", context={"active_test": False}
-    )
-
-    @api.constrains(
-        "slot_type", "weekday", "start_hour", "end_hour", "start_datetime",
-        "end_datetime",
-    )  # fmt: skip
-    def _check_times(self):
-        for slot in self:
-            if slot.slot_type == "unique":
-                if not slot.start_datetime or not slot.end_datetime:
-                    raise ValidationError(self.env._("Fill in the start and the end."))
-                if slot.start_datetime > slot.end_datetime or (
-                    slot.start_datetime == slot.end_datetime and not slot.allday
-                ):
-                    raise ValidationError(self.env._("It ends before it starts."))
-            elif not slot.weekday:
-                raise ValidationError(self.env._("Choose a day."))
-            elif not 0 <= slot.start_hour < slot.end_hour <= 24:
-                raise ValidationError(
-                    self.env._(
-                        "Opening hours are between 0:00 and 24:00 and end later than they start."
-                    )
-                )
-
-    @api.onchange("start_datetime")
-    def _onchange_start_datetime(self):
-        if self.start_datetime and (
-            not self.end_datetime or self.end_datetime <= self.start_datetime
-        ):
-            self.end_datetime = fields.Datetime.add(
-                self.start_datetime, hours=self.type_id.duration or 1
-            )
-
-    def _get_moment(self):
-        """Start and stop of a fixed time. A whole day is one on the clock of the type."""
-        self.ensure_one()
-        if not self.allday:
-            return self.start_datetime, self.end_datetime
-        midnight = {"hour": 0, "minute": 0, "second": 0, "microsecond": 0}
-        tz = self.type_id.tz
-        first = self.start_datetime.replace(**midnight)
-        last = fields.Datetime.add(self.end_datetime.replace(**midnight), days=1)
-        return to_utc(first, tz), to_utc(last, tz)

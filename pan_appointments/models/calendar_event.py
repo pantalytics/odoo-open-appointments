@@ -43,7 +43,6 @@ class CalendarEvent(models.Model):
             else self.env["pan.appointment.booking"]
         )
         # What happened in Google or Outlook is taken as it is: an error would stop their whole synchronization
-        # Only for a meeting that is there: anybody can send a context
         outside = self._pan_is_outside()
         if watched and not outside and not self.env.su:
             bookings._check_meeting()
@@ -60,7 +59,7 @@ class CalendarEvent(models.Model):
             if vals.get("active") is False:
                 bookings._event_gone()
             elif watched - {"active"}:
-                bookings._event_moved()
+                bookings._event_moved(outside)
         return result
 
     def unlink(self):
@@ -74,8 +73,12 @@ class CalendarEvent(models.Model):
         return result
 
     def _pan_is_outside(self):
-        return self.env.context.get("dont_notify") and all(
-            event._pan_is_linked() for event in self
+        """Whether the synchronization writes this. It does so as superuser: the context and the id of the other
+        calendar can be sent by anybody."""
+        return (
+            self.env.su
+            and self.env.context.get("dont_notify")
+            and all(event._pan_is_linked() for event in self)
         )
 
     def _pan_is_linked(self):

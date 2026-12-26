@@ -45,8 +45,8 @@ class AppointmentQuestion(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         questions = super().create(vals_list)
-        if any(vals.get("type_ids") for vals in vals_list):
-            questions._check_types()
+        # Not only when it is sent: a default in the context does the same
+        questions._check_types()
         return questions
 
     def write(self, vals):
@@ -85,6 +85,12 @@ class AppointmentAnswer(models.Model):
     )
     sequence = fields.Integer(default=10)
     name = fields.Char("Choice", required=True, translate=True)
+
+    def write(self, vals):
+        result = super().write(vals)
+        # Odoo looks before the change only: not onto somebody else's question
+        self.check_access("write")
+        return result
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_chosen(self):
@@ -128,6 +134,11 @@ class AppointmentAnswerInput(models.Model):
     value = fields.Char("Answer", compute="_compute_value")
     type_id = fields.Many2one(related="booking_id.type_id", store=True, index=True)
     partner_id = fields.Many2one(related="booking_id.partner_id", store=True)
+
+    def write(self, vals):
+        result = super().write(vals)
+        self.check_access("write")
+        return result
 
     @api.depends("value_answer_id.name", "value_text")
     def _compute_value(self):

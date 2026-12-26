@@ -179,19 +179,20 @@ class Access:
         """The contact with this address, or a new one. What is known of somebody is not changed, nor shown."""
         user = request.env.user
         email = values["email"]
-        company = kind._get_company()
+        # Of the type only: which company it becomes without one depends on who is free
+        companies = kind.sudo().company_id.parent_ids
         mine = user.partner_id.sudo()
         if (
             not user._is_public()
             and mine.email_normalized == email
-            and mine.company_id in (mine.company_id.browse(), company)
+            and (not mine.company_id or mine.company_id in companies)
         ):
             return mine
         Partner = request.env["res.partner"].sudo()
         found = Partner.search(
             [
                 ("email_normalized", "=", email),
-                ("company_id", "in", [False, company.id]),
+                ("company_id", "in", [False, *companies.ids]),
             ],
             limit=1,
             order="id",

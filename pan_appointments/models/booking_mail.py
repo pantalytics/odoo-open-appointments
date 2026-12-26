@@ -157,12 +157,19 @@ class AppointmentBooking(models.Model):
             cron = self.env.ref("calendar.ir_cron_scheduler_alarm").sudo()
             cron._trigger(at=moments)
 
+    def _is_seen_by(self, user):
+        """Following a type takes no more than reading it, the message shows the customer."""
+        booking = self.with_user(user).with_context(
+            allowed_company_ids=user.company_ids.ids
+        )
+        return not user.share and booking.has_access("read")
+
     def _get_colleagues(self):
         """The person, or who is responsible when there is none, and who follows the type."""
         self.ensure_one()
         people = self.user_id or self.type_id.user_id
         followers = self.type_id.message_partner_ids.filtered(
-            lambda p: any(not u.share for u in p.user_ids)
+            lambda p: any(self._is_seen_by(u) for u in p.user_ids)
         )
         colleagues = people.filtered("active").partner_id | followers
         if not self.env.context.get("pan_online"):

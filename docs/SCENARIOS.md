@@ -95,3 +95,8 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | R20 | Receptionist | Moves a booking whose contact went to another company | Works | must | unit |
 | R21 | Administrator | Duplicates a table without HR rights | Works | must | unit |
 | R22 | Company | Has no email address yet | The mail comes from the colleague | must | unit |
+| R23 | Employee | Follows a type | Hears only of bookings they may read | must | unit |
+| R24 | Appointments User | Moves a type, hours, choice or booking to another company or to what is not theirs | Refused | must | unit |
+| R25 | Appointments User | Puts a contact, colleague or room they cannot see on a page, or a link to a hidden type | Refused | must | unit |
+| R26 | Branch | Books a contact of the company above it | Works | must | unit |
+| R27 | Customer | Books a type without a company with an address that another company knows | Works, and no name is shown | must | unit |

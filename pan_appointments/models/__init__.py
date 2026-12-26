@@ -4,6 +4,7 @@ from . import lock
 from . import question
 from . import resource
 from . import appointment_type
+from . import opening_hours
 from . import appointment_type_slots
 from . import invite
 from . import booking

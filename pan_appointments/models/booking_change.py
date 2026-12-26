@@ -75,7 +75,9 @@ class AppointmentBooking(models.Model):
             chosen.check_access("read")
             person.check_access("read")
         for partner in chosen.sudo():
-            if partner.company_id and partner.company_id != self.sudo().company_id:
+            # A branch has the contacts of the company above it
+            mine = self.sudo().company_id.parent_ids
+            if partner.company_id and partner.company_id not in mine:
                 raise UserError(
                     self.env._("%s belongs to another company.", partner.name)
                 )

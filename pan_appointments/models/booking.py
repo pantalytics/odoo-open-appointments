@@ -340,7 +340,7 @@ class AppointmentBooking(models.Model):
 
     def write(self, vals):
         self._check_event([vals])
-        if {"token", "key", "type_id"} & vals.keys() and not self.env.su:
+        if {"token", "key", "type_id", "company_id"} & vals.keys() and not self.env.su:
             if "type_id" not in vals or any(
                 b.type_id.id != vals["type_id"] for b in self
             ):

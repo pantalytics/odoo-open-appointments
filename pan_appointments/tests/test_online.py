@@ -301,6 +301,23 @@ class TestOnline(HttpCase):
         self._book()
         self.assertNotEqual(self._bookings().partner_id, there)
 
+    def test_type_without_a_company(self):
+        """The booking gets the company of the person: a contact of the website's is not of that one."""
+        far = self.env["res.company"].create({"name": "Far"})
+        self.ann.write({"company_ids": [(4, far.id)], "company_id": far.id})
+        self.kind.company_id = False
+        there = self.env["res.partner"].create(
+            {
+                "name": "Real Name",
+                "email": "carla@example.com",
+                "company_id": self.env.company.id,
+            }
+        )
+        page = self._book()
+        self.assertNotIn("Real Name", page.text)
+        self.assertEqual(self._bookings().company_id, far)
+        self.assertNotEqual(self._bookings().partner_id, there)
+
     def test_known_contact_is_not_changed_nor_shown(self):
         partner = self.env["res.partner"].create(
             {"name": "Real Name", "email": "carla@example.com", "phone": "111"}

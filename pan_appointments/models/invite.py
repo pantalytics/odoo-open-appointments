@@ -52,6 +52,22 @@ class AppointmentInvite(models.Model):
         "UNIQUE(short_code)", "This code is in use for another link."
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        invites = super().create(vals_list)
+        invites._check_types()
+        return invites
+
+    def write(self, vals):
+        result = super().write(vals)
+        self._check_types()
+        return result
+
+    def _check_types(self):
+        """Who has the link books: only for types that who makes it can see."""
+        if not self.env.su:
+            self.sudo().type_ids.sudo(False).check_access("read")
+
     @api.constrains("short_code")
     def _check_short_code(self):
         for invite in self:

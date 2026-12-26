@@ -134,7 +134,7 @@ class AppointmentBooking(models.Model):
         """In the calendar everybody may change every meeting. Not one with a customer."""
         self.filtered(lambda b: b.state in OPEN).sudo(False)._check_handle()
 
-    def _event_moved(self):
+    def _event_moved(self, outside=False):
         """A meeting that somebody dragged in the calendar, or moved in a linked one, takes the booking along."""
         for booking in self._as_app():
             event = booking.event_id
@@ -142,7 +142,7 @@ class AppointmentBooking(models.Model):
             if event.allday or start == booking.start and stop == booking.stop:
                 continue
             before = booking._get_snapshot()
-            if self.env.context.get("dont_notify") and event._pan_is_linked():
+            if outside:
                 # From Google or Outlook: it happened already, refusing it only breaks the synchronization
                 booking.with_context(pan_appointment_import=True).write(
                     {"start": start, "stop": stop}

@@ -1,5 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from unittest.mock import patch
+
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command
 from odoo.tests import tagged
@@ -371,3 +373,85 @@ class TestRights(AppointmentCase):
         copy = table.with_user(self.boss).copy()
         self.assertEqual((copy.name, copy.capacity), ("Table (copy)", 4))
         self.assertNotEqual(copy.resource_id, table.resource_id)
+
+    def test_sync_is_only_odoos(self):
+        """The context and the id in the other calendar can be sent by anybody."""
+        clerk = self._user("clerk")
+        event = self.mine.event_id.with_context(dont_notify=True)
+        with patch.object(type(event), "_pan_is_linked", lambda event: True):
+            with self.assertRaises(AccessError):
+                event.with_user(clerk).write({"start": at(5, 8), "stop": at(5, 9)})
+            with self.assertRaises(AccessError):
+                event.with_user(clerk).unlink()
+            event.with_user(self.ann).sudo().write(
+                {"start": at(5, 8), "stop": at(5, 9)}
+            )
+        self.assertEqual(self.mine.start, at(5, 8))
+
+    def test_follower_reads_no_more(self):
+        """Following a type takes no rights, the message about a booking shows the customer."""
+        clerk = self._user("clerk")
+        people = clerk.partner_id | self.planner.partner_id
+        self.kind.message_subscribe(people.ids)
+        colleagues = self.mine._get_colleagues()
+        self.assertIn(self.planner.partner_id, colleagues)
+        self.assertNotIn(clerk.partner_id, colleagues)
+
+    def test_not_moved_out_of_reach(self):
+        """Odoo checks a record before a change, not what it became."""
+        far = self.env["res.company"].create({"name": "Far"})
+        own = (
+            self.env["pan.appointment.type"]
+            .with_user(self.planner)
+            .create({"name": "Own", "category": "anytime"})
+        )
+        with self.assertRaises(UserError):
+            self.mine.with_user(self.planner).company_id = far
+        for vals in ({"company_id": far.id}, {"category": "recurring"}):
+            with self.assertRaises(AccessError), self.cr.savepoint():
+                own.write(vals)
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            self.kind.with_user(self.boss).company_id = far
+        slot = own.slot_ids[:1] or self.env["pan.appointment.slot"].with_user(
+            self.planner
+        ).create({"type_id": own.id})
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            slot.type_id = self.kind
+        Question = self.env["pan.appointment.question"]
+        choice = [Command.create({"name": "A"})]
+        values = {"name": "Q", "question_type": "select", "answer_ids": choice}
+        theirs = Question.create({**values, "type_ids": [Command.set(self.kind.ids)]})
+        question = Question.with_user(self.planner).create(values)
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            question.answer_ids.question_id = theirs
+        with self.assertRaises(AccessError):
+            Question.with_user(self.planner).with_context(
+                default_type_ids=[Command.set(self.kind.ids)]
+            ).create({"name": "Card number?"})
+
+    def test_page_shows_only_what_its_maker_sees(self):
+        far = self.env["res.company"].create({"name": "Far"})
+        self.other.company_id = far
+        hidden = self._type(name="Hidden", company_id=far.id)
+        Kind = self.env["pan.appointment.type"].with_user(self.planner)
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            Kind.create(
+                {"name": "x", "category": "anytime", "location_id": self.other.id}
+            )
+        own = Kind.create({"name": "Own", "category": "anytime"})
+        with self.assertRaises(AccessError), self.cr.savepoint():
+            own.location_id = self.other.id
+        with self.assertRaises(AccessError):
+            self.env["pan.appointment.invite"].with_user(self.planner).create(
+                {"type_ids": [Command.set([own.id, hidden.id])]}
+            )
+
+    def test_branch_has_the_contacts_above_it(self):
+        branch = self.env["res.company"].create(
+            {"name": "Branch", "parent_id": self.env.company.id}
+        )
+        self.ann.company_ids |= branch
+        self.other.company_id = self.env.company
+        kind = self._type(name="There", company_id=branch.id)
+        booking = self._book(kind, at(5, 8), partner_id=self.other.id)
+        self.assertEqual(booking.partner_id, self.other)
