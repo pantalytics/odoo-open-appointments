@@ -60,7 +60,11 @@ Its idea to subtract meetings and leaves from the working hours is the same as o
 | Who comes in later hears what it is, not what changed | A new customer, guest, person or a corrected address gets the message of now, once; who goes out reads that it is cancelled. A corrected address gets a new link |
 | Moved by the customer and to be confirmed again: the mail of a request | It also takes the old time out of their calendar |
 | The address on the contact of somebody with a login is never filled in | A new password goes there |
-| A contact of another company cannot be chosen | The booking copies name and address, and is written as superuser |
+| A contact of another company cannot be chosen, also by who sees both | The booking copies name and address, and the others here could not open it. Who was in it already stays |
+| In the calendar only who handles the booking moves or deletes its meeting | Odoo lets every employee change every meeting |
+| Delete in the list of the calendar app cancels without asking a reason | The trash can and the form ask; the list is for many at once |
+| The right User includes making contacts | Else a new customer on the phone cannot be booked |
+| Without an address of the company the mail comes from the colleague | Else nothing is sent on the first day. The type warns when there is nobody |
 | A changed person is told to both colleagues, and to the customer when customers choose the person | Otherwise nothing they chose changed |
 | Who plans by hand is warned, not stopped: busy, closed, too many people, outside the opening hours | A chair can be added and a room opened. Only a place somebody else has is refused |
 | Closing goes through Close Resources, also from Configuration | It shows who is booked in that time |

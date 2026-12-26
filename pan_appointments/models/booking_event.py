@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import SUPERUSER_ID, fields, models
 
-from .booking import OPEN
+from .booking import OPEN, RAW
 
 
 class AppointmentBooking(models.Model):
@@ -44,7 +44,7 @@ class AppointmentBooking(models.Model):
             .with_user(person.id or SUPERUSER_ID)
             .sudo()
             .with_context(
-                pan_from_booking=True,
+                pan_from_booking=RAW,
                 no_mail_to_attendees=True,
                 skip_attendee_notification=True,
                 skip_contact_description=True,
@@ -130,9 +130,13 @@ class AppointmentBooking(models.Model):
 
     # The other way around: somebody changed the meeting
 
+    def _check_meeting(self):
+        """In the calendar everybody may change every meeting. Not one with a customer."""
+        self.filtered(lambda b: b.state in OPEN).sudo(False)._check_handle()
+
     def _event_moved(self):
         """A meeting that somebody dragged in the calendar, or moved in a linked one, takes the booking along."""
-        for booking in self.sudo():
+        for booking in self._as_app():
             event = booking.event_id
             start, stop = event.start, event.stop
             if event.allday or start == booking.start and stop == booking.stop:
@@ -151,4 +155,4 @@ class AppointmentBooking(models.Model):
                 )
 
     def _event_gone(self):
-        self.sudo().filtered(lambda b: b.state in OPEN).write({"state": "cancelled"})
+        self._as_app().filtered(lambda b: b.state in OPEN).write({"state": "cancelled"})

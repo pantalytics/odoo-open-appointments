@@ -161,6 +161,8 @@ class TestPeople(AppointmentCase):
         self._book(places=2, user_id=self.ann.id)
         with self.assertRaisesRegex(UserError, "1 places left"):
             self._book(places=2, user_id=self.ann.id, partner_id=self.other.id)
+        crowd = self._book(places=9, user_id=self.ann.id, start=at(3, 8))
+        self.assertEqual(crowd.warning, "There is room for 3 people.")
 
     def test_group_has_one_start(self):
         self.kind.write({"user_capacity": 3, "interval": 0.5})

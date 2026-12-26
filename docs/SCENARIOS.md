@@ -46,7 +46,7 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | M06 | Colleague | Drags the meeting in the calendar | The booking moves, the customer is told | must | unit |
 | M07 | Colleague | Deletes the meeting | The booking is cancelled, the customer is told | must | unit |
 | M08 | Google or Outlook | Moves the meeting | Taken over. Not tried with a real Google or Outlook account | | unit |
-| M09 | Colleague | Presses the trash can in the calendar | Asked for a reason first | must | E09, unit |
+| M09 | Colleague | Presses the trash can in the calendar, or Delete on its form | Asked for a reason first | must | E09, unit |
 | M10 | Colleague | Gives the appointment to another customer | Cancelled for the one, new for the other; the old link stops | must | unit |
 | M11 | Customer | Has a reminder set, and the person a linked calendar | One reminder. By text message: not tried | must | unit |
 | M12 | Colleague | Changes customer, person, guests and time in one go | Everybody hears once, what is true for them | must | unit |
@@ -91,3 +91,7 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | R16 | Company | Offers a video call | A link in the mail that works | | todo |
 | R17 | Administrator | Sends more along with a room than a room | Nothing is written that they may not write | must | hand, unit |
 | R18 | User | Points a booking to a meeting, a contact or an email template that is not theirs | Refused | must | unit |
+| R19 | Employee | Moves, archives or deletes the meeting of a customer of somebody else | Refused | must | unit |
+| R20 | Receptionist | Moves a booking whose contact went to another company | Works | must | unit |
+| R21 | Administrator | Duplicates a table without HR rights | Works | must | unit |
+| R22 | Company | Has no email address yet | The mail comes from the colleague | must | unit |

@@ -3,7 +3,7 @@
 import secrets
 
 from odoo import fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tools import email_normalize
 
 from .booking import HOLDING, OPEN, RAW
@@ -62,11 +62,23 @@ class AppointmentBooking(models.Model):
     def _is_coming(self):
         return self.state in OPEN and self.stop > fields.Datetime.now()
 
-    def _check_chosen(self):
-        """Somebody from another company is copied, mailed and written as superuser: only who they can see."""
+    def _check_chosen(self, before=None):
+        """Who is chosen is copied, mailed and written as superuser: only who they can see, and of this company.
+
+        :param before: the snapshot. Who was in it already stays, whatever happened to the contact since."""
+        chosen = self.partner_id | self.guest_ids
+        person = self.user_id
+        if before:
+            chosen -= before["partners"]
+            person -= before["person"]
         if not self.env.su:
-            (self.partner_id | self.guest_ids).check_access("read")
-            self.user_id.check_access("read")
+            chosen.check_access("read")
+            person.check_access("read")
+        for partner in chosen.sudo():
+            if partner.company_id and partner.company_id != self.sudo().company_id:
+                raise UserError(
+                    self.env._("%s belongs to another company.", partner.name)
+                )
 
     def _complete_contact(self):
         """What a colleague typed on the phone, on a contact that has none: the mail goes there.
@@ -108,7 +120,7 @@ class AppointmentBooking(models.Model):
 
     def _after_change(self, before, vals):
         self.ensure_one()
-        self._check_chosen()
+        self._check_chosen(before)
         self._complete_contact()
         if "places" in vals and self.line_ids and "resource_ids" not in vals:
             self._set_lines(self.line_ids.resource_id)

@@ -159,7 +159,7 @@ class BookingController(Access, http.Controller):
         try:
             # A contact is only kept with a booking
             with request.env.cr.savepoint():
-                partner = self._find_partner(values, tz)
+                partner = self._find_partner(kind, values, tz)
                 self._check_limits(kind, partner, [values["email"], *guests])
                 booking = Booking._book_online(
                     kind,
@@ -170,7 +170,8 @@ class BookingController(Access, http.Controller):
                         **values,
                         "partner_id": partner.id,
                         "guest_ids": [
-                            (4, self._find_partner({"email": g}, tz).id) for g in guests
+                            (4, self._find_partner(kind, {"email": g}, tz).id)
+                            for g in guests
                         ],
                         "answer_ids": [(0, 0, a) for a in answers],
                         "invite_id": link.id,

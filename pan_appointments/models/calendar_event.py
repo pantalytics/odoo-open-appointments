@@ -3,7 +3,7 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from .booking import OPEN
+from .booking import OPEN, RAW
 
 
 class CalendarAlarm(models.Model):
@@ -32,7 +32,7 @@ class CalendarEvent(models.Model):
         return super()._get_public_fields() | {"pan_booking_ids", "pan_is_booking"}
 
     def write(self, vals):
-        if self.env.context.get("pan_from_booking"):
+        if self.env.context.get("pan_from_booking") is RAW:
             return super().write(vals)
         watched = {
             "start", "stop", "duration", "start_date", "stop_date", "allday", "active",
@@ -44,9 +44,9 @@ class CalendarEvent(models.Model):
         )
         # What happened in Google or Outlook is taken as it is: an error would stop their whole synchronization
         # Only for a meeting that is there: anybody can send a context
-        outside = self.env.context.get("dont_notify") and all(
-            event._pan_is_linked() for event in self
-        )
+        outside = self._pan_is_outside()
+        if watched and not outside and not self.env.su:
+            bookings._check_meeting()
         if bookings and vals.get("recurrency") and not outside:
             raise UserError(self.env._("An appointment with a customer cannot repeat."))
         if bookings and vals.get("allday") and not outside:
@@ -65,11 +65,18 @@ class CalendarEvent(models.Model):
 
     def unlink(self):
         bookings = self.env["pan.appointment.booking"]
-        if not self.env.context.get("pan_from_booking"):
+        if self.env.context.get("pan_from_booking") is not RAW:
             bookings = self.sudo().pan_booking_ids
+            if not self.env.su and not self._pan_is_outside():
+                bookings._check_meeting()
         result = super().unlink()
         bookings.exists()._event_gone()
         return result
+
+    def _pan_is_outside(self):
+        return self.env.context.get("dont_notify") and all(
+            event._pan_is_linked() for event in self
+        )
 
     def _pan_is_linked(self):
         """Whether it is in a Google or Outlook calendar as well."""

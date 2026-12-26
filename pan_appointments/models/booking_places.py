@@ -49,6 +49,8 @@ class AppointmentBooking(models.Model):
         room = sum(resources.mapped("capacity"))
         if resources and kind.manage_capacity and self.places > room:
             yield _("There is room for %s people.", room)
+        if person and kind.manage_capacity and self.places > kind.user_capacity:
+            yield _("There is room for %s people.", kind.user_capacity)
         if not kind._is_open(start, stop, person if person else resources):
             yield _("Outside the opening hours.")
 

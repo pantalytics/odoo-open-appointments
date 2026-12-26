@@ -7,6 +7,7 @@ from odoo.exceptions import UserError
 from odoo.fields import Command
 from odoo.tests import tagged
 
+from ..models.booking import RAW
 from .common import AppointmentCase, at
 
 
@@ -200,7 +201,7 @@ class TestCalendar(AppointmentCase):
 
     def test_customer_of_an_imported_meeting_goes(self):
         """Google and Outlook would mail them."""
-        self.event.with_context(pan_from_booking=True).partner_ids |= (
+        self.event.with_context(pan_from_booking=RAW).partner_ids |= (
             self.booking.partner_id | self.bob.partner_id
         )
         self.booking.start = at(3, 8)

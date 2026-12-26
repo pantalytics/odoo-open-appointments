@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261215\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:57+0000\n"
-"PO-Revision-Date: 2026-12-26 13:57+0000\n"
+"POT-Creation-Date: 2026-12-26 14:16+0000\n"
+"PO-Revision-Date: 2026-12-26 14:16+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -38,6 +38,12 @@ msgstr ""
 #: code:addons/pan_appointments/models/appointment_type.py:0
 #: code:addons/pan_appointments/models/resource.py:0
 msgid "%s (copy)"
+msgstr ""
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_change.py:0
+msgid "%s belongs to another company."
 msgstr ""
 
 #. module: pan_appointments
@@ -1429,6 +1435,11 @@ msgid "Next Month"
 msgstr ""
 
 #. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__no_sender
+msgid "No Sender"
+msgstr ""
+
+#. module: pan_appointments
 #: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_booking__state__no_show
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
@@ -1936,6 +1947,11 @@ msgstr ""
 #. module: pan_appointments
 #: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_resource_capacity_positive
 msgid "The capacity has to be 1 or more."
+msgstr ""
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "The company has no email address: customers get no email."
 msgstr ""
 
 #. module: pan_appointments

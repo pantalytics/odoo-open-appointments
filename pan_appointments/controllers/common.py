@@ -175,14 +175,19 @@ class Access:
                 errors[name] = _("Answer this question.")
         return answers
 
-    def _find_partner(self, values, tz):
+    def _find_partner(self, kind, values, tz):
         """The contact with this address, or a new one. What is known of somebody is not changed, nor shown."""
         user = request.env.user
         email = values["email"]
-        if not user._is_public() and user.partner_id.email_normalized == email:
-            return user.partner_id.sudo()
+        company = kind._get_company()
+        mine = user.partner_id.sudo()
+        if (
+            not user._is_public()
+            and mine.email_normalized == email
+            and mine.company_id in (mine.company_id.browse(), company)
+        ):
+            return mine
         Partner = request.env["res.partner"].sudo()
-        company = request.env.company
         found = Partner.search(
             [
                 ("email_normalized", "=", email),

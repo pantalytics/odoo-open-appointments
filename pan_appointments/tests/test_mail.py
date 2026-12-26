@@ -257,3 +257,12 @@ class TestMail(MailCase):
         subjects = self._mails().mapped("subject")
         self.assertEqual(len(subjects), 2, subjects)
         self.assertGreater(at(2, 9) - at(2, 8), timedelta())
+
+    def test_company_without_an_address(self):
+        """The first day: the mail goes out in the name of the colleague."""
+        self.env.company.email = False
+        self.assertFalse(self.kind.no_sender)
+        self._online()
+        self.assertIn("ann@example.com", self._mails(self.customer).email_from)
+        self.ann.email = False
+        self.assertTrue(self.kind.no_sender)

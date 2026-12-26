@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
+from odoo.addons.resource.models.resource_mixin import ResourceMixin
 from odoo.tools.misc import clean_context
 
 
@@ -116,9 +117,15 @@ class AppointmentResource(models.Model):
         return super().write({f: v for f, v in vals.items() if f not in beneath})
 
     def copy_data(self, default=None):
-        vals_list = super().copy_data(default)
+        # Not that of the mixin, which copies Odoo's resource as the user: ``create`` makes one
+        vals_list = super(ResourceMixin, self).copy_data(default)
         for resource, vals in zip(self, vals_list):
-            vals["name"] = self.env._("%s (copy)", resource.name)
+            vals.pop("resource_id", None)
+            for field in ("company_id", "resource_calendar_id"):
+                vals.setdefault(field, resource[field].id)
+            vals.setdefault("tz", resource.tz)
+            if not (default or {}).get("name"):
+                vals["name"] = self.env._("%s (copy)", resource.name)
         return vals_list
 
     def _get_linked(self):

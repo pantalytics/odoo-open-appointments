@@ -206,6 +206,11 @@ class AppointmentBooking(models.Model):
             )
 
     def _get_sender(self):
-        """The company, as what a customer types is never the sender of a mail."""
+        """The company, as what a customer types is never the sender of a mail. Else the colleague it is with."""
         self.ensure_one()
-        return self.company_id.email_formatted or self.env.user.email_formatted
+        booking = self.sudo()
+        senders = (booking.company_id, booking.user_id, booking.type_id.user_id)
+        for sender in (*senders, self.env.user):
+            if sender.email:
+                return sender.email_formatted
+        return False

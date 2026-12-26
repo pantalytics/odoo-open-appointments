@@ -305,3 +305,69 @@ class TestRights(AppointmentCase):
         self.assertNotEqual(booking.sudo().event_id, meeting)
         self.assertEqual(meeting.name, "Private")
         self.assertEqual(meeting.start, at(5, 8))
+
+    def test_calendar_is_no_way_around(self):
+        """Everybody may change every meeting in Odoo, but not one with a customer that is not theirs."""
+        clerk = self._user("clerk")
+        event = self.yours.event_id.with_user(clerk)
+        for context in ({}, {"pan_from_booking": True}, {"dont_notify": True}):
+            meeting = event.with_context(**context)
+            with self.assertRaises(AccessError):
+                meeting.write({"start": at(5, 8), "stop": at(5, 9)})
+            with self.assertRaises(AccessError):
+                meeting.write({"active": False})
+            with self.assertRaises(AccessError):
+                meeting.unlink()
+        self.assertEqual(self.yours.state, "booked")
+        self.yours.event_id.with_user(self.bob).write(
+            {"start": at(5, 8), "stop": at(5, 9)}
+        )
+        self.assertEqual(self.yours.start, at(5, 8))
+
+    def test_nobody_passes_for_migrate(self):
+        other = self._book(start=at(5, 8))
+        event = self.mine.event_id.with_user(self.ann)
+        with self.assertRaises(UserError):
+            event.with_context(pan_appointment_import=True).write(
+                {"start": other.start, "stop": other.stop}
+            )
+        before = self.env["mail.mail"].sudo().search_count([])
+        self.mine.with_user(self.ann).with_context(
+            pan_appointment_import=True
+        )._check_handle()._cancel()
+        self.assertGreater(self.env["mail.mail"].sudo().search_count([]), before)
+
+    def test_contact_that_went_to_another_company(self):
+        """Who was in it already does not stop the receptionist."""
+        self.mine.partner_id.company_id = self.env["res.company"].create(
+            {"name": "Far"}
+        )
+        booking = self.mine.with_user(self.planner)
+        booking.start = at(5, 8)
+        booking.phone = "0201234567"
+        booking.guest_ids = self.other
+        self.assertEqual(self.mine.start, at(5, 8))
+
+    def test_customer_of_another_company(self):
+        """Also for who sees both: the others here could not see them."""
+        far = self.env["res.company"].create({"name": "Far"})
+        self.planner.company_ids |= far
+        self.other.company_id = far
+        env = self.env(
+            user=self.planner,
+            context={"allowed_company_ids": [self.env.company.id, far.id]},
+        )
+        with self.assertRaises(UserError):
+            self.mine.with_env(env).partner_id = self.other.with_env(env)
+
+    def test_user_makes_a_customer(self):
+        partner = self.env["res.partner"].with_user(self.planner).create({"name": "N"})
+        self.assertTrue(partner)
+
+    def test_manager_duplicates_a_table(self):
+        table = self.env["pan.appointment.resource"].create(
+            {"name": "Table", "capacity": 4}
+        )
+        copy = table.with_user(self.boss).copy()
+        self.assertEqual((copy.name, copy.capacity), ("Table (copy)", 4))
+        self.assertNotEqual(copy.resource_id, table.resource_id)

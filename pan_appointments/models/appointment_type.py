@@ -151,6 +151,7 @@ class AppointmentType(models.Model):
     hide_duration = fields.Boolean()
     hide_timezone = fields.Boolean()
     show_avatars = fields.Boolean("Show Pictures")
+    no_sender = fields.Boolean(compute="_compute_no_sender")
     booked_template_id = fields.Many2one(
         "mail.template",
         "Booked Email",
@@ -352,6 +353,14 @@ class AppointmentType(models.Model):
 
     def _get_company(self):
         return self.company_id or self.env.company
+
+    @api.depends("company_id.email", "user_id.email", "user_ids.email")
+    def _compute_no_sender(self):
+        """Nobody to send the mails: customers hear nothing."""
+        for kind in self:
+            people = (kind.user_id | kind.user_ids).sudo()
+            sender = kind._get_company().sudo().email or any(people.mapped("email"))
+            kind.no_sender = not sender
 
     def _has_intro(self):
         return not is_html_empty(self.message_intro)

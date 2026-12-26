@@ -396,7 +396,7 @@ class AppointmentBooking(models.Model):
 
     def unlink(self):
         """The meeting goes with it."""
-        events = self.sudo().event_id.with_context(pan_from_booking=True)
+        events = self.sudo().event_id.with_context(pan_from_booking=RAW)
         result = super().unlink()
         events.exists().unlink()
         return result
@@ -412,7 +412,11 @@ class AppointmentBooking(models.Model):
         self.check_access("read")
         if not all(self.mapped("can_handle")):
             raise AccessError(self.env._("This appointment is not yours."))
-        return self.sudo()
+        return self._as_app()
+
+    def _as_app(self):
+        """As superuser, without what anybody can send in the context to pass for Migrate."""
+        return self.sudo().with_context(pan_appointment_import=False)
 
     def action_confirm(self):
         """Only what waits for it: in a list, a cancelled one would be booked again."""

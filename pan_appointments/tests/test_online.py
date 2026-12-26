@@ -31,7 +31,9 @@ class TestOnline(HttpCase):
         )  # fmt: skip
         cls.kind = cls._type()
         # Not in the last hours before midnight, when the day differs per clock
-        cls.start = cls.kind._get_first_free(fields.Datetime.now() + timedelta(days=3))
+        # From midnight: the first of a day, whatever time it is now, so that later ones exist
+        soon = fields.Datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        cls.start = cls.kind._get_first_free(soon + timedelta(days=3))
         cls.text = cls.start.strftime("%Y-%m-%dT%H:%M")
 
     def setUp(self):
@@ -289,6 +291,15 @@ class TestOnline(HttpCase):
         self.assertEqual(
             self._bookings().guest_ids.mapped("email"), ["gus@example.com"]
         )
+
+    def test_contact_of_another_company(self):
+        """A type of one company, seen with another as the current one."""
+        far = self.env["res.company"].create({"name": "Far"})
+        there = self.env["res.partner"].create(
+            {"name": "There", "email": "carla@example.com", "company_id": far.id}
+        )
+        self._book()
+        self.assertNotEqual(self._bookings().partner_id, there)
 
     def test_known_contact_is_not_changed_nor_shown(self):
         partner = self.env["res.partner"].create(
