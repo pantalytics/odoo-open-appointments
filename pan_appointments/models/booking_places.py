@@ -18,6 +18,11 @@ class AppointmentBooking(models.Model):
 
     _inherit = "pan.appointment.booking"
 
+    def _get_refusal(self, text):
+        """The pages offer another time after a SlotTaken. Odoo's own screens show only a plain UserError."""
+        online = self.env.context.get("pan_online")
+        return SlotTaken(text) if online else UserError(text)
+
     def _get_holding(self, start, stop, booking, domain):
         """The bookings that keep their time between start and stop, but for ``booking``."""
         return self.search(
@@ -78,7 +83,7 @@ class AppointmentBooking(models.Model):
                 # Over already: it is put in afterwards
                 ids = people.ids[:1]
             if not ids:
-                raise SlotTaken(self.env._("Nobody is free at that time."))
+                raise self._get_refusal(self.env._("Nobody is free at that time."))
             self.user_id = kind._pick_person(ids, self.start)
         elif kind.based_on == "resources" and not self.line_ids:
             resources = kind._get_resources()
@@ -86,7 +91,7 @@ class AppointmentBooking(models.Model):
             left = kind._get_places_left(resources, agenda, self.start, self.stop)
             chosen = resources._choose(left, self.places if kind.manage_capacity else 1)
             if not chosen:
-                raise SlotTaken(self.env._("Nothing is free at that time."))
+                raise self._get_refusal(self.env._("Nothing is free at that time."))
             self._set_lines(chosen)
 
     def _check_free(self):
@@ -118,7 +123,7 @@ class AppointmentBooking(models.Model):
             if taken and not kind._has_places(
                 taken, mine.start, mine.stop, mine.places
             ):
-                raise SlotTaken(
+                raise self._get_refusal(
                     self.env._(
                         "%s has another appointment at that time.", mine.user_id.name
                     )
@@ -132,7 +137,9 @@ class AppointmentBooking(models.Model):
             ]
             left = resource._get_left(uses, mine.start, mine.stop)
             if uses and line.capacity_used > left:
-                raise SlotTaken(self.env._("%s is taken at that time.", resource.name))
+                raise self._get_refusal(
+                    self.env._("%s is taken at that time.", resource.name)
+                )
 
     # What a customer does online
 

@@ -186,6 +186,21 @@ class TestMail(AppointmentCase):
         text = booking._get_ics(**kwargs).decode().replace("\r\n ", "")
         return dict(line.split(":", 1) for line in text.split("\r\n") if ":" in line)
 
+    def test_booked_by_phone(self):
+        """The address was typed on the booking, for a contact that has none."""
+        tess = self.env["res.partner"].create({"name": "Tess"})
+        booking = self._book(partner_id=tess.id, email="tess@example.com")
+        self.assertEqual(tess.email, "tess@example.com")
+        self.assertEqual(len(self._mails(tess)), 1)
+        self._mark()
+        booking.email = "work@example.com"
+        booking.start = at(3, 8)
+        mail = self._mails().filtered(
+            lambda m: "work@example.com" in (m.email_to or "")
+        )
+        self.assertEqual(len(mail), 1)
+        self.assertEqual(tess.email, "tess@example.com")
+
     def test_other_customer(self):
         """It is over for who had it, with their link, and new for who gets it."""
         booking = self._online()

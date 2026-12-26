@@ -293,6 +293,46 @@ class TestBooking(AppointmentCase):
         booking.action_confirm()
         self.assertEqual(booking.state, "booked")
 
+    def test_refused_in_words(self):
+        """The web client shows the text of a UserError itself, and "something went wrong" for a class of ours."""
+        self._book()
+        with self.assertRaises(UserError) as error:
+            self._book(partner_id=self.other.id)
+        self.assertIs(type(error.exception), UserError)
+
+    def _phone_form(self):
+        form = Form(self.env["pan.appointment.booking"])
+        form.type_id = self.kind
+        form.start = at(2, 8)
+        return form
+
+    def test_typed_before_the_customer_was_made(self):
+        tess = self.env["res.partner"].create({"name": "Tess"})
+        form = self._phone_form()
+        form.email = "tess@example.com"
+        form.phone = "0612345678"
+        form.partner_id = tess
+        form.type_id = self._type(name="Other", user_ids=[Command.set(self.bob.ids)])
+        form.user_id = self.bob
+        self.assertEqual(form.contact_name, "Tess")
+        booking = form.save()
+        self.assertEqual(
+            (booking.email, booking.phone), ("tess@example.com", "0612345678")
+        )
+        self.assertEqual((tess.email, tess.phone), (booking.email, booking.phone))
+
+    def test_address_of_another_customer_is_not_kept(self):
+        tess = self.env["res.partner"].create({"name": "Tess"})
+        form = self._phone_form()
+        form.partner_id = self.customer
+        self.assertTrue(form.email)
+        form.partner_id = tess
+        self.assertFalse(form.email)
+
+    def test_minutes_typed_as_hours(self):
+        with self.assertRaises(ValidationError):
+            self.kind.duration = 45
+
     def test_confirm_in_a_list(self):
         """Only what waits for it."""
         self.kind.auto_confirm = False

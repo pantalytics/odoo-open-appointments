@@ -29,6 +29,7 @@
     ],
     "demo": ["data/demo.xml"],
     "assets": {
+        "web.assets_backend": ["pan_appointments/static/src/backend/calendar.js"],
         "web.assets_frontend": [
             "pan_appointments/static/src/js/pick.js",
             "pan_appointments/static/src/js/details.js",

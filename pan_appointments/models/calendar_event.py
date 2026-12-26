@@ -3,6 +3,8 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from .booking import OPEN
+
 
 class CalendarAlarm(models.Model):
     _inherit = "calendar.alarm"
@@ -71,8 +73,14 @@ class CalendarEvent(models.Model):
         return any(self[f] for f in ("google_id", "microsoft_id") if f in self._fields)
 
     def action_unlink_event(self, attendee_id=None, recurrence=False):
-        """Odoo asks what mail to send. The customer of an appointment gets ours."""
-        if self.sudo().pan_booking_ids:
+        """Odoo asks what mail to send. The customer of an appointment gets ours, with a reason."""
+        bookings = self.sudo().pan_booking_ids
+        coming = bookings.filtered(
+            lambda b: b.state in OPEN and b.stop > fields.Datetime.now()
+        )
+        if coming:
+            return coming.sudo(False).action_cancel()
+        if bookings:
             self.unlink()
             return {
                 "type": "ir.actions.act_url",

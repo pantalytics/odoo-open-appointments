@@ -78,6 +78,10 @@ class BookingController(Access, http.Controller):
             ),
             None,
         )
+        booked = request.session.get("pan_booked") or {}
+        if not stop and not taken and booked.get("time") == [kind.id, str(start)]:
+            # Back in the browser after booking: it is their own appointment that is in the way
+            return request.redirect(f"/appointments/booking/{booked['token']}")
         if not stop and not taken:
             return request.redirect(
                 f"/appointments/{kind.id}?invite={link.token or ''}&tz={tz}&taken=1"
@@ -179,6 +183,10 @@ class BookingController(Access, http.Controller):
             return self._render_details(
                 kind, link, moment, post, post, taken=error.args[0]
             )
+        request.session["pan_booked"] = {
+            "time": [kind.id, str(moment)],
+            "token": booking.token,
+        }
         return request.redirect(f"/appointments/booking/{booking.token}?new=1")
 
     def _check_limits(self, kind, partner, emails):

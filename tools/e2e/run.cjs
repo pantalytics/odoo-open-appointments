@@ -203,6 +203,79 @@ const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth 
         return wrong.length ? wrong : true;
     });
 
+    await check("E07", "what was typed is still there after choosing another time", async () => {
+        const u = await open(null);
+        const {page} = u;
+        await u.go(`appointments/${intro}`);
+        const toForm = async () => {
+            await pickTime(page);
+            await page.waitForTimeout(500);
+            await page.locator(".o_pan_person:not(.d-none)").first().click();
+            await page.waitForSelector(".o_pan_form");
+        };
+        await toForm();
+        await fill(page, `twice-${RUN}@example.com`);
+        await page.click("a:has-text('Change the time')");
+        await toForm();
+        const got = [await page.inputValue("#name"), await page.inputValue("#email"), u.errors.length];
+        await u.close();
+        return JSON.stringify(got) === JSON.stringify([`Ann ${RUN}`, `twice-${RUN}@example.com`, 0]) || got;
+    });
+
+    // A time tomorrow or later that nobody has, and an appointment with admin on it.
+    const byHand = async (name, hour) => {
+        const partner = await admin.create("res.partner", {name, email: `${name.toLowerCase().replace(/ /g, "-")}@example.com`});
+        const day = new Date(Date.now() + 86400000 * (200 + (Date.now() % 5000))).toISOString().slice(0, 10);
+        const uid = await admin.ref("base.user_admin");
+        const values = {type_id: intro, partner_id: partner, user_id: uid, start: `${day} ${hour}:00:00`, stop: `${day} ${hour}:30:00`};
+        return {id: await admin.create(BOOKING, values), day, values, partner};
+    };
+
+    await check("E08", "a taken time is refused with the reason, and a table is made without HR", async () => {
+        const first = await byHand(`First ${RUN}`, "10");
+        const second = await admin.create(BOOKING, {...first.values, start: `${first.day} 14:00:00`, stop: `${first.day} 14:30:00`});
+        const u = await open("admin");
+        const {page} = u;
+        const start = page.locator("[data-field=start]").first();
+        await u.go(`odoo/appointments-booked/${first.id}`);
+        const taken = await start.getAttribute("value");
+        await u.go(`odoo/appointments-booked/${second}`);
+        await start.click();
+        await page.locator("input[data-field=start]").fill(taken);
+        await page.keyboard.press("Enter");
+        await page.click(".o_form_button_save");
+        await page.waitForSelector(".modal-dialog, .o_notification");
+        const said = await page.locator(".modal-dialog, .o_notification").first().innerText();
+        await u.close();
+        const room = await admin.create("pan.appointment.resource", {name: `Terrace ${RUN}`, capacity: 4});
+        await admin.call("pan.appointment.resource", "write", [[room], {name: `Garden ${RUN}`}]);
+        const name = await admin.get("pan.appointment.resource", room, "name");
+        return (/has another appointment at that time/.test(said) && name === `Garden ${RUN}`) || [said, taken, name];
+    });
+
+    await check("E09", "deleting the meeting asks for a reason first", async () => {
+        const made = await byHand(`Third ${RUN}`, "11");
+        const event = (await admin.get(BOOKING, made.id, "event_id"))[0];
+        const u = await open("admin");
+        const {page} = u;
+        await u.go(`odoo/calendar.event/${event}`);
+        await page.click(".o_cp_action_menus button");
+        await page.click(".o-dropdown-item:has-text('Delete')");
+        await page.waitForSelector(".modal-dialog");
+        if (await page.locator(".modal-dialog .modal-footer button:has-text('Delete')").count()) {
+            await page.click(".modal-dialog .modal-footer button:has-text('Delete')");
+        }
+        await page.waitForSelector(".modal-dialog .o_field_widget[name=reason]");
+        const before = (await admin.call(BOOKING, "read", [[made.id], ["state"]]))[0].state;
+        await page.fill(".modal-dialog .o_field_widget[name=reason] textarea", "We are closed");
+        await page.click(".modal-dialog button[name=action_apply]");
+        await u.settle(800);
+        const after = (await admin.call(BOOKING, "read", [[made.id], ["state"]]))[0].state;
+        const got = [before, after, u.errors.length];
+        await u.close();
+        return JSON.stringify(got) === JSON.stringify(["booked", "cancelled", 0]) || [got, u.errors];
+    });
+
     await quit();
     done();
 })();

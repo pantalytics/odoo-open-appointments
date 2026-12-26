@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261215\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:12+0000\n"
-"PO-Revision-Date: 2026-12-26 13:12+0000\n"
+"POT-Creation-Date: 2026-12-26 13:20+0000\n"
+"PO-Revision-Date: 2026-12-26 13:20+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: nl\n"
@@ -765,7 +765,6 @@ msgid "Choose at least one type."
 msgstr "Kies minstens één soort."
 
 #. module: pan_appointments
-#: model_terms:ir.ui.view,arch_db:pan_appointments.close_form
 #: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share
 msgid "Close"
 msgstr "Sluiten"
@@ -948,6 +947,7 @@ msgstr "Negeren"
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__display_name
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__display_name
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_resource_resource__display_name
 msgid "Display Name"
 msgstr "Weergavenaam"
 
@@ -1155,6 +1155,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__id
+#: model:ir.model.fields,field_description:pan_appointments.field_resource_resource__id
 msgid "ID"
 msgstr "ID"
 
@@ -1483,6 +1484,7 @@ msgstr "Volgende maand"
 #. module: pan_appointments
 #: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_booking__state__no_show
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
 msgid "No Show"
 msgstr "Niet verschenen"
 
@@ -1821,6 +1823,7 @@ msgstr "Resource"
 
 #. module: pan_appointments
 #: model:ir.actions.act_window,name:pan_appointments.resource_action
+#: model:ir.model,name:pan_appointments.model_resource_resource
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__resource_ids
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__resource_ids
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__resource_ids
@@ -2011,6 +2014,12 @@ msgstr "De klant geeft aan voor hoeveel personen het is."
 #: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_type_duration_positive
 msgid "The duration has to be more than 0."
 msgstr "De duur moet meer dan 0 zijn."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/appointment_type.py:0
+msgid "The duration is longer than the opening hours."
+msgstr "De duur is langer dan de openingstijden."
 
 #. module: pan_appointments
 #: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_type_manual_above_part

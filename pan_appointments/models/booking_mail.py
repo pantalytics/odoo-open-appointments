@@ -4,6 +4,7 @@ import base64
 from datetime import timedelta
 
 from odoo import api, fields, models
+from odoo.tools import email_normalize
 
 from ..tools import make_ics
 
@@ -38,11 +39,16 @@ class AppointmentBooking(models.Model):
             return
         mails = self.env["mail.mail"].sudo()
         for partner in partners:
-            if not partner.email:
+            email = partner.email
+            if with_link and partner == self.partner_id:
+                email = self.email or email
+            if not email:
                 continue
+            # Mostly the address of the contact, or another one that was given for this appointment
+            known = email_normalize(email) == partner.email_normalized
             values = {
-                "recipient_ids": [(6, 0, partner.ids)],
-                "email_to": False,
+                "recipient_ids": [(6, 0, partner.ids if known else [])],
+                "email_to": False if known else email,
                 "email_cc": False,
                 # Not the visitor who booked, whom Odoo calls Public user
                 "author_id": self.company_id.partner_id.id,

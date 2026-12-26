@@ -83,6 +83,29 @@ class TestRights(AppointmentCase):
         with self.assertRaises(AccessError):
             self.kind.slot_ids[0].with_user(self.planner).start_hour = 8
 
+    def test_manager_makes_and_renames_a_table(self):
+        """The name is that of Odoo's resource, which only an HR officer may write."""
+        Resource = self.env["pan.appointment.resource"]
+        table = Resource.with_user(self.boss).create({"name": "Terrace", "capacity": 4})
+        table.write({"name": "Terrace 1", "capacity": 6})
+        self.assertEqual((table.resource_id.name, table.capacity), ("Terrace 1", 6))
+        self.assertFalse(table.resource_calendar_id)
+        table.active = False
+        self.assertFalse(table.resource_id.active)
+        for values in ({"name": "x"}, {"capacity": 1}):
+            with self.assertRaises(AccessError):
+                table.with_user(self.planner).write(values)
+        with self.assertRaises(AccessError):
+            Resource.with_user(self.planner).create({"name": "x"})
+        company = self.env["res.company"].create({"name": "Other"})
+        with self.assertRaises(AccessError):
+            table.with_user(self.boss).company_id = company
+        person = self.env["resource.resource"].create({"name": "Ann"})
+        with self.assertRaises(AccessError):
+            Resource.with_user(self.boss).create(
+                {"name": "x", "resource_id": person.id}
+            )
+
     def test_default_does_not_publish(self):
         Type = self.env["pan.appointment.type"].with_user(self.planner)
         with self.assertRaises(UserError):

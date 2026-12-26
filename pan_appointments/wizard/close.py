@@ -1,7 +1,11 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from datetime import timedelta
+
 from odoo import fields, models
 from odoo.exceptions import UserError
+
+from ..tools import day_start, to_local
 
 
 class AppointmentClose(models.TransientModel):
@@ -19,9 +23,19 @@ class AppointmentClose(models.TransientModel):
             else False
         ),
     )
-    start = fields.Datetime("From", required=True)
-    stop = fields.Datetime("Until", required=True)
+    start = fields.Datetime(
+        "From", required=True, default=lambda self: self._get_day()[0]
+    )
+    stop = fields.Datetime(
+        "Until", required=True, default=lambda self: self._get_day()[1]
+    )
     reason = fields.Char()
+
+    def _get_day(self):
+        """Today, all of it: who closes for a week chooses days, not hours."""
+        tz = self.env.user.tz or "UTC"
+        first = day_start(to_local(fields.Datetime.now(), tz).date(), tz)
+        return first, first + timedelta(hours=23, minutes=59)
 
     def action_apply(self):
         if self.start >= self.stop:

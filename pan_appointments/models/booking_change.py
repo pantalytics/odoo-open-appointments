@@ -34,8 +34,23 @@ class AppointmentBooking(models.Model):
             {(line.resource_id.id, line.capacity_used) for line in lines},
         )
 
+    def _complete_contact(self):
+        """What a colleague typed on the phone, on a contact that has none: the mail goes there."""
+        self.ensure_one()
+        if self.env.context.get("pan_online"):
+            return
+        partner = self.sudo().partner_id
+        missing = {
+            field: self[field]
+            for field in ("email", "phone")
+            if self[field] and not partner[field]
+        }
+        if missing:
+            partner.write(missing)
+
     def _after_change(self, before, vals):
         self.ensure_one()
+        self._complete_contact()
         if "places" in vals and self.line_ids and "resource_ids" not in vals:
             self._set_lines(self.line_ids.resource_id)
         if "resource_ids" in vals or "user_id" in vals:

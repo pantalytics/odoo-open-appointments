@@ -70,13 +70,40 @@ class AppointmentResource(models.Model):
         for vals in vals_list:
             if not vals.get("resource_id"):
                 vals["resource_calendar_id"] = vals.get("resource_calendar_id", False)
-        resources = super().create(vals_list)
+        # In Community nobody but an HR officer may make the resource of Odoo that is beneath it
+        self.browse().check_access("create")
+        self._check_beneath(vals_list)
+        resources = super(AppointmentResource, self.sudo()).create(vals_list)
         for resource, always in zip(resources, without):
             if resource.resource_id.resource_type != "material":
                 resource.resource_id.resource_type = "material"
             if always and resource.resource_id.calendar_id:
                 resource.resource_id.calendar_id = False
+        resources = resources.sudo(self.env.su)
+        # Not in a company that is not theirs
+        resources.check_access("create")
         return resources
+
+    def _check_beneath(self, vals_list):
+        """The one of a colleague is not renamed by making a room of it."""
+        ids = [vals["resource_id"] for vals in vals_list if vals.get("resource_id")]
+        if ids and not self.env.su:
+            self.env["resource.resource"].browse(ids).check_access("write")
+
+    def write(self, vals):
+        """The name and the hours are those of Odoo's resource, which few may write."""
+        self._check_beneath([vals])
+        beneath = {
+            "name", "active", "company_id", "resource_calendar_id", "tz",
+        } & vals.keys()  # fmt: skip
+        if not beneath or self.env.su:
+            return super().write(vals)
+        self.check_access("write")
+        super(AppointmentResource, self.sudo()).write({f: vals[f] for f in beneath})
+        self.invalidate_recordset()
+        # Not into a company that is not theirs
+        self.check_access("write")
+        return super().write({f: v for f, v in vals.items() if f not in beneath})
 
     def copy_data(self, default=None):
         vals_list = super().copy_data(default)

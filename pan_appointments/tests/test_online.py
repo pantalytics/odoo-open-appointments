@@ -300,6 +300,12 @@ class TestOnline(HttpCase):
         self.assertIn("You have appointments already.", self._book().text)
         self.assertEqual(len(self._bookings()), 1)
 
+    def test_back_after_booking(self):
+        """Their own appointment is in the way: that is no reason to say it is taken."""
+        self._book()
+        page = self.url_open(f"/appointments/{self.kind.id}/details?start={self.text}")
+        self.assertIn(self._bookings().token, page.url)
+
     def test_no_contact_without_a_booking(self):
         self._book()
         count = self.env["res.partner"].search_count([])

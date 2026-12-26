@@ -19,21 +19,27 @@ Its idea to subtract meetings and leaves from the working hours is the same as o
 
 ## Decisions
 
-**A booking is a record of its own, next to one meeting.** `pan.appointment.booking` holds the customer, the answers, the state and the token. The meeting (`calendar.event`) is there for the calendar of the person, the reminders and a linked Google or Outlook calendar. All colleagues can read meetings, so answers and phone numbers are only on the booking. A group is one booking and one meeting per customer, so customers never see each other.
+**A booking is a record of its own, next to one meeting.** `pan.appointment.booking` holds the customer, the answers, the state and the token. The meeting (`calendar.event`) is there for the calendar of the person and a linked Google or Outlook calendar. All colleagues can read meetings, so only the name of the customer and the type are on it; address, phone and answers are on the booking. A group is one booking and one meeting per customer, so customers never see each other.
 
 **The database decides who was first.** Every way to book or move ends in `_check_free`: it writes a row per person and resource (`pan.appointment.lock`), so a transaction that waited is refused by PostgreSQL and run again by Odoo with what the other one booked. Then it looks. `test_concurrent.py` does this with real transactions.
 
+**The customer is not in the meeting.** Its attendees are the person, colleagues who come along or were added by hand, nobody from outside. Google and Outlook would invite a customer themselves, for a request too, next to our mail; and they would show every guest to the others. So the customer gets our own calendar file, with the same number after a move so that it replaces the old one, and our own reminder: Odoo sends none for a meeting that is in Google or Outlook.
+
+**The meeting is written as the person.** A linked calendar belongs to somebody, and Odoo's synchronization uses the calendar of who writes. When a booking in a linked calendar goes to another person, the old meeting is deleted there and a new one made.
+
 **A request holds the time.** With confirmation by hand the time is gone for others until somebody refuses.
 
-**The two stay the same.** Moving or deleting the meeting in the calendar moves or cancels the booking and tells the customer. A move from Google or Outlook has happened already: it is taken over without a check. An appointment cannot repeat or last all day.
+**The two stay the same.** Moving or deleting the meeting in the calendar moves or cancels the booking and tells the customer. A move from Google or Outlook has happened already: it is taken over without a check. An appointment cannot repeat or last all day. The trash can in the calendar asks for a reason first, as the customer is told.
 
 **Only a button changes something.** Moving and cancelling are POST, as mail programs open every link in a mail. The same form sent twice is one booking.
 
 **A visitor learns nothing.** A type that is not published is a 404 without its link. A known contact is used by address, but its name and phone are neither shown nor changed. A visitor who types a colleague's address does not block that colleague's day. The page never says why a time is not free.
 
+**A visitor does not write our mail.** Anybody can type the address of a stranger. A name with a web address in it is refused, the reason of a customer goes to the colleague only, an address gets at most 10 bookings a day and a booking moves at most 10 times by its link. Many addresses from one place are for reCAPTCHA or Turnstile (Odoo's own settings) and the proxy.
+
 **Mail**: one each for customer and guests, from the company, in the language and time zone they booked in. Guests get no link. Colleagues get theirs the way they chose in their preferences. Nothing is sent about what is over.
 
-**Rights.** An employee reads the bookings with themselves, or that they are responsible for when there is no person, and confirms or cancels them. *User* handles all bookings, shares links and makes own types with fixed times or any time. *Administrator* sets up and publishes. Every record of a company stays in it.
+**Rights.** An employee reads the bookings with themselves, or that they are responsible for when there is no person, and confirms or cancels them. *User* handles all bookings, shares links and makes own types with fixed times or any time. *Administrator* sets up and publishes. Every record of a company stays in it. Opening hours follow their type; a question used by another company cannot be changed.
 
 ## Choices the goal did not make
 
@@ -47,6 +53,10 @@ Its idea to subtract meetings and leaves from the working hours is the same as o
 | Who books by hand may go past the calendar and the opening hours, never past another booking | They are on the phone with the customer. The form says when something else is there |
 | Closing a resource cancels nothing | It lists who has to be called |
 | A coming booking is cancelled before it can be deleted | Else the customer is never told |
+| A shared resource is never too full, also by hand | Else the places that are short are forgotten and sold again. Raise the capacity instead |
+| Another customer on a booking is a new appointment for them | Who had it reads that it is cancelled, and their link stops working |
+| The address typed on a booking is put on a contact without one | Else somebody who books by phone gets no mail |
+| A type cannot take longer than its opening hours | 45 for 45 minutes is 45 hours, and then nothing is ever free |
 | A changed person is told to both colleagues, not to the customer | The time and place did not change |
 
 ## Not there
@@ -62,7 +72,9 @@ Its idea to subtract meetings and leaves from the working hours is the same as o
 
 ## Bringing Enterprise data along
 
-Our models have their own names, so both can be read side by side. Migrate creates as superuser with `pan_appointment_import` in the context: nothing is checked, made or sent. It passes the existing meeting as `event_id`.
+Our models have their own names, so both can be read side by side. Migrate creates as superuser with `pan_appointment_import` in the context: nothing is checked, made or sent, and a type gets no default hours, people, questions or reminders. It passes the existing meeting as `event_id` and the existing link as `token`.
+
+At the first change of an imported booking its meeting becomes like ours: our name, location and reminders, and no customer among the attendees. An all-day meeting stays as it is and does not take the booking along. Cancelling an imported booking archives its meeting.
 
 | Enterprise | Here |
 |---|---|

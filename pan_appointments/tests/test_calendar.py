@@ -42,7 +42,7 @@ class TestCalendar(AppointmentCase):
         self.assertEqual(self.booking.start, at(2, 9))
 
     def test_deleted_in_the_calendar(self):
-        self.event.with_user(self.ann).action_unlink_event()
+        self.event.with_user(self.ann).unlink()
         self.assertEqual(self.booking.state, "cancelled")
         self.assertFalse(self.event.exists())
         self.assertEqual(len(self._starts()), 3)
@@ -72,6 +72,16 @@ class TestCalendar(AppointmentCase):
             self.event.write({"recurrency": True, "rrule_type": "weekly", "count": 3})
         with self.assertRaises(UserError):
             self.event.allday = True
+
+    def test_trash_can_asks_first(self):
+        """In the calendar one click on it would cancel, and tell the customer."""
+        action = self.event.with_user(self.ann).action_unlink_event()
+        self.assertEqual(action["res_model"], "pan.appointment.cancel")
+        self.assertTrue(self.event.exists())
+        self.assertEqual(self.booking.state, "booked")
+        self.booking._cancel()
+        self.event.with_user(self.ann).action_unlink_event()
+        self.assertFalse(self.event.exists())
 
     def test_outside_is_not_refused(self):
         """An error would stop the whole synchronization of that person."""

@@ -6,6 +6,7 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.addons.base.models.res_partner import _tz_get
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.fields import Domain
 from odoo.tools import format_datetime, format_time
 
 from ..tools import to_local
@@ -18,7 +19,7 @@ RAW = object()
 # What makes the booking another one for the person, the place, the meeting or the customer
 CHANGES = {
     "start", "stop", "state", "user_id", "line_ids", "resource_ids",
-    "places", "partner_id", "guest_ids", "contact_name",
+    "places", "partner_id", "guest_ids", "contact_name", "email", "phone",
 }  # fmt: skip
 
 
@@ -108,7 +109,7 @@ class AppointmentBooking(models.Model):
     tz = fields.Selection(
         _tz_get,
         "Time Zone",
-        compute="_compute_contact",
+        compute="_compute_tz",
         store=True,
         readonly=False,
         precompute=True,
@@ -200,20 +201,44 @@ class AppointmentBooking(models.Model):
         return [("line_ids.resource_id", operator, value)]
 
     @api.depends("partner_id", "type_id")
+    def _compute_tz(self):
+        for booking in self:
+            booking.tz = booking.tz or booking.partner_id.tz or booking.type_id.tz
+
+    @api.depends("partner_id")
     def _compute_contact(self):
         for booking in self:
             partner = booking.partner_id
-            booking.tz = booking.tz or partner.tz or booking.type_id.tz
             if booking._origin and booking._origin.partner_id == partner:
                 booking.contact_name = booking.contact_name
                 booking.email = booking.email
                 booking.phone = booking.phone
                 booking.lang = booking.lang
                 continue
+            if not (partner.email or partner.phone) and booking._is_typed(partner):
+                # Typed before the customer was made
+                booking.contact_name = partner.name or booking.contact_name
+                booking.email = booking.email
+                booking.phone = booking.phone
+                booking.lang = partner.lang or booking.lang
+                continue
             booking.contact_name = partner.name
             booking.email = partner.email
             booking.phone = partner.phone
             booking.lang = partner.lang
+
+    def _is_typed(self, partner):
+        """Whether the address and number on the form are not those of a customer who was chosen before."""
+        self.ensure_one()
+        known = [
+            Domain(field, "=", self[field])
+            for field in ("email", "phone")
+            if self[field]
+        ]
+        if not known or self._origin.partner_id:
+            return False
+        others = Domain.OR(known) & Domain("id", "!=", partner._origin.id)
+        return not self.env["res.partner"].sudo().search_count(others, limit=1)
 
     @api.depends("start", "stop", "tz", "lang")
     def _compute_when(self):
@@ -238,7 +263,7 @@ class AppointmentBooking(models.Model):
     def _compute_display_name(self):
         for booking in self:
             name = booking.contact_name or booking.partner_id.name
-            booking.display_name = ": ".join(filter(None, [booking.type_id.name, name]))
+            booking.display_name = ", ".join(filter(None, [name, booking.type_id.name]))
 
     @api.depends("start", "stop", "user_id")
     def _compute_is_busy(self):
@@ -314,6 +339,7 @@ class AppointmentBooking(models.Model):
             bookings.filtered(lambda b: b.state == "booked")._schedule_reminders()
             return bookings.with_env(self.env)
         for booking in bookings:
+            booking._complete_contact()
             booking.with_context(pan_raw=RAW)._complete()
             booking._check_free()
             booking._sync_event()
@@ -430,6 +456,7 @@ class AppointmentBooking(models.Model):
             "res_model": "pan.appointment.cancel",
             "view_mode": "form",
             "target": "new",
+            "views": [[False, "form"]],
             "context": {"default_booking_ids": self.ids},
         }
 
@@ -455,31 +482,3 @@ class AppointmentBooking(models.Model):
                 raise ValidationError(
                     self.env._("This choice belongs to another question.")
                 )
-
-
-class AppointmentBookingLine(models.Model):
-    """The part of a resource one booking takes."""
-
-    _name = "pan.appointment.booking.line"
-    _description = "Appointment Resource Use"
-    _order = "booking_id, id"
-    _rec_name = "resource_id"
-
-    booking_id = fields.Many2one(
-        "pan.appointment.booking", required=True, index=True, ondelete="cascade"
-    )
-    resource_id = fields.Many2one(
-        "pan.appointment.resource", required=True, index=True, ondelete="restrict"
-    )
-    capacity_reserved = fields.Integer("People")
-    capacity_used = fields.Integer(
-        "Places Taken", help="All of them when the resource is not shared."
-    )
-    type_id = fields.Many2one(related="booking_id.type_id", store=True, index=True)
-    start = fields.Datetime(related="booking_id.start", store=True)
-    stop = fields.Datetime(related="booking_id.stop", store=True)
-    state = fields.Selection(related="booking_id.state", store=True)
-
-    _booking_resource_unique = models.Constraint(
-        "UNIQUE(booking_id, resource_id)", "This resource is in the booking already."
-    )

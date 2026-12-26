@@ -6,10 +6,24 @@ import {registry} from "@web/core/registry";
 /** What is missing is said at once, and the button works once. The server checks everything again. */
 export class PanDetails extends Interaction {
     static selector = ".o_pan_form";
-    dynamicContent = {_root: {"t-on-submit": this.onSubmit}};
+    dynamicContent = {_root: {"t-on-submit": this.onSubmit, "t-on-change": this.onChange}};
+
+    /** What was typed is still there after choosing another time. In this tab only. */
+    get fields() {
+        return [...this.el.querySelectorAll("#name, #email, #phone, #guests")];
+    }
 
     start() {
+        const typed = JSON.parse(sessionStorage.getItem("pan_details") || "{}");
+        for (const field of this.fields) {
+            field.value ||= typed[field.name] || "";
+        }
         this.el.querySelector(".is-invalid")?.focus();
+    }
+
+    onChange() {
+        const typed = Object.fromEntries(this.fields.map((field) => [field.name, field.value]));
+        sessionStorage.setItem("pan_details", JSON.stringify(typed));
     }
 
     onSubmit(ev) {

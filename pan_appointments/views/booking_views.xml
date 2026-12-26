@@ -104,7 +104,7 @@
         <field name="name">pan.appointment.booking.kanban</field>
         <field name="model">pan.appointment.booking</field>
         <field name="arch" type="xml">
-            <kanban records_draggable="0" group_create="0" group_edit="0" group_delete="0">
+            <kanban default_order="start" records_draggable="0" group_create="0" group_edit="0" group_delete="0">
                 <templates>
                     <t t-name="card">
                         <field name="contact_name" class="fw-bold" />
@@ -127,7 +127,7 @@
             <calendar date_start="start" date_stop="stop" color="type_id" mode="week" event_open_popup="1" quick_create="0">
                 <field name="contact_name" />
                 <field name="type_id" filters="1" />
-                <field name="user_id" />
+                <field name="user_id" filters="1" />
                 <field name="resource_ids" />
                 <field name="phone" />
                 <field name="state" />
@@ -170,6 +170,7 @@
                 <separator />
                 <filter name="request" string="To Confirm" domain="[('state', '=', 'request')]" />
                 <filter name="booked" string="Booked" domain="[('state', '=', 'booked')]" />
+                <filter name="no_show" string="No Show" domain="[('state', '=', 'no_show')]" />
                 <filter name="not_cancelled" string="Not Cancelled" domain="[('state', '!=', 'cancelled')]" />
                 <separator />
                 <filter name="coming" string="Upcoming" domain="[('stop', '&gt;=', 'now')]" />

@@ -29,6 +29,9 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | B14 | Customer | Has reached the limit of open bookings | Told so | | http |
 | B15 | Customer | Works on a phone | Everything fits at 390 wide | must | E01 |
 | B16 | Customer | Uses only the keyboard | Can book | | E04 |
+| B17 | Customer | Goes back to change the time after filling in the form | What was typed is still there | | E07 |
+| B18 | Customer | Presses Back after booking | Their appointment, not "no longer free" | | http |
+| B19 | Restaurant | Has 30 linked tables, and somebody asks for 30 people | A month in under 2 seconds | must | unit |
 
 ## Moving and cancelling
 
@@ -41,7 +44,10 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | M05 | Customer with a login | Opens My Account | Own appointments only | | http |
 | M06 | Colleague | Drags the meeting in the calendar | The booking moves, the customer is told | must | unit |
 | M07 | Colleague | Deletes the meeting | The booking is cancelled, the customer is told | must | unit |
-| M08 | Google or Outlook | Moves the meeting | Taken over | | unit |
+| M08 | Google or Outlook | Moves the meeting | Taken over. Not tried with a real Google or Outlook account | | unit |
+| M09 | Colleague | Presses the trash can in the calendar | Asked for a reason first | must | E09, unit |
+| M10 | Colleague | Gives the appointment to another customer | Cancelled for the one, new for the other; the old link stops | must | unit |
+| M11 | Customer | Has a reminder set, and the person a linked calendar | One reminder. By text message: not tried | must | unit |
 
 ## Never twice
 
@@ -53,7 +59,8 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | N04 | Two groups | Share a room that is too small for both | One gets it | must | both |
 | N05 | Customer | Moves while another books | One gets it | must | both |
 | N06 | Person | Has a meeting, a day off, or does not work | Not offered | must | unit |
-| N07 | Colleague | Books over another booking by hand | Refused | must | unit |
+| N07 | Colleague | Books over another booking by hand | Refused, with the reason | must | E08, unit |
+| N08 | Colleague | Puts more people in a shared room than fit | Refused | must | unit |
 
 ## Running it
 
@@ -66,6 +73,12 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | R05 | Employee | Opens the app | Own appointments only | must | unit |
 | R06 | Administrator | Closes a table for a week | Not offered; sees who had booked | | unit |
 | R07 | Company B | Opens the app | Nothing of company A | must | unit |
-| R08 | Administrator | Uninstalls with bookings still to come | Gone, the meetings stay | must | todo |
-| R09 | Dutch company | Uses all of it in Dutch | No English left | must | todo |
-| R10 | Migrate | Brings in Enterprise bookings | No check, no mail | must | unit |
+| R08 | Administrator | Uninstalls with bookings still to come | Gone, the meetings stay | must | hand |
+| R09 | Dutch company | Uses all of it in Dutch | No English left | must | unit |
+| R10 | Migrate | Brings in Enterprise bookings | No check, no mail, the old links work | must | unit |
+| R11 | Administrator | Makes and renames a table | Works without HR rights | must | E08, unit |
+| R12 | Receptionist | Books somebody by phone who is new | The customer gets the mail | must | unit |
+| R13 | Administrator | Types 45 as duration | Told that it is longer than the opening hours | | unit |
+| R14 | Company | Has Website installed, in two languages | The pages work in both, in its layout | must | hand |
+| R15 | Company | Uses reCAPTCHA or Turnstile | A robot is refused | | todo |
+| R16 | Company | Offers a video call | A link in the mail that works | | todo |

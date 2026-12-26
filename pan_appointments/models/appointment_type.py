@@ -55,9 +55,7 @@ class AppointmentType(models.Model):
         _tz_get,
         "Time Zone",
         required=True,
-        default=lambda self: (
-            self.env.user.tz or self.env.company.partner_id.tz or "UTC"
-        ),
+        default=lambda self: self._get_default_tz(),
     )
     duration = fields.Float(default=1.0, required=True)
     interval = fields.Float(
@@ -214,6 +212,29 @@ class AppointmentType(models.Model):
             kind.url = (
                 f"{kind.get_base_url()}/appointments/{kind.id}" if kind.id else False
             )
+
+    @api.model
+    def _get_default_tz(self):
+        """The clock on the wall of the company. UTC is what somebody has who never chose one."""
+        company = self.env.company
+        zones = (
+            self.env.user.tz,
+            company.partner_id.tz,
+            company.resource_calendar_id.tz,
+        )
+        return next((tz for tz in zones if tz and tz != "UTC"), "UTC")
+
+    @api.constrains("category", "duration", "slot_ids")
+    def _check_duration(self):
+        """45 for 45 minutes is 45 hours, and no time would ever be free."""
+        if self.env.context.get("pan_appointment_import"):
+            return
+        for kind in self.filtered(lambda t: t.category in ("recurring", "punctual")):
+            hours = [s.end_hour - s.start_hour for s in kind.slot_ids]
+            if hours and round(kind.duration - max(hours), 2) > 0:
+                raise ValidationError(
+                    self.env._("The duration is longer than the opening hours.")
+                )
 
     @api.constrains("category", "start_datetime", "end_datetime")
     def _check_period(self):
