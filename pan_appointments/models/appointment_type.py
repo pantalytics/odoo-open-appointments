@@ -225,12 +225,35 @@ class AppointmentType(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        self._check_publish(vals_list)
-        return super().create(vals_list)
+        if self.env.su and self.env.context.get("pan_appointment_import"):
+            # The hours, people and questions of a type come after it: no defaults in between
+            empty = dict.fromkeys(
+                ("slot_ids", "user_ids", "question_ids", "reminder_ids"), []
+            )
+            vals_list = [{**empty, **vals} for vals in vals_list]
+        else:
+            vals_list = [
+                {"slot_ids": [], **vals} if vals.get("category") == "custom" else vals
+                for vals in vals_list
+            ]
+        kinds = super().create(vals_list)
+        # Not what was sent: a default in the context publishes as well
+        self._check_publish([{"is_published": k.is_published} for k in kinds])
+        return kinds
 
     def write(self, vals):
         self._check_publish([vals])
-        return super().write(vals)
+        result = super().write(vals)
+        if "reminder_ids" in vals:
+            domain = [
+                ("type_id", "in", self.ids),
+                ("state", "=", "booked"),
+                ("start", ">", fields.Datetime.now()),
+            ]
+            self.env["pan.appointment.booking"].sudo().search(
+                domain
+            )._schedule_reminders()
+        return result
 
     def _check_publish(self, vals_list):
         """A user makes types of their own to share by link, only an administrator puts one on the page."""

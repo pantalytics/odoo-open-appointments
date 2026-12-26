@@ -46,7 +46,30 @@ class TestBooking(AppointmentCase):
         self.assertEqual(
             (booking.contact_name, booking.email), ("Olaf Other", "olaf@example.com")
         )
-        self.assertIn(self.other, booking.event_id.partner_ids)
+        self.assertIn("Olaf Other", booking.event_id.name)
+
+    def test_imported_link_and_type(self):
+        env = self.env(context={**self.env.context, "pan_appointment_import": True})
+        booking = env["pan.appointment.booking"].create(
+            {
+                "type_id": self.kind.id,
+                "partner_id": self.customer.id,
+                "start": at(2, 8),
+                "stop": at(2, 9),
+                "token": "a link that customers have",
+            }
+        )
+        self.assertEqual(booking.token, "a link that customers have")
+        mine = self._book(start=at(4, 8), token="chosen")
+        self.assertNotEqual(mine.token, "chosen")
+        kind = env["pan.appointment.type"].create({"name": "Old"})
+        self.assertFalse(kind.slot_ids)
+        self.assertFalse(kind.user_ids)
+        self.assertFalse(self._type(category="custom", slot_ids=[]).slot_ids)
+        fixed = self.env["pan.appointment.type"].create(
+            {"name": "Once", "category": "custom"}
+        )
+        self.assertFalse(fixed.slot_ids)
 
     def test_attended_only_after_the_start(self):
         booking = self._book()

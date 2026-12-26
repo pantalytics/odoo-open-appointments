@@ -116,4 +116,83 @@
         <field name="groups" eval="[Command.link(ref('group_manager'))]" />
         <field name="domain_force">[(1, '=', 1)]</field>
     </record>
+
+    <!-- Hours and questions follow the types they are for. A question without a type is everybody's to use -->
+    <record id="rule_slot_company" model="ir.rule">
+        <field name="name">Opening hours in my companies</field>
+        <field name="model_id" ref="model_pan_appointment_slot" />
+        <field name="domain_force">[('type_id.company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_question_company_read" model="ir.rule">
+        <field name="name">Questions used in my companies</field>
+        <field name="model_id" ref="model_pan_appointment_question" />
+        <field name="domain_force">['|', ('type_ids', '=', False), ('type_ids.company_id', 'in', company_ids + [False])]</field>
+        <field name="perm_write" eval="False" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
+    </record>
+    <record id="rule_question_company_change" model="ir.rule">
+        <field name="name">Questions used in no other company</field>
+        <field name="model_id" ref="model_pan_appointment_question" />
+        <field name="domain_force">[('type_ids', 'not any', [('company_id', 'not in', company_ids + [False])])]</field>
+        <field name="perm_read" eval="False" />
+    </record>
+    <record id="rule_question_read" model="ir.rule">
+        <field name="name">Read questions</field>
+        <field name="model_id" ref="model_pan_appointment_question" />
+        <field name="groups" eval="[Command.link(ref('base.group_user'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_write" eval="False" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
+    </record>
+    <record id="rule_question_own" model="ir.rule">
+        <field name="name">Own questions</field>
+        <field name="model_id" ref="model_pan_appointment_question" />
+        <field name="groups" eval="[Command.link(ref('group_user'))]" />
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="False" />
+    </record>
+    <record id="rule_question_all" model="ir.rule">
+        <field name="name">All questions</field>
+        <field name="model_id" ref="model_pan_appointment_question" />
+        <field name="groups" eval="[Command.link(ref('group_manager'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_choice_company_read" model="ir.rule">
+        <field name="name">Choices used in my companies</field>
+        <field name="model_id" ref="model_pan_appointment_answer" />
+        <field name="domain_force">['|', ('question_id.type_ids', '=', False), ('question_id.type_ids.company_id', 'in', company_ids + [False])]</field>
+        <field name="perm_write" eval="False" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
+    </record>
+    <record id="rule_choice_company_change" model="ir.rule">
+        <field name="name">Choices used in no other company</field>
+        <field name="model_id" ref="model_pan_appointment_answer" />
+        <field name="domain_force">[('question_id', 'any', [('type_ids', 'not any', [('company_id', 'not in', company_ids + [False])])])]</field>
+        <field name="perm_read" eval="False" />
+    </record>
+    <record id="rule_choice_read" model="ir.rule">
+        <field name="name">Read choices</field>
+        <field name="model_id" ref="model_pan_appointment_answer" />
+        <field name="groups" eval="[Command.link(ref('base.group_user'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_write" eval="False" />
+        <field name="perm_create" eval="False" />
+        <field name="perm_unlink" eval="False" />
+    </record>
+    <record id="rule_choice_own" model="ir.rule">
+        <field name="name">Own choices</field>
+        <field name="model_id" ref="model_pan_appointment_answer" />
+        <field name="groups" eval="[Command.link(ref('group_user'))]" />
+        <field name="domain_force">[('question_id.create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="False" />
+    </record>
+    <record id="rule_choice_all" model="ir.rule">
+        <field name="name">All choices</field>
+        <field name="model_id" ref="model_pan_appointment_answer" />
+        <field name="groups" eval="[Command.link(ref('group_manager'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
 </odoo>

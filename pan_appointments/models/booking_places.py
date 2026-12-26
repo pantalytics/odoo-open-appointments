@@ -50,7 +50,7 @@ class AppointmentBooking(models.Model):
             # More people than there is room for: who books by hand may, a customer online never gets here
             resource, part, used = lines[-1]
             lines[-1] = (resource, part + todo, used)
-        self.with_context(pan_raw=RAW).line_ids = [fields.Command.clear()] + [
+        self.sudo().with_context(pan_raw=RAW).line_ids = [fields.Command.clear()] + [
             fields.Command.create(
                 {
                     "resource_id": resource.id,
@@ -206,6 +206,7 @@ class AppointmentBooking(models.Model):
                 "start": start,
                 "stop": stop,
                 "state": "request" if manual else "booked",
+                "move_count": self.move_count + 1,
                 **values,
             }
         )

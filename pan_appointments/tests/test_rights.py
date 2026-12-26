@@ -83,6 +83,50 @@ class TestRights(AppointmentCase):
         with self.assertRaises(AccessError):
             self.kind.slot_ids[0].with_user(self.planner).start_hour = 8
 
+    def test_default_does_not_publish(self):
+        Type = self.env["pan.appointment.type"].with_user(self.planner)
+        with self.assertRaises(UserError):
+            Type.with_context(default_is_published=True).create(
+                {"name": "Mine", "category": "anytime"}
+            )
+
+    def test_meeting_of_somebody_else(self):
+        """The booking writes its meeting as superuser."""
+        secret = self.env["calendar.event"].create(
+            {
+                "name": "Secret",
+                "privacy": "private",
+                "start": at(4, 8),
+                "stop": at(4, 9),
+            }
+        )
+        with self.assertRaises(AccessError):
+            self.mine.with_user(self.planner).event_id = secret
+        with self.assertRaises(AccessError):
+            self.env["pan.appointment.booking"].with_user(self.planner).create(
+                {"type_id": self.kind.id, "partner_id": self.customer.id,
+                 "start": at(5, 8), "event_id": secret.id}
+            )  # fmt: skip
+
+    def test_places_only_through_the_booking(self):
+        with self.assertRaises(AccessError):
+            self.env["pan.appointment.booking.line"].with_user(self.planner).create(
+                {"booking_id": self.mine.id, "resource_id": self._resource().id}
+            )
+
+    def test_questions_of_own_types_only(self):
+        Question = self.env["pan.appointment.question"].with_user(self.planner)
+        own = Question.create({"name": "Mine"})
+        own.name = "Ours"
+        with self.assertRaises(AccessError):
+            own.type_ids = self.kind
+        with self.assertRaises(AccessError):
+            Question.create({"name": "x", "type_ids": [Command.set(self.kind.ids)]})
+        question = self.env["pan.appointment.question"].create({"name": "Q"})
+        with self.assertRaises(AccessError):
+            question.with_user(self.planner).name = "x"
+        question.with_user(self.boss).name = "x"
+
     def test_user_shares_any_type(self):
         self.assertTrue(self.kind.with_user(self.planner).action_share()["res_id"])
 
@@ -121,6 +165,16 @@ class TestRights(AppointmentCase):
         self.assertFalse(env["pan.appointment.booking"].search([]))
         self.assertNotIn(self.kind, env["pan.appointment.type"].search([]))
         self.assertFalse(env["pan.appointment.booking.line"].search([]))
+        question = self.env["pan.appointment.question"].create(
+            {"name": "Q", "type_ids": [Command.set(self.kind.ids)],
+             "question_type": "select", "answer_ids": [Command.create({"name": "A"})]}
+        )  # fmt: skip
+        with self.assertRaises(AccessError):
+            self.kind.slot_ids[0].with_env(env).unlink()
+        with self.assertRaises(AccessError):
+            question.with_env(env).name = "x"
+        with self.assertRaises(AccessError):
+            question.answer_ids.with_env(env).unlink()
 
     def test_sentinel_is_not_a_word(self):
         """A context over RPC cannot switch the checks off."""

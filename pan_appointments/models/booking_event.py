@@ -1,6 +1,6 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import fields, models
+from odoo import SUPERUSER_ID, fields, models
 
 from .booking import OPEN
 
@@ -10,16 +10,24 @@ class AppointmentBooking(models.Model):
 
     _inherit = "pan.appointment.booking"
 
+    def _get_event_partners(self):
+        """The person, and a customer or guest who is a colleague. Not the others: Google and Outlook would invite them
+        next to our own mail, for a request too, and show every guest who else comes."""
+        self.ensure_one()
+        colleagues = (self.partner_id | self.guest_ids).filtered(
+            lambda p: any(not u.share for u in p.user_ids)
+        )
+        return self.user_id.partner_id | colleagues
+
     def _get_event_values(self):
         self.ensure_one()
-        partners = self.user_id.partner_id | self.partner_id | self.guest_ids
         return {
             "name": self.with_context(lang=self.user_id.lang or None).display_name,
             "start": self.start,
             "stop": self.stop,
             "allday": False,
             "user_id": self.user_id.id,
-            "partner_ids": [fields.Command.set(partners.ids)],
+            "partner_ids": [fields.Command.set(self._get_event_partners().ids)],
             "location": self.type_id._get_location() or False,
             "alarm_ids": [
                 fields.Command.set(
@@ -28,10 +36,12 @@ class AppointmentBooking(models.Model):
             ],
         }
 
-    def _sync_event(self):
-        """Make the meeting the same as the booking. Odoo's own mails about it stay home: ours say more."""
-        Event = (
+    def _get_event_model(self, person):
+        """As the person: a linked Google or Outlook calendar is theirs, not that of who books. Odoo's own mails about
+        it stay home: ours say more."""
+        return (
             self.env["calendar.event"]
+            .with_user(person.id or SUPERUSER_ID)
             .sudo()
             .with_context(
                 pan_from_booking=True,
@@ -48,13 +58,26 @@ class AppointmentBooking(models.Model):
                 active_id=False,
             )
         )
+
+    def _sync_event(self, before=None):
+        """Make the meeting the same as the booking. ``before``: who were in it because of the booking."""
         for booking in self.sudo():
+            Event = booking._get_event_model(booking.user_id)
             event = Event.browse(booking.event_id.id)
             if booking.state == "cancelled":
                 if event.active:
                     event.write({"active": False})
                 continue
             values = booking._get_event_values()
+            others = event.partner_ids - (before or event.partner_ids.browse())
+            if event and event.user_id != booking.user_id and event._pan_is_linked():
+                # It is in the calendar of somebody else, and cannot be handed over there
+                booking._get_event_model(event.user_id).browse(event.id).unlink()
+                event = Event
+            if others:
+                # Somebody a colleague added to the meeting stays
+                partners = others | booking._get_event_partners()
+                values["partner_ids"] = [fields.Command.set(partners.ids)]
             if not event:
                 event = Event.create(values)
                 if booking.type_id.videocall == "discuss":
@@ -74,10 +97,6 @@ class AppointmentBooking(models.Model):
 
     def _differs(self, event, name, value):
         field = event._fields[name]
-        if name == "partner_ids":
-            # Somebody a colleague added to the meeting stays
-            wanted = set(value[0][2])
-            return not wanted <= set(event.partner_ids.ids)
         if field.type == "many2many":
             return set(value[0][2]) != set(event[name].ids)
         if field.type == "many2one":

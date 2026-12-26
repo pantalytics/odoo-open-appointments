@@ -300,6 +300,48 @@ class TestOnline(HttpCase):
         self.assertIn("You have appointments already.", self._book().text)
         self.assertEqual(len(self._bookings()), 1)
 
+    def test_no_contact_without_a_booking(self):
+        self._book()
+        count = self.env["res.partner"].search_count([])
+        self._post(
+            f"/appointments/{self.kind.id}/book",
+            start=self.text, key="b" * 32, name="Olaf", email="olaf@example.com",
+        )  # fmt: skip
+        self.assertEqual(len(self._bookings()), 1)
+        self.assertEqual(self.env["res.partner"].search_count([]), count)
+
+    def test_not_for_advertising(self):
+        self.assertIn(
+            "Fill in your name.", self._book(name="Win http://x.example").text
+        )
+        self.kind.allow_guests = True
+        guest = self.env["res.partner"].create(
+            {"name": "Gia", "email": "gia@example.com"}
+        )
+        self.env["pan.appointment.booking"].create(
+            [
+                {
+                    "type_id": self.kind.id,
+                    "partner_id": self.ann.partner_id.id,
+                    "guest_ids": [Command.link(guest.id)],
+                    "start": self.start + timedelta(days=1, hours=hour),
+                }
+                for hour in range(10)
+            ]
+        )
+        page = self._book(guests="gia@example.com")
+        self.assertIn("too many bookings", page.text)
+        self.assertEqual(len(self._bookings()), 10)
+
+    def test_moved_too_often(self):
+        self._book()
+        booking = self._bookings()
+        booking.move_count = 10
+        later = (self.start + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M")
+        page = self._post(f"/appointments/booking/{booking.token}/moved", start=later)
+        self.assertIn("can no longer be changed here", page.text)
+        self.assertEqual(booking.start, self.start)
+
     def test_move(self):
         self._book()
         booking = self._bookings()

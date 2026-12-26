@@ -170,7 +170,9 @@ class AppointmentType(models.Model):
         )
         for attendee in attendees:
             event, person = attendee.event_id, by_partner[attendee.partner_id.id]
-            booking = event.pan_booking_ids[:1]
+            booking = event.pan_booking_ids.filtered(lambda b: b.state != "cancelled")[
+                :1
+            ]
             if booking and (booking.user_id == person or attendee.state != "accepted"):
                 continue
             if event.allday:

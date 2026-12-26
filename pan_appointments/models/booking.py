@@ -125,6 +125,7 @@ class AppointmentBooking(models.Model):
         compute_sudo=True,
         groups="pan_appointments.group_user",
     )
+    move_count = fields.Integer("Moved by the Customer", copy=False, readonly=True)
     key = fields.Char(copy=False, readonly=True, groups="base.group_system")
     is_busy = fields.Boolean(compute="_compute_is_busy")
     can_handle = fields.Boolean(compute="_compute_can_handle")
@@ -287,24 +288,41 @@ class AppointmentBooking(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        vals_list = [{**v, "token": secrets.token_urlsafe(24)} for v in vals_list]
+        importing = self._is_importing()
+        self._check_event(vals_list)
+        vals_list = [
+            {
+                **vals,
+                # A link that customers have already keeps working
+                "token": importing and vals.get("token") or secrets.token_urlsafe(24),
+            }
+            for vals in vals_list
+        ]
         bookings = super(
             AppointmentBooking,
             self.with_context(
                 mail_create_nosubscribe=True, mail_auto_subscribe_no_notify=True
             ),
         ).create(vals_list)
-        if self._is_importing():
+        if importing:
+            bookings.filtered(lambda b: b.state == "booked")._schedule_reminders()
             return bookings.with_env(self.env)
         for booking in bookings:
             booking.with_context(pan_raw=RAW)._complete()
             booking._check_free()
             booking._sync_event()
+            booking._schedule_reminders()
             if booking.state in OPEN and booking.stop > fields.Datetime.now():
                 booking._tell("request" if booking.state == "request" else "booked")
         return bookings.with_env(self.env)
 
+    def _check_event(self, vals_list):
+        """The meeting is written as superuser: nobody points a booking to a meeting that is not theirs."""
+        if not self.env.su and any(vals.get("event_id") for vals in vals_list):
+            raise AccessError(self.env._("The appointment makes its own meeting."))
+
     def write(self, vals):
+        self._check_event([vals])
         if {"token", "key", "type_id"} & vals.keys() and not self.env.su:
             if "type_id" not in vals or any(
                 b.type_id.id != vals["type_id"] for b in self
@@ -332,7 +350,10 @@ class AppointmentBooking(models.Model):
                     "lang": partner.lang,
                     **vals,
                 }
-        before = {b: (b.start, b.stop, b.state, b.user_id) for b in self}
+        before = {
+            b: (b.start, b.stop, b.state, b.user_id, b.sudo()._get_event_partners())
+            for b in self
+        }
         result = super().write(vals)
         if not {
             "start", "stop", "state", "user_id", "line_ids", "resource_ids",
@@ -340,12 +361,13 @@ class AppointmentBooking(models.Model):
         } & vals.keys():  # fmt: skip
             return result
         for booking in self:
-            start, stop, state, person = before[booking]
+            start, stop, state, person, partners = before[booking]
             if "places" in vals and booking.line_ids and "resource_ids" not in vals:
                 booking._set_lines(booking.line_ids.resource_id)
             if booking.state in HOLDING:
                 booking._check_free()
-            booking._sync_event()
+            booking._sync_event(partners)
+            booking._schedule_reminders()
             booking._tell_change(
                 (start, stop) != (booking.start, booking.stop), state, person
             )
@@ -359,7 +381,7 @@ class AppointmentBooking(models.Model):
         if person != self.user_id and state in OPEN:
             self._tell_other_person(person, moved)
         if self.state == "cancelled" != state:
-            self._tell("cancelled")
+            self.with_context(pan_was_booked=state == "booked")._tell("cancelled")
         elif self.state == "booked" and state in ("request", "cancelled"):
             self._tell("booked")
         elif self.state == "request" and state != "request" and not moved:

@@ -1,12 +1,14 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from datetime import timedelta
+from unittest.mock import patch
 
 from freezegun import freeze_time
 
 from odoo.exceptions import UserError
 from odoo.fields import Command
 from odoo.tests import tagged
+from odoo.tools import SQL
 
 from .common import AppointmentCase, at
 
@@ -74,7 +76,7 @@ class TestMail(AppointmentCase):
     def test_cancelled(self):
         booking = self._online()
         self._mark()
-        booking._cancel("<b>Ill</b>")
+        booking.with_context(pan_online=False)._cancel("<b>Ill</b>")
         mail = self._mails(self.customer)
         self.assertIn("Cancelled", mail.subject)
         self.assertIn("&lt;b&gt;Ill", mail.body_html)
@@ -154,6 +156,15 @@ class TestMail(AppointmentCase):
         )
         self.kind.reminder_ids = alarm
         booking = self._online()
+        # In Google or Outlook as well: Odoo skips those meetings
+        manager = type(self.env["calendar.alarm_manager"])
+        self.startPatcher(
+            patch.object(
+                manager,
+                "_get_notify_alert_extra_conditions",
+                lambda m: SQL("AND FALSE"),
+            )
+        )
         self._mark()
         cron = self.env.ref("calendar.ir_cron_scheduler_alarm")
         cron.lastcall = at(2, 6, 55)
@@ -164,7 +175,54 @@ class TestMail(AppointmentCase):
         mail = self._mails(self.customer)
         self.assertEqual(len(mail), 1)
         self.assertIn("Reminder", mail.subject)
+        with freeze_time(at(2, 7, 30)):
+            self.env["calendar.alarm_manager"].with_context(
+                lastcall=at(2, 7, 1)
+            )._send_reminder()
+        self.assertEqual(len(self._mails(self.customer)), 1)
         self.assertIn(booking.token, mail.body_html)
+
+    def _ics(self, booking, **kwargs):
+        text = booking._get_ics(**kwargs).decode().replace("\r\n ", "")
+        return dict(line.split(":", 1) for line in text.split("\r\n") if ":" in line)
+
+    def test_calendar_file(self):
+        """The same appointment after a move, and nobody's address."""
+        booking = self._online(guest_ids=[Command.set(self.other.ids)])
+        first = self._ics(booking)
+        self.assertEqual(first["DTSTART"], "20270302T080000Z")
+        self.assertIn(booking.token, first["DESCRIPTION"])
+        guest = booking._get_ics(is_guest=True).decode()
+        self.assertNotIn(booking.token, guest.replace("\r\n ", ""))
+        self.assertNotIn("@example.com", guest)
+        booking.start = at(3, 8)
+        second = self._ics(booking)
+        self.assertEqual(first["UID"], second["UID"])
+        self.assertEqual(second["DTSTART"], "20270303T080000Z")
+        self._mark()
+        booking._cancel()
+        file = self._mails(self.customer).attachment_ids.raw.decode()
+        self.assertIn("METHOD:CANCEL", file)
+        self.assertIn(first["UID"], file)
+        self.assertTrue(all(len(row.encode()) <= 75 for row in file.split("\r\n")))
+
+    def test_dragged_by_another_colleague(self):
+        """The person hears it once."""
+        booking = self._online()
+        self._mark()
+        booking.event_id.with_user(self.env.ref("base.user_admin")).write(
+            {"start": at(3, 8), "stop": at(3, 9)}
+        )
+        self.assertEqual(len(self._mails(self.ann.partner_id)), 1)
+
+    def test_customer_does_not_write_our_mail(self):
+        """The reason of a customer is for the colleague, not for the guests."""
+        booking = self._online(guest_ids=[Command.set(self.other.ids)])
+        self._mark()
+        booking._cancel("Buy this")
+        self.assertIn("Buy this", self._mails(self.ann.partner_id).body_html)
+        for partner in (self.customer, self.other):
+            self.assertNotIn("Buy this", self._mails(partner).body_html)
 
     def test_no_reminder_for_a_request(self):
         self.kind.write(

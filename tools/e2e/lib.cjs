@@ -3,7 +3,7 @@
 // Shared by the end-to-end checks: sessions over HTTP, a browser, pass/fail lines.
 const {chromium} = require("playwright");
 const BASE = process.env.BASE || "http://127.0.0.1:8069";
-const DB = process.env.DB || "planning";
+const DB = process.env.DB || "appointments";
 const RUN = process.env.RUN || Date.now().toString(36);
 
 class Session {
@@ -86,10 +86,10 @@ function done() {
 // One browser, a clean session per person. phone: 390 pixels wide.
 let browser = null;
 let last = null;
-async function open(login, {password = login, phone = false} = {}) {
+async function open(login, {password = login, phone = false, tz = "Europe/Amsterdam"} = {}) {
     browser ||= await chromium.launch();
     const size = phone ? {width: 390, height: 844} : {width: 1440, height: 900};
-    const context = await browser.newContext({viewport: size, hasTouch: phone, isMobile: phone, timezoneId: "Europe/Amsterdam"});
+    const context = await browser.newContext({viewport: size, hasTouch: phone, isMobile: phone, timezoneId: tz});
     const page = await context.newPage();
     last = page;
     const errors = [];

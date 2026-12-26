@@ -12,6 +12,13 @@ from .common import Access, clean, to_int, to_moment
 from .main import AppointmentController
 
 ONE_MINUTE = timedelta(minutes=1)
+# Every one of these is a mail to an address that a visitor typed
+MAX_A_DAY = 10
+MAX_MOVES = 10
+
+
+class OverLimit(Exception):
+    """Enough for one address."""
 
 
 class BookingController(Access, http.Controller):
@@ -138,18 +145,15 @@ class BookingController(Access, http.Controller):
         if errors:
             return self._render_details(kind, link, moment, post, post, errors)
         tz = self._get_tz(kind, post.get("tz"))
-        partner = self._find_partner(values, tz)
-        if self._is_over_limit(kind, partner):
-            errors["email"] = request.env._(
-                "You have appointments already. Move or cancel one of them first."
-            )
-            return self._render_details(kind, link, moment, post, post, errors)
         places = min(
             max(to_int(post.get("places"), 1), 1), self._get_max_places(kind, link)
         )
         who = self._get_who(kind, link, post.get("who"))
         try:
+            # A contact is only kept with a booking
             with request.env.cr.savepoint():
+                partner = self._find_partner(values, tz)
+                self._check_limits(kind, partner, [values["email"], *guests])
                 booking = Booking._book_online(
                     kind,
                     moment,
@@ -168,29 +172,46 @@ class BookingController(Access, http.Controller):
                         "key": key,
                     },
                 )
+        except OverLimit as error:
+            errors["email"] = error.args[0]
+            return self._render_details(kind, link, moment, post, post, errors)
         except SlotTaken as error:
             return self._render_details(
                 kind, link, moment, post, post, taken=error.args[0]
             )
         return request.redirect(f"/appointments/booking/{booking.token}?new=1")
 
-    def _is_over_limit(self, kind, partner):
+    def _check_limits(self, kind, partner, emails):
+        Booking = kind.env["pan.appointment.booking"].sudo()
+        now = fields.Datetime.now()
+        for email in emails:
+            today = [
+                ("create_date", ">", now - timedelta(days=1)),
+                "|",
+                ("email", "=", email),
+                ("guest_ids.email_normalized", "=", email),
+            ]
+            if Booking.search_count(today, limit=MAX_A_DAY) >= MAX_A_DAY:
+                raise OverLimit(
+                    request.env._(
+                        "There are too many bookings with this email address today."
+                    )
+                )
         if not kind.customer_limit:
-            return False
+            return
         kind.env["pan.appointment.lock"].sudo()._take([f"partner-{partner.id}"])
-        coming = (
-            kind.env["pan.appointment.booking"]
-            .sudo()
-            .search_count(
-                [
-                    ("type_id", "=", kind.id),
-                    ("partner_id", "=", partner.id),
-                    ("state", "in", ("request", "booked")),
-                    ("stop", ">", fields.Datetime.now()),
-                ]
+        coming = [
+            ("type_id", "=", kind.id),
+            ("partner_id", "=", partner.id),
+            ("state", "in", ("request", "booked")),
+            ("stop", ">", now),
+        ]
+        if Booking.search_count(coming) >= kind.customer_limit:
+            raise OverLimit(
+                request.env._(
+                    "You have appointments already. Move or cancel one of them first."
+                )
             )
-        )
-        return coming >= kind.customer_limit
 
     # Afterwards. Only a button changes something: mail programs open every link by themselves
 
@@ -234,8 +255,7 @@ class BookingController(Access, http.Controller):
     )
     def calendar_file(self, token, **kwargs):
         booking = self._get_booking(token)
-        event = booking.event_id
-        ics = event and event.active and event._get_ics_file().get(event.id)
+        ics = booking.state == "booked" and booking._get_ics()
         if not ics:
             raise request.not_found()
         return request.make_response(
@@ -283,7 +303,8 @@ class BookingController(Access, http.Controller):
     def moved(self, token, start=None, who=None, **kwargs):
         booking = self._get_booking(token)
         kind, moment = self._in_context(booking.type_id), to_moment(start)
-        if not booking._can_change() or not kind.active:
+        often = booking.move_count >= MAX_MOVES
+        if often or not booking._can_change() or not kind.active:
             return request.redirect(f"/appointments/booking/{token}?late=1")
         try:
             if not moment:

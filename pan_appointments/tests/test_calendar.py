@@ -1,5 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from unittest.mock import patch
+
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
@@ -17,7 +19,8 @@ class TestCalendar(AppointmentCase):
 
     def test_meeting(self):
         self.assertEqual((self.event.start, self.event.stop), (at(2, 8), at(2, 9)))
-        self.assertEqual(self.event.partner_ids, self.ann.partner_id | self.customer)
+        # Not the customer: Google and Outlook would invite them, and every colleague reads who is in a meeting
+        self.assertEqual(self.event.partner_ids, self.ann.partner_id)
         self.assertEqual(self.event.user_id, self.ann)
         self.assertEqual(set(self.event.attendee_ids.mapped("state")), {"accepted"})
 
@@ -70,10 +73,56 @@ class TestCalendar(AppointmentCase):
         with self.assertRaises(UserError):
             self.event.allday = True
 
+    def test_outside_is_not_refused(self):
+        """An error would stop the whole synchronization of that person."""
+        self.event.with_context(dont_notify=True).write(
+            {"allday": True, "start_date": at(3, 0), "stop_date": at(3, 0)}
+        )
+        self.assertEqual(self.booking.start, at(2, 8))
+
+    def test_written_as_the_person(self):
+        """A linked calendar is that of the person, not of who books."""
+        seen = []
+        Event = type(self.env["calendar.event"])
+        original = Event.write
+
+        def write(event, vals):
+            seen.append(event.env.uid)
+            return original(event, vals)
+
+        with patch.object(Event, "write", write):
+            self.booking.start = at(3, 8)
+        self.assertEqual(set(seen), {self.ann.id})
+
+    def test_other_person_in_a_linked_calendar(self):
+        """There a meeting cannot change hands: it goes, and the other gets one."""
+        self.kind.user_ids |= self.bob
+        self.event.partner_ids |= self.other
+        Event = type(self.env["calendar.event"])
+        with patch.object(Event, "_pan_is_linked", lambda event: True):
+            self.booking.user_id = self.bob
+        self.assertFalse(self.event.exists())
+        self.assertEqual(self.booking.state, "booked")
+        self.assertEqual(self.booking.event_id.user_id, self.bob)
+        self.assertEqual(
+            self.booking.event_id.partner_ids, self.bob.partner_id | self.other
+        )
+
+    def test_restored_meeting_keeps_its_time(self):
+        self.booking._cancel()
+        self.event.active = True
+        self.assertEqual(self.booking.state, "cancelled")
+        self.assertEqual(len(self._starts()), 2)
+
     def test_colleague_added_to_the_meeting_stays(self):
         self.event.partner_ids |= self.bob.partner_id
         self.booking.start = at(3, 8)
         self.assertIn(self.bob.partner_id, self.event.partner_ids)
+        self.booking.guest_ids = self.other
+        self.assertIn(self.bob.partner_id, self.event.partner_ids)
+        self.kind.user_ids |= self.bob
+        self.booking.user_id = self.bob
+        self.assertEqual(self.event.partner_ids, self.bob.partner_id)
 
     def test_other_person(self):
         self.kind.user_ids |= self.bob

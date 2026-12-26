@@ -97,3 +97,47 @@ def peak(uses, start, stop):
         now += count
         highest = max(highest, now)
     return highest
+
+
+def make_ics(*, uid, sequence, start, stop, summary, location, description, cancelled):
+    """A calendar file (RFC 5545) with one appointment. The same ``uid`` with a higher ``sequence`` replaces it."""
+
+    def escape(text):
+        text = str(text or "").replace("\\", "\\\\").replace("\r", "")
+        for char in ",;":
+            text = text.replace(char, f"\\{char}")
+        return text.replace("\n", "\\n")
+
+    def fold(line):
+        """At most 75 bytes on a line, never cut inside a letter."""
+        rows, row = [], ""
+        for char in line:
+            if len((row + char).encode()) > 74:
+                rows.append(row)
+                row = " "
+            row += char
+        return [*rows, row]
+
+    def moment(value):
+        return value.strftime("%Y%m%dT%H%M%SZ")
+
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Pantalytics//Open Appointments//EN",
+        f"METHOD:{'CANCEL' if cancelled else 'PUBLISH'}",
+        "BEGIN:VEVENT",
+        f"UID:{uid}",
+        f"SEQUENCE:{sequence}",
+        f"DTSTAMP:{moment(datetime.utcnow())}",
+        f"DTSTART:{moment(start)}",
+        f"DTEND:{moment(stop)}",
+        f"SUMMARY:{escape(summary)}",
+        f"LOCATION:{escape(location)}",
+        f"DESCRIPTION:{escape(description)}",
+        f"STATUS:{'CANCELLED' if cancelled else 'CONFIRMED'}",
+        "END:VEVENT",
+        "END:VCALENDAR",
+        "",
+    ]
+    return "\r\n".join(row for line in lines for row in fold(line)).encode()

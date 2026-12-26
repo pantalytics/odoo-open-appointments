@@ -101,7 +101,7 @@ if [[ -n "${ODOO_SRC:-}" ]]; then
   db="appointments_ci_$$"
   "${ODOO_PYTHON:-python3}" "$ODOO_SRC/odoo-bin" -d "$db" \
     --db_host="${DB_HOST:-localhost}" --db_user="${DB_USER:-odoo}" --db_password="${DB_PASSWORD:-odoo}" \
-    --addons-path="$ODOO_SRC/addons,$here" --http-port="${HTTP_PORT:-18529}" \
+    --addons-path="$ODOO_SRC/addons,$here" --http-port="${HTTP_PORT:-18531}" \
     "${odoo_args[@]}" 2>&1 | tee "$log" || code=$?
   PGPASSWORD="${DB_PASSWORD:-odoo}" dropdb -h "${DB_HOST:-localhost}" -U "${DB_USER:-odoo}" --if-exists "$db" || true
 else

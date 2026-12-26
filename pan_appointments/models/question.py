@@ -42,6 +42,23 @@ class AppointmentQuestion(models.Model):
     )
     input_ids = fields.One2many("pan.appointment.answer.input", "question_id")
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        questions = super().create(vals_list)
+        if any(vals.get("type_ids") for vals in vals_list):
+            questions._check_types()
+        return questions
+
+    def write(self, vals):
+        result = super().write(vals)
+        if vals.get("type_ids"):
+            self._check_types()
+        return result
+
+    def _check_types(self):
+        """A question on the form of a type is a change of that type."""
+        self.type_ids.check_access("write")
+
     @api.constrains("question_type", "answer_ids")
     def _check_answers(self):
         for question in self:

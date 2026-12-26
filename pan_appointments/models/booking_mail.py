@@ -1,8 +1,11 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import base64
+from datetime import timedelta
 
-from odoo import models
+from odoo import api, fields, models
+
+from ..tools import make_ics
 
 
 class AppointmentBooking(models.Model):
@@ -33,9 +36,6 @@ class AppointmentBooking(models.Model):
         if not template:
             return
         mails = self.env["mail.mail"].sudo()
-        ics = False
-        if news in ("booked", "moved") and self.state == "booked" and self.event_id:
-            ics = self.event_id.sudo()._get_ics_file().get(self.event_id.id)
         for partner in self.partner_id | self.guest_ids:
             if not partner.email:
                 continue
@@ -46,11 +46,12 @@ class AppointmentBooking(models.Model):
                 # Not the visitor who booked, whom Odoo calls Public user
                 "author_id": self.company_id.partner_id.id,
             }
+            is_guest = partner != self.partner_id
+            ics = self._get_ics(is_guest) if self._has_ics(news) else None
             if ics:
                 values["attachments"] = [
                     ("appointment.ics", base64.b64encode(ics)),
                 ]
-            is_guest = partner != self.partner_id
             mail_id = template.with_context(
                 pan_guest=is_guest, lang=self._get_lang()
             ).send_mail(
@@ -60,6 +61,89 @@ class AppointmentBooking(models.Model):
             )
             mails |= mails.browse(mail_id)
         mails.send_after_commit()
+
+    def _has_ics(self, news):
+        if news == "cancelled":
+            return self.env.context.get("pan_was_booked")
+        return news in ("booked", "moved") and self.state == "booked"
+
+    def _get_ics(self, is_guest=False):
+        """The appointment for the customer's own calendar: a move changes what is there, a cancellation removes it.
+
+        Not Odoo's file of the meeting, that has the addresses of everybody in it.
+        """
+        self.ensure_one()
+        _ = self.with_context(lang=self._get_lang()).env._
+        kind = self.type_id
+        video = self.event_id.videocall_location
+        lines = [
+            kind.name,
+            self.user_id and _("With %s", self.user_id.name),
+            video,
+            not is_guest and _("Move or cancel: %s", self.url),
+        ]
+        return make_ics(
+            uid=f"pan-appointment-{self.id}-{int(self.create_date.timestamp())}",
+            sequence=max(0, int((self.write_date - self.create_date).total_seconds())),
+            start=self.start,
+            stop=self.stop,
+            summary=f"{kind.name}, {self.company_id.name}",
+            location=kind._get_location() or video,
+            description="\n".join(line for line in lines if line),
+            cancelled=self.state == "cancelled",
+        )
+
+    # Reminders
+
+    @api.model
+    def _remind_customers(self):
+        """What came due since the last time. Called by Odoo's job for reminders."""
+        now = fields.Datetime.now()
+        since = self.env.context.get("lastcall") or now - timedelta(weeks=1)
+        alarms = self.env["calendar.alarm"].search(
+            [("alarm_type", "!=", "notification")]
+        )
+        if not alarms:
+            return
+        ahead = timedelta(minutes=max(alarms.mapped("duration_minutes")) + 1)
+        coming = self.search(
+            [("state", "=", "booked"), ("start", ">", now), ("start", "<", now + ahead)]
+        )
+        for booking in coming:
+            for alarm in booking.type_id.reminder_ids & alarms:
+                due = booking.start - timedelta(minutes=alarm.duration_minutes)
+                # Who booked after that moment knows
+                if max(since, booking.create_date) <= due < now:
+                    booking._remind(alarm)
+
+    def _remind(self, alarm):
+        self.ensure_one()
+        if alarm.alarm_type == "email":
+            self._mail_customer("reminder")
+        elif alarm.alarm_type == "sms" and self.phone:
+            # Only with Odoo's module for text messages
+            _ = self.with_context(lang=self._get_lang()).env._
+            self._message_sms(
+                body=_(
+                    "Reminder: %(what)s, %(when)s.",
+                    what=self.type_id.name,
+                    when=self.when,
+                ),
+                sms_numbers=[self.phone],
+            )
+
+    def _schedule_reminders(self):
+        """Wake Odoo's job for reminders at the right moments."""
+        now = fields.Datetime.now()
+        moments = {
+            booking.start - timedelta(minutes=alarm.duration_minutes)
+            for booking in self
+            for alarm in booking.type_id.reminder_ids
+            if alarm.alarm_type != "notification"
+        }
+        if moments := sorted(m for m in moments if m > now):
+            cron = self.env.ref("calendar.ir_cron_scheduler_alarm").sudo()
+            cron._trigger(at=moments)
 
     def _get_colleagues(self):
         """The person, or who is responsible when there is none, and who follows the type."""

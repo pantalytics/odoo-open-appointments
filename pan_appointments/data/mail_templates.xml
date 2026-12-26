@@ -81,7 +81,7 @@
     <p>Hello<t t-if="not ctx.get('pan_guest')"> <t t-out="object.contact_name or ''">Ann Smith</t></t>,</p>
     <p>Your appointment is cancelled.</p>
     <t t-call="pan_appointments.mail_details" />
-    <p t-if="object.cancel_reason" style="white-space: pre-line;"><t t-out="object.cancel_reason">We are closed that day.</t></p>
+    <p t-if="object.cancel_reason and not ctx.get('pan_online')" style="white-space: pre-line;"><t t-out="object.cancel_reason">We are closed that day.</t></p>
     <p t-if="not ctx.get('pan_guest')" style="margin: 16px 0;">
         <a t-att-href="object.url" style="background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;">View Appointment</a>
     </p>

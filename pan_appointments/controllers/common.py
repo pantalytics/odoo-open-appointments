@@ -119,7 +119,9 @@ class Access:
             "email": email_normalize(clean(post.get("email"), 200)) or "",
             "phone": clean(post.get("phone"), 40),
         }
-        if not values["contact_name"]:
+        name = values["contact_name"].lower()
+        if not name or "://" in name or "www." in name:
+            # Nobody is called like a website: that is somebody who wants our mail to advertise theirs
             errors["name"] = _("Fill in your name.")
         if not values["email"]:
             errors["email"] = _("Fill in a valid email address.")
