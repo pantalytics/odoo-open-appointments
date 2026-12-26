@@ -43,6 +43,8 @@ class AppointmentBooking(models.Model):
                 "recipient_ids": [(6, 0, partner.ids)],
                 "email_to": False,
                 "email_cc": False,
+                # Not the visitor who booked, whom Odoo calls Public user
+                "author_id": self.company_id.partner_id.id,
             }
             if ics:
                 values["attachments"] = [

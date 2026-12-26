@@ -1,0 +1,71 @@
+# Scenarios
+
+What a customer and a small company do with this app, and what goes wrong. One line is one expectation somebody can check. `must`: a user leaves over it. How each was run:
+
+- `todo`: not run yet
+- `unit`: an Odoo test; `http`: an Odoo test over HTTP
+- `both`: an Odoo test with transactions at the same moment
+- `E01`: the check with that number in tools/e2e/run.cjs, in a browser
+- `hand`: run once on a lab database, not kept as a script
+- `✗`: does not do what is expected, with the reason
+
+## Booking
+
+| Id | Who | What | Expected | Must | How |
+|---|---|---|---|---|---|
+| B01 | Customer | Opens /appointments | The published types, with how long and where | must | E01, http |
+| B02 | Customer | Opens a type | The month with the first free time, that day chosen | must | E01 |
+| B03 | Customer | Chooses a time, fills in name and email | Booked, one mail with a file for the calendar | must | E01, http, unit |
+| B04 | Customer | Is in another country | Sees times on their own clock and can change it | must | E02 |
+| B05 | Customer | Books over the clock change in March | The same hour on the wall; an hour that is not there is not offered | must | unit |
+| B06 | Customer | Chooses the person, before or after the time | Only who is free then | must | E01, unit |
+| B07 | Customer | Has no preference | Gets who has the fewest that week | | unit |
+| B08 | Customer | Books a table for 5 | The smallest table for 5, or two that are linked | must | E03, unit |
+| B09 | Customer | Leaves a field empty or types nonsense | Told which one, nothing lost | must | http |
+| B10 | Customer | Presses Book twice | One booking | must | http |
+| B11 | Customer | Chooses a time somebody just took | Told, with other times that day, nothing lost | must | http |
+| B12 | Customer | Answers questions | On the booking, not in the calendar all colleagues read | must | http, unit |
+| B13 | Customer | Brings guests | Each their own mail, without the link to cancel | | http, unit |
+| B14 | Customer | Has reached the limit of open bookings | Told so | | http |
+| B15 | Customer | Works on a phone | Everything fits at 390 wide | must | E01 |
+| B16 | Customer | Uses only the keyboard | Can book | | E04 |
+
+## Moving and cancelling
+
+| Id | Who | What | Expected | Must | How |
+|---|---|---|---|---|---|
+| M01 | Customer | Opens the link in the mail and moves | New time, the same person if free, one mail | must | E02, http, unit |
+| M02 | Customer | Cancels with a reason | The colleague reads it, the time is free again | must | E02, http, unit |
+| M03 | Mail program | Opens every link in the mail | Nothing changes | must | http |
+| M04 | Customer | Is too late | Told who to contact | must | http |
+| M05 | Customer with a login | Opens My Account | Own appointments only | | http |
+| M06 | Colleague | Drags the meeting in the calendar | The booking moves, the customer is told | must | unit |
+| M07 | Colleague | Deletes the meeting | The booking is cancelled, the customer is told | must | unit |
+| M08 | Google or Outlook | Moves the meeting | Taken over | | unit |
+
+## Never twice
+
+| Id | Who | What | Expected | Must | How |
+|---|---|---|---|---|---|
+| N01 | Three customers | Book the same time at the same moment | One gets it | must | both |
+| N02 | Two customers | The same, with two people free | Each their own | must | both |
+| N03 | Two customers | Book the same person through two types | One gets it | must | both |
+| N04 | Two groups | Share a room that is too small for both | One gets it | must | both |
+| N05 | Customer | Moves while another books | One gets it | must | both |
+| N06 | Person | Has a meeting, a day off, or does not work | Not offered | must | unit |
+| N07 | Colleague | Books over another booking by hand | Refused | must | unit |
+
+## Running it
+
+| Id | Who | What | Expected | Must | How |
+|---|---|---|---|---|---|
+| R01 | Administrator | Makes a type and publishes it | On the page | must | E05, unit |
+| R02 | User | Shares a type | A link to copy; the same one the next time | must | E05, unit |
+| R03 | User | Shares with one colleague only | Nobody else can be booked with it | must | http, unit |
+| R04 | Colleague | Confirms a request | The customer gets one mail | must | unit |
+| R05 | Employee | Opens the app | Own appointments only | must | unit |
+| R06 | Administrator | Closes a table for a week | Not offered; sees who had booked | | unit |
+| R07 | Company B | Opens the app | Nothing of company A | must | unit |
+| R08 | Administrator | Uninstalls with bookings still to come | Gone, the meetings stay | must | todo |
+| R09 | Dutch company | Uses all of it in Dutch | No English left | must | todo |
+| R10 | Migrate | Brings in Enterprise bookings | No check, no mail | must | unit |

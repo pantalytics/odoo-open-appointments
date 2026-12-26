@@ -85,7 +85,9 @@ class AppointmentType(models.Model):
         default=lambda self: self.env.user,
     )
     resource_ids = fields.Many2many(
-        "pan.appointment.resource", "pan_appointment_type_resource_rel"
+        "pan.appointment.resource",
+        "pan_appointment_type_resource_rel",
+        string="Resources",
     )
     assign = fields.Selection(
         [
@@ -116,7 +118,7 @@ class AppointmentType(models.Model):
     # Booking
     auto_confirm = fields.Boolean("Confirm Automatically", default=True)
     manual_above = fields.Float(
-        "Up To Capacity",
+        "By Hand Above",
         default=1.0,
         help="Once more than this part of all resources is taken, somebody confirms by hand.",
     )

@@ -80,7 +80,7 @@
         <field name="name">pan.appointment.booking.list</field>
         <field name="model">pan.appointment.booking</field>
         <field name="arch" type="xml">
-            <list decoration-muted="state == 'cancelled'">
+            <list default_order="start" decoration-muted="state == 'cancelled'">
                 <header>
                     <button name="action_confirm" type="object" string="Confirm" />
                     <button name="action_cancel" type="object" string="Cancel" />
@@ -104,7 +104,7 @@
         <field name="name">pan.appointment.booking.kanban</field>
         <field name="model">pan.appointment.booking</field>
         <field name="arch" type="xml">
-            <kanban default_group_by="state" records_draggable="0" group_create="0" group_edit="0" group_delete="0">
+            <kanban records_draggable="0" group_create="0" group_edit="0" group_delete="0">
                 <templates>
                     <t t-name="card">
                         <field name="contact_name" class="fw-bold" />

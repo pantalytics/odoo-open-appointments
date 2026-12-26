@@ -4,4 +4,101 @@ Goal: customers book an appointment online on Odoo Community without missing Ent
 
 Done when: appointment types with duration, opening hours, people or resources (rooms, tables, with capacity), questions, confirmation by hand or at once, reminders, a link to share, move and cancel by the customer, time zones, no double booking, own calendar respected; every column of the Enterprise app has a place or a written reason.
 
-First weigh the OCA's resource_booking (use, extend, or write our own) and write down why. Our own code, LGPL-3.
+One module, `pan_appointments`, on Community's `calendar`, `portal` and `resource`. No website module needed; with it installed the pages take over its layout.
+
+## Why not the OCA's resource_booking
+
+We looked at `resource_booking` (OCA/calendar, AGPL-3) first and wrote our own.
+
+- A booking there starts with a colleague, who makes it and sends the customer a link to choose the time. A page where a stranger books does not exist, and that is what this app is for.
+- It has no capacity, questions, guests, choice of person before or after the time, fixed times, countries or limits. What we could keep is the calculation of free time, the smallest part.
+- Its licence is AGPL-3, ours is LGPL-3: extending it would make the whole app AGPL-3.
+- Reading its code, the check for a double booking reads the database without a lock, so two bookings at the same moment look possible. We did not test that.
+
+Its idea to subtract meetings and leaves from the working hours is the same as ours. No code was taken over.
+
+## Decisions
+
+**A booking is a record of its own, next to one meeting.** `pan.appointment.booking` holds the customer, the answers, the state and the token. The meeting (`calendar.event`) is there for the calendar of the person, the reminders and a linked Google or Outlook calendar. All colleagues can read meetings, so answers and phone numbers are only on the booking. A group is one booking and one meeting per customer, so customers never see each other.
+
+**The database decides who was first.** Every way to book or move ends in `_check_free`: it writes a row per person and resource (`pan.appointment.lock`), so a transaction that waited is refused by PostgreSQL and run again by Odoo with what the other one booked. Then it looks. `test_concurrent.py` does this with real transactions.
+
+**A request holds the time.** With confirmation by hand the time is gone for others until somebody refuses.
+
+**The two stay the same.** Moving or deleting the meeting in the calendar moves or cancels the booking and tells the customer. A move from Google or Outlook has happened already: it is taken over without a check. An appointment cannot repeat or last all day.
+
+**Only a button changes something.** Moving and cancelling are POST, as mail programs open every link in a mail. The same form sent twice is one booking.
+
+**A visitor learns nothing.** A type that is not published is a 404 without its link. A known contact is used by address, but its name and phone are neither shown nor changed. A visitor who types a colleague's address does not block that colleague's day. The page never says why a time is not free.
+
+**Mail**: one each for customer and guests, from the company, in the language and time zone they booked in. Guests get no link. Colleagues get theirs the way they chose in their preferences. Nothing is sent about what is over.
+
+**Rights.** An employee reads the bookings with themselves, or that they are responsible for when there is no person, and confirms or cancels them. *User* handles all bookings, shares links and makes own types with fixed times or any time. *Administrator* sets up and publishes. Every record of a company stays in it.
+
+## Choices the goal did not make
+
+| Choice | Why |
+|---|---|
+| The limit to cancel is for moving too | A customer who may not cancel would move it a year ahead |
+| Moving a type confirmed by hand asks again | The time was confirmed, not the customer |
+| The person with the fewest bookings that week is next | Fair without settings |
+| The smallest resource that fits, else the fewest combined | Keeps the large tables for large groups |
+| A resource without working hours is always open | A table is there on Saturday too; the opening hours of the type count |
+| Who books by hand may go past the calendar and the opening hours, never past another booking | They are on the phone with the customer. The form says when something else is there |
+| Closing a resource cancels nothing | It lists who has to be called |
+| A coming booking is cancelled before it can be deleted | Else the customer is never told |
+| A changed person is told to both colleagues, not to the customer | The time and place did not change |
+
+## Not there
+
+| What | Why |
+|---|---|
+| Paying in advance | Needs a payment flow and refunds. Later, as a module of its own |
+| A lead in CRM for every booking | The same; the booking has the contact |
+| Google Reserve | A contract between Google and Odoo S.A. |
+| A timeline of resources | `pan_web_gantt` is in Open Planning. The calendar view shows them until that is shared |
+| Blocks for the website builder | The link works in any button |
+| A lock on ordinary meetings | A colleague who plans a meeting in the same second as a customer books gets both; the form shows it |
+
+## Bringing Enterprise data along
+
+Our models have their own names, so both can be read side by side. Migrate creates as superuser with `pan_appointment_import` in the context: nothing is checked, made or sent. It passes the existing meeting as `event_id`.
+
+| Enterprise | Here |
+|---|---|
+| groups `appointment.group_appointment_user`, `group_appointment_manager` | `pan_appointments.group_user`, `group_manager` |
+| **appointment.type** `name`, `active`, `sequence`, `is_published`, `image_*`, `country_ids`, `location_id`, `question_ids`, `resource_ids`, `reminder_ids`, `slot_ids`, `start_datetime`, `end_datetime`, `allow_guests`, `hide_duration`, `hide_timezone`, `show_avatars`, `message_intro`, `message_confirmation`, `min_schedule_hours`, `max_schedule_days`, `min_cancellation_hours`, `user_capacity`, `manage_capacity`, `auto_confirm` | the same name |
+| `appointment_duration` | `duration` |
+| `slot_creation_interval` | `interval` |
+| `appointment_tz` | `tz` |
+| `staff_user_ids` | `user_ids` |
+| `schedule_based_on` | `based_on` |
+| `category` | `category`, the same four values |
+| `is_auto_assign`, `is_date_first` | `assign`: `auto`; else `time_first` or `who_first` |
+| `event_videocall_source` | `videocall`; `discuss` only. A Google Meet link comes from Odoo's Google calendar |
+| `manual_confirmation_percentage` | `manual_above` |
+| `max_bookings` | `customer_limit`. The public documentation does not say what it limits: check before mapping |
+| `appointment_invite_ids` | `invite_ids` |
+| `meeting_ids` | `booking_ids`, each with its meeting |
+| `booked_mail_template_id`, `canceled_mail_template_id` | `booked_template_id`, `cancelled_template_id`. Templates are on another model, so the text is not taken over by itself |
+| `activity_ids`, `message_ids`, `message_follower_ids` | the same; a follower who is a colleague is told about bookings |
+| `website_message_ids` | none: there is no public chatter on a type |
+| `rating_ids` | none: nothing asks for a rating |
+| **appointment.slot** `allday`, `start_hour`, `end_hour`, `start_datetime`, `end_datetime`, `weekday`, `slot_type`, `appointment_type_id` | the same; `type_id` |
+| `restrict_to_user_ids`, `restrict_to_resource_ids` | `user_ids`, `resource_ids` |
+| **appointment.question** `name`, `active`, `sequence`, `placeholder`, `question_type`, `question_required`, `extra_comment`, `is_default`, `is_reusable`, `answer_ids` | the same |
+| `appointment_type_ids`, `answer_input_ids` | `type_ids`, `input_ids` |
+| **appointment.answer** `name`, `question_id`, `sequence` | the same |
+| **appointment.answer.input** `question_id`, `value_answer_id`, `partner_id` | the same; the partner is that of the booking |
+| `value_text_box`, `calendar_event_id`, `appointment_type_id` | `value_text`, `booking_id`, `type_id` |
+| **appointment.resource** `name`, `active`, `sequence`, `description`, `capacity`, `shareable`, `company_id`, `resource_id`, `resource_calendar_id`, `image_*` | the same |
+| `appointment_type_ids`, `destination_resource_ids`, `source_resource_ids` | `type_ids`, `linked_resource_ids`, `linked_from_ids` |
+| **appointment.booking.line** `capacity_reserved`, `capacity_used` | the same |
+| `appointment_resource_id`, `appointment_type_id`, `calendar_event_id`, `event_start`, `event_stop` | `resource_id`, `type_id`, `booking_id`, `start`, `stop` |
+| **appointment.invite** `short_code`, `access_token`, `appointment_type_ids`, `staff_user_ids`, `resource_ids`, `calendar_event_ids` | `short_code`, `token`, `type_ids`, `user_ids`, `resource_ids`, `booking_ids`. `/book/<short_code>` is the same address, so links that were shared keep working |
+| `resources_choice` | `choice`: `all_assigned_resources` is `all`; `specific_resources` and `current_user` are `some`, the last with that user |
+| `appointment_type_count`, `identical_config_id` | none: computed, and sharing the same types again gives the same link |
+| **appointment.manage.leaves** | `pan.appointment.close`, a wizard: nothing to take over. What was closed is in `resource.calendar.leaves` |
+| **calendar.event** `appointment_type_id`, `appointment_status`, `appointment_booker_id`, `appointment_invite_id`, `appointment_resource_ids`, `appointment_answer_input_ids`, `booking_line_ids`, `access_token` | on the booking: `type_id`, `state`, `partner_id`, `invite_id`, `resource_ids`, `answer_ids`, `line_ids`, `token` |
+| `calendar.event` `name`, `partner_ids`, `user_id`, `alarm_ids` | stay on the meeting; the first partner who is not the person is the customer, the others are `guest_ids` |
+| `calendar.alarm` `default_for_new_appointment_type` | `pan_default_reminder` |
