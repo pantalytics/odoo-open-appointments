@@ -1,6 +1,6 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command
 from odoo.tests import tagged
 from odoo.tools import mute_logger
@@ -206,3 +206,102 @@ class TestRights(AppointmentCase):
                 self.mine.with_user(self.planner).with_context(pan_raw=value).write(
                     {"user_id": self.bob.id}
                 )
+
+    def test_room_is_no_way_to_more_rights(self):
+        """What is sent along with a room is written as who sends it."""
+        manager = self._user("max", "pan_appointments.group_manager")
+        system = self.env.ref("base.group_system")
+        far = self._type(
+            name="Far", company_id=self.env["res.company"].create({"name": "Far"}).id
+        )
+        # As in a request of the manager: Odoo writes users as who the transaction is of
+        env = self.env["base"].with_user(manager).env
+        self.patch(self.env.transaction, "default_env", env)
+        with self.assertRaises(AccessError):
+            env["pan.appointment.resource"].create(
+                {"name": "Room", "type_ids": [Command.update(far.id, {"name": "Mine"})]}
+            )
+        with self.assertRaises(AccessError):
+            self.env["pan.appointment.resource"].with_user(manager).create(
+                {
+                    "name": "Room",
+                    "type_ids": [
+                        Command.create(
+                            {
+                                "name": "Any",
+                                "user_ids": [
+                                    Command.update(
+                                        manager.id,
+                                        {"group_ids": [Command.link(system.id)]},
+                                    )
+                                ],
+                            }
+                        )
+                    ],
+                }
+            )
+        self.assertFalse(manager.has_group("base.group_system"))
+
+    def test_template_of_something_else(self):
+        """It is filled in as superuser, with the record of the same number."""
+        template = self.env["mail.template"].create(
+            {
+                "name": "Contact",
+                "model_id": self.env["ir.model"]._get_id("res.partner"),
+                "subject": "{{ object.name }}",
+            }
+        )
+        with self.assertRaises(ValidationError):
+            self.kind.booked_template_id = template
+            self.env.flush_all()
+
+    def test_address_of_a_login_is_not_filled_in(self):
+        """A new password goes there."""
+        admin = self._user("sam", "base.group_system", email=False)
+        user = self._user("rec", "pan_appointments.group_user")
+        self.env["pan.appointment.booking"].with_user(user).create(
+            {
+                "type_id": self.kind.id,
+                "partner_id": admin.partner_id.id,
+                "email": "rec@example.com",
+                "start": at(8, 8),
+                "user_id": self.ann.id,
+            }
+        )
+        self.assertFalse(admin.partner_id.email)
+
+    def test_contact_of_another_company(self):
+        user = self._user("rec", "pan_appointments.group_user")
+        far = self.env["res.company"].create({"name": "Far"})
+        self.other.company_id = far
+        values = {"type_id": self.kind.id, "start": at(8, 8), "user_id": self.ann.id}
+        Booking = self.env["pan.appointment.booking"].with_user(user)
+        with self.assertRaises(AccessError):
+            Booking.create({**values, "partner_id": self.other.id})
+        booking = Booking.create({**values, "partner_id": self.customer.id})
+        with self.assertRaises(AccessError):
+            booking.partner_id = self.other
+        with self.assertRaises(AccessError):
+            booking.guest_ids = self.other
+
+    def test_meeting_by_way_of_a_default(self):
+        user = self._user("rec", "pan_appointments.group_user")
+        meeting = self.env["calendar.event"].create(
+            {"name": "Private", "start": at(5, 8), "stop": at(5, 9)}
+        )
+        booking = (
+            self.env["pan.appointment.booking"]
+            .with_user(user)
+            .with_context(default_event_id=meeting.id)
+            .create(
+                {
+                    "type_id": self.kind.id,
+                    "partner_id": self.customer.id,
+                    "start": at(8, 8),
+                    "user_id": self.ann.id,
+                }
+            )
+        )
+        self.assertNotEqual(booking.sudo().event_id, meeting)
+        self.assertEqual(meeting.name, "Private")
+        self.assertEqual(meeting.start, at(5, 8))

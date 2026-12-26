@@ -1,8 +1,10 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from datetime import timedelta
 from unittest.mock import patch
 
 from odoo.exceptions import UserError
+from odoo.fields import Command
 from odoo.tests import tagged
 
 from .common import AppointmentCase, at
@@ -36,6 +38,7 @@ class TestCalendar(AppointmentCase):
     def test_moved_from_outside(self):
         """Google and Outlook moved it already."""
         self._online(start=at(2, 9), partner_id=self.other.id)
+        self._linked()
         self.event.with_context(dont_notify=True).write(
             {"start": at(2, 9), "stop": at(2, 10)}
         )
@@ -85,6 +88,7 @@ class TestCalendar(AppointmentCase):
 
     def test_outside_is_not_refused(self):
         """An error would stop the whole synchronization of that person."""
+        self._linked()
         self.event.with_context(dont_notify=True).write(
             {"allday": True, "start_date": at(3, 0), "stop_date": at(3, 0)}
         )
@@ -151,3 +155,55 @@ class TestCalendar(AppointmentCase):
         event.write({"start": at(4, 9), "stop": at(4, 10)})
         event.unlink()
         self.assertFalse(event.exists())
+
+    def _linked(self):
+        patcher = patch.object(
+            type(self.env["calendar.event"]), "_pan_is_linked", lambda event: True
+        )
+        self.startPatcher(patcher)
+
+    def test_context_does_not_switch_the_check_off(self):
+        """Anybody can send what the synchronization says."""
+        self._online(start=at(2, 9), partner_id=self.other.id)
+        with self.assertRaises(UserError):
+            self.event.with_user(self.ann).with_context(dont_notify=True).write(
+                {"start": at(2, 9), "stop": at(2, 10)}
+            )
+
+    def test_reminder_after_a_move_from_outside(self):
+        self.kind.reminder_ids = self.env.ref("calendar.alarm_mail_1")
+        self._linked()
+        self.event.with_context(dont_notify=True).write(
+            {"start": at(4, 8), "stop": at(4, 9)}
+        )
+        alarm = self.kind.reminder_ids
+        due = at(4, 8) - timedelta(minutes=alarm.duration_minutes)
+        cron = self.env.ref("calendar.ir_cron_scheduler_alarm")
+        self.assertTrue(
+            self.env["ir.cron.trigger"]
+            .sudo()
+            .search([("cron_id", "=", cron.id), ("call_at", "=", due)])
+        )
+
+    def test_video_link_stays_with_another_person(self):
+        """The customer has it in their mail."""
+        kind = self._type(
+            videocall="discuss", user_ids=[Command.set((self.ann | self.bob).ids)]
+        )
+        booking = self._online(kind, start=at(3, 8), user_id=self.ann.id)
+        link = booking.event_id.videocall_location
+        self.assertTrue(link)
+        self._linked()
+        booking.user_id = self.bob
+        self.assertEqual(booking.event_id.user_id, self.bob)
+        self.assertEqual(booking.event_id.videocall_location, link)
+
+    def test_customer_of_an_imported_meeting_goes(self):
+        """Google and Outlook would mail them."""
+        self.event.with_context(pan_from_booking=True).partner_ids |= (
+            self.booking.partner_id | self.bob.partner_id
+        )
+        self.booking.start = at(3, 8)
+        self.assertEqual(
+            self.event.partner_ids, self.ann.partner_id | self.bob.partner_id
+        )

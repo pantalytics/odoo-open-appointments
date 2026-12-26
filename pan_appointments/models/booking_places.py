@@ -136,6 +136,14 @@ class AppointmentBooking(models.Model):
                 if x.resource_id == resource
             ]
             left = resource._get_left(uses, mine.start, mine.stop)
+            if not uses and resource.shareable and line.capacity_used > left:
+                raise self._get_refusal(
+                    self.env._(
+                        "%(resource)s has room for %(count)s people.",
+                        resource=resource.name,
+                        count=resource.capacity,
+                    )
+                )
             if uses and line.capacity_used > left:
                 raise self._get_refusal(
                     self.env._("%s is taken at that time.", resource.name)

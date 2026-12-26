@@ -43,7 +43,10 @@ class CalendarEvent(models.Model):
             else self.env["pan.appointment.booking"]
         )
         # What happened in Google or Outlook is taken as it is: an error would stop their whole synchronization
-        outside = self.env.context.get("dont_notify")
+        # Only for a meeting that is there: anybody can send a context
+        outside = self.env.context.get("dont_notify") and all(
+            event._pan_is_linked() for event in self
+        )
         if bookings and vals.get("recurrency") and not outside:
             raise UserError(self.env._("An appointment with a customer cannot repeat."))
         if bookings and vals.get("allday") and not outside:

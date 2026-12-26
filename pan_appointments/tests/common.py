@@ -121,3 +121,29 @@ class AppointmentCase(TransactionCase):
             first or at(2, 0), last or at(3, 0), **kwargs
         )
         return [to_local(f[0], BRUSSELS).strftime("%d %H:%M") for f in free]
+
+
+class MailCase(AppointmentCase):
+    """What was mailed since ``_mark``."""
+
+    def _mails(self, partner=None):
+        mails = (
+            self.env["mail.mail"].sudo().search([("id", ">", self.last)], order="id")
+        )
+        if partner:
+            mails = mails.filtered(lambda m: partner in m.recipient_ids)
+        return mails
+
+    def _subject(self, partner):
+        """With ordinary spaces: Odoo and Babel do not agree about the one before AM."""
+        return self._mails(partner).subject.replace("\u202f", " ")
+
+    def setUp(self):
+        super().setUp()
+        self._mark()
+
+    def _mark(self):
+        self.env.flush_all()
+        self.last = (
+            self.env["mail.mail"].sudo().search([], limit=1, order="id desc").id or 0
+        )

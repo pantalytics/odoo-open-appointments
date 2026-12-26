@@ -32,6 +32,7 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | B17 | Customer | Goes back to change the time after filling in the form | What was typed is still there | | E07 |
 | B18 | Customer | Presses Back after booking | Their appointment, not "no longer free" | | http |
 | B19 | Restaurant | Has 30 linked tables, and somebody asks for 30 people | A month in under 2 seconds | must | unit |
+| B20 | Customer | Sends the same form three times at the same moment | One booking, and that is what they see | must | http |
 
 ## Moving and cancelling
 
@@ -48,6 +49,9 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | M09 | Colleague | Presses the trash can in the calendar | Asked for a reason first | must | E09, unit |
 | M10 | Colleague | Gives the appointment to another customer | Cancelled for the one, new for the other; the old link stops | must | unit |
 | M11 | Customer | Has a reminder set, and the person a linked calendar | One reminder. By text message: not tried | must | unit |
+| M12 | Colleague | Changes customer, person, guests and time in one go | Everybody hears once, what is true for them | must | unit |
+| M13 | Colleague | Corrects the email address | The mail goes there, the old link stops | must | unit |
+| M14 | Customer | Moves an appointment that needs confirming | Told that it waits, the old time leaves their calendar | must | unit |
 
 ## Never twice
 
@@ -82,3 +86,5 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | R14 | Company | Has Website installed, in two languages | The pages work in both, in its layout | must | hand |
 | R15 | Company | Uses reCAPTCHA or Turnstile | A robot is refused | | todo |
 | R16 | Company | Offers a video call | A link in the mail that works | | todo |
+| R17 | Administrator | Sends more along with a room than a room | Nothing is written that they may not write | must | rpc, unit |
+| R18 | User | Points a booking to a meeting, a contact or an email template that is not theirs | Refused | must | unit |

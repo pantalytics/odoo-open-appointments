@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
+from odoo.tools.misc import clean_context
 
 
 class AppointmentResource(models.Model):
@@ -63,26 +64,35 @@ class AppointmentResource(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        without = [
-            not v.get("resource_calendar_id") and not v.get("resource_id")
-            for v in vals_list
-        ]
-        for vals in vals_list:
-            if not vals.get("resource_id"):
-                vals["resource_calendar_id"] = vals.get("resource_calendar_id", False)
-        # In Community nobody but an HR officer may make the resource of Odoo that is beneath it
         self.browse().check_access("create")
         self._check_beneath(vals_list)
-        resources = super(AppointmentResource, self.sudo()).create(vals_list)
-        for resource, always in zip(resources, without):
-            if resource.resource_id.resource_type != "material":
-                resource.resource_id.resource_type = "material"
-            if always and resource.resource_id.calendar_id:
-                resource.resource_id.calendar_id = False
-        resources = resources.sudo(self.env.su)
-        # Not in a company that is not theirs
-        resources.check_access("create")
-        return resources
+        self.env["res.company"].browse(
+            {vals["company_id"] for vals in vals_list if vals.get("company_id")}
+        ).check_access("read")
+        # In Community nobody but an HR officer may make the resource of Odoo that is beneath it. Only that one is
+        # made as superuser, with nothing in it but these: what else is sent is written as who sent it
+        Resource = (
+            self.env["resource.resource"]
+            .sudo()
+            .with_context(clean_context(self.env.context))
+        )
+        for vals in vals_list:
+            if vals.get("resource_id"):
+                continue
+            vals["resource_calendar_id"] = vals.get("resource_calendar_id", False)
+            vals.setdefault("company_id", self.env.company.id)
+            vals.setdefault("active", True)
+            beneath = {
+                "name": vals.get("name"),
+                "active": vals["active"],
+                "company_id": vals["company_id"],
+                "calendar_id": vals["resource_calendar_id"],
+                "resource_type": "material",
+            }
+            if tz := vals.pop("tz", False):
+                beneath["tz"] = tz
+            vals["resource_id"] = Resource.create(beneath).id
+        return super().create(vals_list)
 
     def _check_beneath(self, vals_list):
         """The one of a colleague is not renamed by making a room of it."""

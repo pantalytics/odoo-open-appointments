@@ -203,7 +203,11 @@ class AppointmentBooking(models.Model):
     @api.depends("partner_id", "type_id")
     def _compute_tz(self):
         for booking in self:
-            booking.tz = booking.tz or booking.partner_id.tz or booking.type_id.tz
+            partner = booking.partner_id
+            if booking._origin and booking._origin.partner_id == partner:
+                booking.tz = booking.tz
+                continue
+            booking.tz = partner.tz or booking.type_id.tz or booking.tz
 
     @api.depends("partner_id")
     def _compute_contact(self):
@@ -321,6 +325,7 @@ class AppointmentBooking(models.Model):
     def create(self, vals_list):
         importing = self._is_importing()
         self._check_event(vals_list)
+        self = self._without_inner_defaults()
         vals_list = [
             {
                 **vals,
@@ -339,6 +344,7 @@ class AppointmentBooking(models.Model):
             bookings.filtered(lambda b: b.state == "booked")._schedule_reminders()
             return bookings.with_env(self.env)
         for booking in bookings:
+            booking.with_env(self.env)._check_chosen()
             booking._complete_contact()
             booking.with_context(pan_raw=RAW)._complete()
             booking._check_free()
@@ -347,11 +353,6 @@ class AppointmentBooking(models.Model):
             if booking.state in OPEN and booking.stop > fields.Datetime.now():
                 booking._tell("request" if booking.state == "request" else "booked")
         return bookings.with_env(self.env)
-
-    def _check_event(self, vals_list):
-        """The meeting is written as superuser: nobody points a booking to a meeting that is not theirs."""
-        if not self.env.su and any(vals.get("event_id") for vals in vals_list):
-            raise AccessError(self.env._("The appointment makes its own meeting."))
 
     def write(self, vals):
         self._check_event([vals])
@@ -373,18 +374,25 @@ class AppointmentBooking(models.Model):
                 booking.write({**vals, "stop": stop})
             return True
         if vals.get("partner_id"):
+            if len(self) > 1:
+                for booking in self:
+                    booking.write(vals)
+                return True
             partner = self.env["res.partner"].browse(vals["partner_id"])
-            if any(b.partner_id != partner for b in self):
+            if self.partner_id != partner:
+                if not self.env.su:
+                    partner.check_access("read")
                 vals = {
                     "contact_name": partner.name,
                     "email": partner.email,
                     "phone": partner.phone,
                     "lang": partner.lang,
+                    "tz": partner.tz or self.type_id.tz,
                     **vals,
                 }
         before = {b: b._get_snapshot() for b in self}
         for booking in self:
-            booking._tell_old_customer(vals)
+            booking._before_change(vals)
         result = super().write(vals)
         if CHANGES & vals.keys():
             for booking in self:

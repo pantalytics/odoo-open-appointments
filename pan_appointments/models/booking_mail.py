@@ -15,11 +15,12 @@ class AppointmentBooking(models.Model):
     _inherit = "pan.appointment.booking"
 
     def _tell(self, news, but=None):
-        """``news``: request, booked, moved or cancelled. ``but``: a customer who hears something else."""
+        """``news``: request, booked, moved or cancelled. ``but``: who hears something else."""
         for booking in self.sudo():
+            but = but or booking.partner_id.browse()
             partners = booking.partner_id | booking.guest_ids
-            booking._mail_customers(news, partners - but if but else partners)
-            booking._notify_colleagues(news)
+            booking._mail_customers(news, partners - but)
+            booking._notify(booking._get_colleagues() - but, news)
 
     def _get_template(self, news):
         self.ensure_one()
@@ -27,9 +28,9 @@ class AppointmentBooking(models.Model):
             "booked": self.type_id.booked_template_id,
             "cancelled": self.type_id.cancelled_template_id,
         }.get(news)
-        return own or self.env.ref(
-            f"pan_appointments.mail_{news}", raise_if_not_found=False
-        )
+        if own and own.sudo().model == self._name:
+            return own
+        return self.env.ref(f"pan_appointments.mail_{news}", raise_if_not_found=False)
 
     def _mail_customers(self, news, partners, with_link=True):
         """One mail each, so that nobody reads the address of another and only the customer gets the link."""
@@ -40,7 +41,7 @@ class AppointmentBooking(models.Model):
         mails = self.env["mail.mail"].sudo()
         for partner in partners:
             email = partner.email
-            if with_link and partner == self.partner_id:
+            if partner == self.partner_id:
                 email = self.email or email
             if not email:
                 continue
@@ -54,7 +55,8 @@ class AppointmentBooking(models.Model):
                 "author_id": self.company_id.partner_id.id,
             }
             is_guest = not with_link or partner != self.partner_id
-            ics = self._get_ics(is_guest) if self._has_ics(news) else None
+            cancelled = news in ("cancelled", "request")
+            ics = self._has_ics(news) and self._get_ics(is_guest, cancelled)
             if ics:
                 values["attachments"] = [
                     ("appointment.ics", base64.b64encode(ics)),
@@ -70,11 +72,12 @@ class AppointmentBooking(models.Model):
         mails.send_after_commit()
 
     def _has_ics(self, news):
-        if news == "cancelled":
+        if news in ("cancelled", "request"):
+            # It is in their calendar, and has to go from there
             return self.env.context.get("pan_was_booked")
         return news in ("booked", "moved") and self.state == "booked"
 
-    def _get_ics(self, is_guest=False):
+    def _get_ics(self, is_guest=False, cancelled=False):
         """The appointment for the customer's own calendar: a move changes what is there, a cancellation removes it.
 
         Not Odoo's file of the meeting, that has the addresses of everybody in it.
@@ -91,13 +94,15 @@ class AppointmentBooking(models.Model):
         ]
         return make_ics(
             uid=f"pan-appointment-{self.id}-{int(self.create_date.timestamp())}",
-            sequence=max(0, int((self.write_date - self.create_date).total_seconds())),
+            sequence=max(
+                0, int((fields.Datetime.now() - self.create_date).total_seconds())
+            ),
             start=self.start,
             stop=self.stop,
             summary=f"{kind.name}, {self.company_id.name}",
             location=kind._get_location() or video,
             description="\n".join(line for line in lines if line),
-            cancelled=self.state == "cancelled",
+            cancelled=cancelled,
         )
 
     # Reminders
@@ -163,18 +168,6 @@ class AppointmentBooking(models.Model):
         if not self.env.context.get("pan_online"):
             colleagues -= self.env.user.partner_id
         return colleagues - self.partner_id
-
-    def _tell_other_person(self, before, told):
-        """Who it was with, and who it is with now. ``told``: they get the news of the move already."""
-        self.ensure_one()
-        booking = self.sudo()
-        me = self.env.user.partner_id
-        booking._notify(before.partner_id - me, "other")
-        if not told and self.state in ("request", "booked"):
-            booking._notify(self.user_id.partner_id - me, self.state)
-
-    def _notify_colleagues(self, news):
-        self._notify(self._get_colleagues(), news)
 
     def _notify(self, colleagues, news):
         self.ensure_one()

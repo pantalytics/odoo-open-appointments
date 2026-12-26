@@ -3,7 +3,10 @@
 import uuid
 from datetime import timedelta
 
+from psycopg2.errors import UniqueViolation
+
 from odoo import fields, http
+from odoo.exceptions import ConcurrencyError
 from odoo.http import request
 
 from ..models.booking_places import SlotTaken
@@ -176,6 +179,11 @@ class BookingController(Access, http.Controller):
                         "key": key,
                     },
                 )
+        except UniqueViolation as error:
+            if "key_unique" not in (error.diag.constraint_name or ""):
+                raise
+            # The same form at the same moment: once more, and then it is found above
+            raise ConcurrencyError(str(error)) from error
         except OverLimit as error:
             errors["email"] = error.args[0]
             return self._render_details(kind, link, moment, post, post, errors)

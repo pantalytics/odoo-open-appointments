@@ -69,9 +69,15 @@ class AppointmentBooking(models.Model):
                     event.write({"active": False})
                 continue
             values = booking._get_event_values()
-            others = event.partner_ids - (before or event.partner_ids.browse())
+            others = event.partner_ids - booking._get_booking_partners()
+            others -= before or others.browse()
             if event and event.user_id != booking.user_id and event._pan_is_linked():
                 # It is in the calendar of somebody else, and cannot be handed over there
+                # The customer has the link of the video call already
+                if event.videocall_source == "discuss" and event.videocall_location:
+                    for field in ("access_token", "videocall_location"):
+                        values[field] = event[field]
+                    values["videocall_channel_id"] = event.videocall_channel_id.id
                 booking._get_event_model(event.user_id).browse(event.id).unlink()
                 event = Event
             if others:
@@ -80,7 +86,9 @@ class AppointmentBooking(models.Model):
                 values["partner_ids"] = [fields.Command.set(partners.ids)]
             if not event:
                 event = Event.create(values)
-                if booking.type_id.videocall == "discuss":
+                if booking.type_id.videocall == "discuss" and not values.get(
+                    "videocall_location"
+                ):
                     event._set_discuss_videocall_location()
                 booking.event_id = event.id
             else:
@@ -130,11 +138,12 @@ class AppointmentBooking(models.Model):
             if event.allday or start == booking.start and stop == booking.stop:
                 continue
             before = booking._get_snapshot()
-            if self.env.context.get("dont_notify"):
+            if self.env.context.get("dont_notify") and event._pan_is_linked():
                 # From Google or Outlook: it happened already, refusing it only breaks the synchronization
                 booking.with_context(pan_appointment_import=True).write(
                     {"start": start, "stop": stop}
                 )
+                booking._schedule_reminders()
                 booking._tell_change(before)
             else:
                 booking.with_context(pan_from_event=True).write(

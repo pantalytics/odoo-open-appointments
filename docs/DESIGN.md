@@ -25,7 +25,7 @@ Its idea to subtract meetings and leaves from the working hours is the same as o
 
 **The customer is not in the meeting.** Its attendees are the person, colleagues who come along or were added by hand, nobody from outside. Google and Outlook would invite a customer themselves, for a request too, next to our mail; and they would show every guest to the others. So the customer gets our own calendar file, with the same number after a move so that it replaces the old one, and our own reminder: Odoo sends none for a meeting that is in Google or Outlook.
 
-**The meeting is written as the person.** A linked calendar belongs to somebody, and Odoo's synchronization uses the calendar of who writes. When a booking in a linked calendar goes to another person, the old meeting is deleted there and a new one made.
+**The meeting is written as the person.** A linked calendar belongs to somebody, and Odoo's synchronization uses the calendar of who writes. When a booking in a linked calendar goes to another person, the old meeting is deleted there and a new one made, with the same link for the video call.
 
 **A request holds the time.** With confirmation by hand the time is gone for others until somebody refuses.
 
@@ -57,6 +57,10 @@ Its idea to subtract meetings and leaves from the working hours is the same as o
 | Another customer on a booking is a new appointment for them | Who had it reads that it is cancelled, and their link stops working |
 | The address typed on a booking is put on a contact without one | Else somebody who books by phone gets no mail |
 | A type cannot take longer than its opening hours | 45 for 45 minutes is 45 hours, and then nothing is ever free |
+| Who comes in later hears what it is, not what changed | A new customer, guest, person or a corrected address gets the message of now, once; who goes out reads that it is cancelled. A corrected address gets a new link |
+| Moved by the customer and to be confirmed again: the mail of a request | It also takes the old time out of their calendar |
+| The address on the contact of somebody with a login is never filled in | A new password goes there |
+| A contact of another company cannot be chosen | The booking copies name and address, and is written as superuser |
 | A changed person is told to both colleagues, not to the customer | The time and place did not change |
 
 ## Not there

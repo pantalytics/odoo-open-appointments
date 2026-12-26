@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261215\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:20+0000\n"
-"PO-Revision-Date: 2026-12-26 13:20+0000\n"
+"POT-Creation-Date: 2026-12-26 13:42+0000\n"
+"PO-Revision-Date: 2026-12-26 13:42+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: nl\n"
@@ -21,6 +21,12 @@ msgstr ""
 #: code:addons/pan_appointments/models/invite.py:0
 msgid "\"%s\" has none of the people or resources chosen here."
 msgstr "\"%s\" heeft geen van de personen of resources die hier gekozen zijn."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "%(resource)s has room for %(count)s people."
+msgstr "%(resource)s heeft plaats voor %(count)s personen."
 
 #. module: pan_appointments
 #. odoo-python
@@ -752,6 +758,12 @@ msgstr "Keuzes"
 #: code:addons/pan_appointments/models/appointment_type.py:0
 msgid "Choose a day."
 msgstr "Kies een dag."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/appointment_type.py:0
+msgid "Choose an email template that is for appointments."
+msgstr "Kies een e-mailsjabloon dat voor afspraken is."
 
 #. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
@@ -1986,7 +1998,7 @@ msgstr "De afspraak eindigt voor het begin."
 
 #. module: pan_appointments
 #. odoo-python
-#: code:addons/pan_appointments/models/booking.py:0
+#: code:addons/pan_appointments/models/booking_change.py:0
 msgid "The appointment makes its own meeting."
 msgstr "De afspraak maakt zelf een meeting."
 

@@ -101,6 +101,15 @@ class TestResources(AppointmentCase):
         self.assertEqual(first.line_ids.capacity_used, 4)
         self.assertNotIn("02 09:00", self._starts(self.lunch))
 
+    def test_empty_shared_room_is_not_too_full_either(self):
+        self.lunch.resource_ids = self.four
+        self.four.shareable = True
+        with self.assertRaises(UserError):
+            self._book(self.lunch, places=10, resource_ids=[Command.set(self.four.ids)])
+        booking = self._book(self.lunch, places=2)
+        with self.assertRaises(UserError):
+            booking.places = 9
+
     def test_shared_room_in_a_type_that_takes_it_whole(self):
         self.lunch.resource_ids = self.four
         self.four.shareable = True

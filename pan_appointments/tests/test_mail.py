@@ -10,34 +10,12 @@ from odoo.fields import Command
 from odoo.tests import tagged
 from odoo.tools import SQL
 
-from .common import AppointmentCase, at
+from .common import MailCase, at
 
 
 @tagged("post_install", "-at_install")
-class TestMail(AppointmentCase):
+class TestMail(MailCase):
     """Everybody is told once, in their own language, on their own clock."""
-
-    def _mails(self, partner=None):
-        mails = (
-            self.env["mail.mail"].sudo().search([("id", ">", self.last)], order="id")
-        )
-        if partner:
-            mails = mails.filtered(lambda m: partner in m.recipient_ids)
-        return mails
-
-    def _subject(self, partner):
-        """With ordinary spaces: Odoo and Babel do not agree about the one before AM."""
-        return self._mails(partner).subject.replace("\u202f", " ")
-
-    def setUp(self):
-        super().setUp()
-        self._mark()
-
-    def _mark(self):
-        self.env.flush_all()
-        self.last = (
-            self.env["mail.mail"].sudo().search([], limit=1, order="id desc").id or 0
-        )
 
     def test_booked(self):
         booking = self._online()
@@ -195,10 +173,13 @@ class TestMail(AppointmentCase):
         self._mark()
         booking.email = "work@example.com"
         booking.start = at(3, 8)
+        # The new address has not heard of it yet: first what it is, then the move
         mail = self._mails().filtered(
             lambda m: "work@example.com" in (m.email_to or "")
         )
-        self.assertEqual(len(mail), 1)
+        self.assertEqual(len(mail), 2)
+        self.assertIn("Booked", mail[0].subject)
+        self.assertIn("Moved", mail[1].subject)
         self.assertEqual(tess.email, "tess@example.com")
 
     def test_other_customer(self):

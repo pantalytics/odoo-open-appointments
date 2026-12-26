@@ -224,6 +224,15 @@ class AppointmentType(models.Model):
         )
         return next((tz for tz in zones if tz and tz != "UTC"), "UTC")
 
+    @api.constrains("booked_template_id", "cancelled_template_id")
+    def _check_templates(self):
+        """A template is filled in as superuser: one of another model would show what is in that."""
+        templates = self.sudo().booked_template_id | self.sudo().cancelled_template_id
+        if any(t.model != "pan.appointment.booking" for t in templates):
+            raise ValidationError(
+                self.env._("Choose an email template that is for appointments.")
+            )
+
     @api.constrains("category", "duration", "slot_ids")
     def _check_duration(self):
         """45 for 45 minutes is 45 hours, and no time would ever be free."""

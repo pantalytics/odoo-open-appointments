@@ -2,6 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from . import test_booking
 from . import test_calendar
+from . import test_changes
 from . import test_dutch
 from . import test_concurrent
 from . import test_mail
