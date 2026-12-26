@@ -32,7 +32,7 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | B17 | Customer | Goes back to change the time after filling in the form | What was typed is still there | | E07 |
 | B18 | Customer | Presses Back after booking | Their appointment, not "no longer free" | | http |
 | B19 | Restaurant | Has 30 linked tables, and somebody asks for 30 people | A month in under 2 seconds | must | unit |
-| B20 | Customer | Sends the same form three times at the same moment | One booking, and that is what they see | must | http |
+| B20 | Customer | Sends the same form three times at the same moment | One booking, and that is what they see | must | hand |
 
 ## Moving and cancelling
 
@@ -86,5 +86,5 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | R14 | Company | Has Website installed, in two languages | The pages work in both, in its layout | must | hand |
 | R15 | Company | Uses reCAPTCHA or Turnstile | A robot is refused | | todo |
 | R16 | Company | Offers a video call | A link in the mail that works | | todo |
-| R17 | Administrator | Sends more along with a room than a room | Nothing is written that they may not write | must | rpc, unit |
+| R17 | Administrator | Sends more along with a room than a room | Nothing is written that they may not write | must | hand, unit |
 | R18 | User | Points a booking to a meeting, a contact or an email template that is not theirs | Refused | must | unit |
