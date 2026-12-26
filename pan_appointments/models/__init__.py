@@ -8,6 +8,7 @@ from . import appointment_type_slots
 from . import invite
 from . import booking
 from . import booking_places
+from . import booking_change
 from . import booking_mail
 from . import booking_event
 from . import calendar_event

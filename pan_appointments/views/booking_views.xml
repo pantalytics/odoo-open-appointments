@@ -6,13 +6,13 @@
         <field name="name">pan.appointment.booking.form</field>
         <field name="model">pan.appointment.booking</field>
         <field name="arch" type="xml">
-            <form string="Appointment">
+            <form string="Appointment" duplicate="0">
                 <header>
                     <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="not id or state != 'request' or not can_handle" data-hotkey="q" />
                     <button name="action_attended" type="object" string="Attended" invisible="not id or state not in ('request', 'booked', 'no_show') or not can_handle or start &gt; now" />
                     <button name="action_no_show" type="object" string="No Show" invisible="not id or state not in ('request', 'booked', 'attended') or not can_handle or start &gt; now" />
                     <button name="action_cancel" type="object" string="Cancel" invisible="not id or state not in ('request', 'booked') or not can_handle" data-hotkey="x" />
-                    <button name="action_confirm" type="object" string="Book Again" invisible="not id or state != 'cancelled' or not can_handle or stop &lt; now" />
+                    <button name="action_book_again" type="object" string="Book Again" invisible="not id or state != 'cancelled' or not can_handle or stop &lt; now" />
                     <field name="state" widget="statusbar" statusbar_visible="request,booked,attended" />
                 </header>
                 <div class="alert alert-warning mb-0" role="alert" invisible="not is_busy or state not in ('request', 'booked')">
@@ -80,7 +80,7 @@
         <field name="name">pan.appointment.booking.list</field>
         <field name="model">pan.appointment.booking</field>
         <field name="arch" type="xml">
-            <list default_order="start" decoration-muted="state == 'cancelled'">
+            <list default_order="start" duplicate="0" decoration-muted="state == 'cancelled'">
                 <header>
                     <button name="action_confirm" type="object" string="Confirm" />
                     <button name="action_cancel" type="object" string="Cancel" />

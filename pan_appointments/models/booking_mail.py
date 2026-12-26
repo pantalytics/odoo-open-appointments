@@ -13,10 +13,11 @@ class AppointmentBooking(models.Model):
 
     _inherit = "pan.appointment.booking"
 
-    def _tell(self, news):
-        """``news``: request, booked, moved or cancelled."""
+    def _tell(self, news, but=None):
+        """``news``: request, booked, moved or cancelled. ``but``: a customer who hears something else."""
         for booking in self.sudo():
-            booking._mail_customer(news)
+            partners = booking.partner_id | booking.guest_ids
+            booking._mail_customers(news, partners - but if but else partners)
             booking._notify_colleagues(news)
 
     def _get_template(self, news):
@@ -29,14 +30,14 @@ class AppointmentBooking(models.Model):
             f"pan_appointments.mail_{news}", raise_if_not_found=False
         )
 
-    def _mail_customer(self, news):
+    def _mail_customers(self, news, partners, with_link=True):
         """One mail each, so that nobody reads the address of another and only the customer gets the link."""
         self.ensure_one()
         template = self._get_template(news)
         if not template:
             return
         mails = self.env["mail.mail"].sudo()
-        for partner in self.partner_id | self.guest_ids:
+        for partner in partners:
             if not partner.email:
                 continue
             values = {
@@ -46,7 +47,7 @@ class AppointmentBooking(models.Model):
                 # Not the visitor who booked, whom Odoo calls Public user
                 "author_id": self.company_id.partner_id.id,
             }
-            is_guest = partner != self.partner_id
+            is_guest = not with_link or partner != self.partner_id
             ics = self._get_ics(is_guest) if self._has_ics(news) else None
             if ics:
                 values["attachments"] = [
@@ -119,7 +120,7 @@ class AppointmentBooking(models.Model):
     def _remind(self, alarm):
         self.ensure_one()
         if alarm.alarm_type == "email":
-            self._mail_customer("reminder")
+            self._mail_customers("reminder", self.partner_id | self.guest_ids)
         elif alarm.alarm_type == "sms" and self.phone:
             # Only with Odoo's module for text messages
             _ = self.with_context(lang=self._get_lang()).env._

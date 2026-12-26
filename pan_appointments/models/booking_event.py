@@ -129,13 +129,13 @@ class AppointmentBooking(models.Model):
             start, stop = event.start, event.stop
             if event.allday or start == booking.start and stop == booking.stop:
                 continue
-            before, state = (booking.start, booking.stop), booking.state
+            before = booking._get_snapshot()
             if self.env.context.get("dont_notify"):
                 # From Google or Outlook: it happened already, refusing it only breaks the synchronization
                 booking.with_context(pan_appointment_import=True).write(
                     {"start": start, "stop": stop}
                 )
-                booking._tell_change(before != (start, stop), state, booking.user_id)
+                booking._tell_change(before)
             else:
                 booking.with_context(pan_from_event=True).write(
                     {"start": start, "stop": stop}

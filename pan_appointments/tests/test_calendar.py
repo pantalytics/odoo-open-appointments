@@ -59,12 +59,12 @@ class TestCalendar(AppointmentCase):
     def test_booked_again(self):
         self.booking._cancel()
         self.assertFalse(self.event.active)
-        self.booking.action_confirm()
+        self.booking.action_book_again()
         self.assertTrue(self.event.active)
 
     def test_booked_again_after_the_meeting_was_deleted(self):
         self.event.unlink()
-        self.booking.action_confirm()
+        self.booking.action_book_again()
         self.assertTrue(self.booking.event_id.active)
 
     def test_cannot_repeat(self):

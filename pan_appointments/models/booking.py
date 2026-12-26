@@ -15,6 +15,12 @@ OPEN = ("request", "booked")
 # In the context of the writes of the booking itself. An object, so that nobody can send it over RPC.
 RAW = object()
 
+# What makes the booking another one for the person, the place, the meeting or the customer
+CHANGES = {
+    "start", "stop", "state", "user_id", "line_ids", "resource_ids",
+    "places", "partner_id", "guest_ids", "contact_name",
+}  # fmt: skip
+
 
 class AppointmentBooking(models.Model):
     """One customer at one time, with a person or with resources."""
@@ -350,44 +356,14 @@ class AppointmentBooking(models.Model):
                     "lang": partner.lang,
                     **vals,
                 }
-        before = {
-            b: (b.start, b.stop, b.state, b.user_id, b.sudo()._get_event_partners())
-            for b in self
-        }
-        result = super().write(vals)
-        if not {
-            "start", "stop", "state", "user_id", "line_ids", "resource_ids",
-            "places", "partner_id", "guest_ids", "contact_name",
-        } & vals.keys():  # fmt: skip
-            return result
+        before = {b: b._get_snapshot() for b in self}
         for booking in self:
-            start, stop, state, person, partners = before[booking]
-            if "places" in vals and booking.line_ids and "resource_ids" not in vals:
-                booking._set_lines(booking.line_ids.resource_id)
-            if booking.state in HOLDING:
-                booking._check_free()
-            booking._sync_event(partners)
-            booking._schedule_reminders()
-            booking._tell_change(
-                (start, stop) != (booking.start, booking.stop), state, person
-            )
+            booking._tell_old_customer(vals)
+        result = super().write(vals)
+        if CHANGES & vals.keys():
+            for booking in self:
+                booking._after_change(before[booking], vals)
         return result
-
-    def _tell_change(self, moved, state, person):
-        """One mail for one change: what is over, and coming or not coming, is no news for the customer."""
-        self.ensure_one()
-        if self.stop <= fields.Datetime.now():
-            return
-        if person != self.user_id and state in OPEN:
-            self._tell_other_person(person, moved)
-        if self.state == "cancelled" != state:
-            self.with_context(pan_was_booked=state == "booked")._tell("cancelled")
-        elif self.state == "booked" and state in ("request", "cancelled"):
-            self._tell("booked")
-        elif self.state == "request" and state != "request" and not moved:
-            self._tell("request")
-        elif moved and self.state in OPEN:
-            self._tell("moved")
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_coming(self):
@@ -421,7 +397,13 @@ class AppointmentBooking(models.Model):
         return self.sudo()
 
     def action_confirm(self):
-        self._check_handle().filtered(lambda b: b.state != "booked").write(
+        """Only what waits for it: in a list, a cancelled one would be booked again."""
+        self._check_handle().filtered(lambda b: b.state == "request").write(
+            {"state": "booked"}
+        )
+
+    def action_book_again(self):
+        self._check_handle().filtered(lambda b: b.state == "cancelled").write(
             {"state": "booked"}
         )
 

@@ -186,6 +186,28 @@ class TestMail(AppointmentCase):
         text = booking._get_ics(**kwargs).decode().replace("\r\n ", "")
         return dict(line.split(":", 1) for line in text.split("\r\n") if ":" in line)
 
+    def test_other_customer(self):
+        """It is over for who had it, with their link, and new for who gets it."""
+        booking = self._online()
+        token = booking.token
+        self._mark()
+        booking.write({"partner_id": self.other.id, "start": at(3, 8)})
+        old, new = self._mails(self.customer), self._mails(self.other)
+        self.assertIn("Cancelled", old.subject)
+        self.assertNotIn("/appointments/booking/", old.body_html)
+        self.assertEqual(len(new), 1)
+        self.assertNotIn("Moved", new.subject)
+        self.assertNotEqual(booking.token, token)
+        self.assertIn(booking.token, new.body_html)
+
+    def test_same_customer_twice_in_the_contacts(self):
+        booking = self._online()
+        token = booking.token
+        self._mark()
+        booking.partner_id = self.customer.copy({"email": self.customer.email})
+        self.assertFalse(self._mails())
+        self.assertEqual(booking.token, token)
+
     def test_calendar_file(self):
         """The same appointment after a move, and nobody's address."""
         booking = self._online(guest_ids=[Command.set(self.other.ids)])

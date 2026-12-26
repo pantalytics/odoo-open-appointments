@@ -293,6 +293,26 @@ class TestBooking(AppointmentCase):
         booking.action_confirm()
         self.assertEqual(booking.state, "booked")
 
+    def test_confirm_in_a_list(self):
+        """Only what waits for it."""
+        self.kind.auto_confirm = False
+        waiting = self._online()
+        gone = self._online(start=at(2, 9), partner_id=self.other.id)
+        gone._cancel()
+        (waiting | gone).action_confirm()
+        self.assertEqual((waiting.state, gone.state), ("booked", "cancelled"))
+
+    def test_attended_whatever_the_capacity_is_now(self):
+        self.kind.write({"manage_capacity": True, "user_capacity": 2})
+        bookings = self._book() | self._book(partner_id=self.other.id)
+        self.kind.user_capacity = 1
+        bookings[0].contact_name = "Zed"
+        with freeze_time(at(2, 8, 5)):
+            bookings.action_attended()
+        self.assertEqual(set(bookings.mapped("state")), {"attended"})
+        with self.assertRaises(UserError):
+            bookings[0].start = at(2, 8, 5)
+
     def test_not_mine(self):
         booking = self._book().with_user(self.bob)
         for name in ("action_confirm", "action_cancel"):

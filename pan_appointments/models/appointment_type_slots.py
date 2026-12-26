@@ -114,15 +114,19 @@ class AppointmentType(models.Model):
             agenda = self._get_resource_agenda(people, begin, end, booking)
             check = self._get_free_resources
         field = "user_ids" if self.based_on == "users" else "resource_ids"
-        free = []
+        free, chosen = [], {}
         for (begin, end), slots in moments.items():
             allowed = people
-            if all(slot and slot[field] for slot in slots):
-                only = self.env[people._name].browse(
-                    {i for slot in slots for i in slot.sudo()[field].ids}
+            # Hours for one person stay theirs when that person is archived
+            only = [
+                slot.sudo().with_context(active_test=False)[field].ids if slot else []
+                for slot in slots
+            ]
+            if all(only):
+                allowed = people.browse(
+                    [i for i in people.ids if any(i in ids for ids in only)]
                 )
-                allowed = people & only
-            ids = check(allowed, agenda, begin, end, places)
+            ids = check(allowed, agenda, begin, end, places, chosen)
             if ids:
                 free.append((begin, end, ids))
         return free
@@ -168,11 +172,20 @@ class AppointmentType(models.Model):
                 ]
             )
         )
+        bookings = {
+            b.event_id: b
+            for b in self.env["pan.appointment.booking"]
+            .sudo()
+            .search(
+                [
+                    ("event_id", "in", attendees.event_id.ids),
+                    ("state", "!=", "cancelled"),
+                ]
+            )
+        }
         for attendee in attendees:
             event, person = attendee.event_id, by_partner[attendee.partner_id.id]
-            booking = event.pan_booking_ids.filtered(lambda b: b.state != "cancelled")[
-                :1
-            ]
+            booking = bookings.get(event)
             if booking and (booking.user_id == person or attendee.state != "accepted"):
                 continue
             if event.allday:
@@ -191,10 +204,12 @@ class AppointmentType(models.Model):
         company = self._get_company()
         first, last = aware(start), aware(stop)
         for person in people:
-            resource = person.resource_ids.filtered("active")
+            everywhere = person.resource_ids.filtered("active")
             resource = (
-                resource.filtered(lambda r: r.company_id == company) or resource
+                everywhere.filtered(lambda r: r.company_id == company) or everywhere
             )[:1]
+            # Off in another company is off
+            away[person.id] += (everywhere - resource)._get_own_leaves(start, stop)
             calendar = resource.calendar_id or company.resource_calendar_id
             if not calendar:
                 continue
@@ -211,7 +226,7 @@ class AppointmentType(models.Model):
                 hours = merge((naive(i[0]), naive(i[1])) for i in work[resource.id])
                 away[person.id] += invert(hours, start, stop)
 
-    def _get_free_people(self, people, agenda, start, stop, places):
+    def _get_free_people(self, people, agenda, start, stop, places, _chosen=None):
         return [
             p.id
             for p in people
@@ -251,17 +266,32 @@ class AppointmentType(models.Model):
             )
         return {r.id: (closed[r.id], uses[r.id]) for r in resources}
 
-    def _get_free_resources(self, resources, agenda, start, stop, places):
-        left = {
-            r.id: 0
-            if overlaps(agenda[r.id][0], start, stop)
-            else r._get_left(agenda[r.id][1], start, stop)
-            for r in resources
-        }
+    def _get_places_left(self, resources, agenda, start, stop):
+        """How many places each has. Without counting people it is taken as a whole, or not."""
+        left = {}
+        for resource in resources:
+            closed, uses = agenda[resource.id]
+            count = resource._get_left(uses, start, stop)
+            if overlaps(closed, start, stop) or (
+                not self.manage_capacity and count < resource.capacity
+            ):
+                count = 0
+            left[resource.id] = count
+        return left
+
+    def _get_free_resources(self, resources, agenda, start, stop, places, chosen=None):
+        """``chosen`` remembers what was given for the same places left: most moments of a month are alike."""
+        left = self._get_places_left(resources, agenda, start, stop)
         wanted = places if self.manage_capacity else 1
-        if self.assign == "auto":
-            return [r.id for r in resources._choose(left, wanted)]
-        return [r.id for r in resources if left[r.id] >= wanted]
+        if self.assign != "auto":
+            return [i for i, count in left.items() if count >= wanted]
+        chosen = {} if chosen is None else chosen
+        key = tuple(left.items())
+        if key not in chosen:
+            if "linked" not in chosen:
+                chosen["linked"] = resources._get_groups()
+            chosen[key] = resources._choose(left, wanted, chosen["linked"]).ids
+        return chosen[key]
 
     def _pick_person(self, ids, start):
         """Who has the fewest bookings in that week, so that everybody gets their part."""
@@ -318,6 +348,15 @@ class AppointmentResource(models.Model):
         closed = {}
         for resource in self.sudo():
             calendar = resource.resource_id.calendar_id
+            if calendar.flexible_hours:
+                # So many hours a week, at no fixed time: only what is closed
+                intervals = calendar._leave_intervals_batch(
+                    first, last, resource.resource_id
+                )[resource.resource_id.id]
+                closed[resource.id] = merge(
+                    (naive(i[0]), naive(i[1])) for i in intervals
+                )
+                continue
             if calendar:
                 intervals = calendar._work_intervals_batch(
                     first, last, resource.resource_id
@@ -351,31 +390,65 @@ class AppointmentResource(models.Model):
             return 0
         return max(self.capacity - used, 0)
 
-    def _choose(self, left, places):
+    def _get_groups(self):
+        """For each what it can be combined with, itself included."""
+        groups = {}
+        for resource in self:
+            if resource.id not in groups:
+                group = resource._get_linked()
+                groups.update(dict.fromkeys(group.ids, set(group.ids)))
+        return groups
+
+    def _choose(self, left, places, groups=None):
         """What to give a customer for ``places``: the smallest that fits, or the fewest that can be combined."""
-        fitting = self.filtered(lambda r: left.get(r.id, 0) >= places)
+        rank = {r.id: (r.sequence, r.id) for r in self if left.get(r.id)}
+        fitting = [i for i in rank if left[i] >= places]
         if fitting:
             # One that is shared already first, so that others stay whole
-            return min(fitting, key=lambda r: (left[r.id], r.sequence, r.id))
+            return self.browse(min(fitting, key=lambda i: (left[i], rank[i])))
+        groups = self._get_groups() if groups is None else groups
         best = None
-        for first in self.filtered(lambda r: left.get(r.id, 0)):
-            group = (first._get_linked() & self) - first
-            chosen, count = first, left[first.id]
-            for other in group.sorted(lambda r: (-left.get(r.id, 0), r.sequence, r.id)):
-                if count >= places:
-                    break
-                missing = places - count
-                enough = group.filtered(
-                    lambda r: r not in chosen and left.get(r.id, 0) >= missing
+        for first in rank:
+            group = sorted(
+                (i for i in rank if i in groups[first] and i != first),
+                key=lambda i: (-left[i], rank[i]),
+            )
+            if left[first] + sum(left[i] for i in group) < places:
+                continue
+            chosen, count = [first], left[first]
+            while count < places:
+                # The smallest that is enough, or else the largest
+                enough = [i for i in group if left[i] >= places - count]
+                other = (
+                    min(enough, key=lambda i: (left[i], rank[i]))
+                    if enough
+                    else group[0]
                 )
-                if enough:
-                    other = min(enough, key=lambda r: (left[r.id], r.sequence, r.id))
-                if other in chosen or not left.get(other.id):
-                    continue
-                chosen |= other
-                count += left[other.id]
-            if count >= places:
-                score = (len(chosen), count)
-                if best is None or score < best[0]:
-                    best = (score, chosen)
-        return best[1] if best else self.browse()
+                group.remove(other)
+                chosen.append(other)
+                count += left[other]
+            if best is None or (len(chosen), count) < best[0]:
+                best = ((len(chosen), count), chosen)
+        return self.browse(best[1] if best else [])
+
+
+class ResourceResource(models.Model):
+    _inherit = "resource.resource"
+
+    def _get_own_leaves(self, start, stop):
+        """Time off of these resources themselves, not the closing days of their company."""
+        leaves = (
+            self.env["resource.calendar.leaves"]
+            .sudo()
+            .search(
+                [
+                    ("resource_id", "in", self.ids),
+                    ("time_type", "=", "leave"),
+                    ("date_from", "<", stop),
+                    ("date_to", ">", start),
+                ]
+            )
+            if self
+            else []
+        )
+        return [(x.date_from, x.date_to) for x in leaves]

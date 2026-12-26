@@ -27,11 +27,9 @@ export class PanPickTime extends Interaction {
         const asked = new URLSearchParams(window.location.search).get("tz");
         const own = Intl.DateTimeFormat().resolvedOptions().timeZone;
         const known = tz && [...tz.options].some((option) => option.value === own);
-        if (known && !asked && !this.el.dataset.token && !document.cookie.match(/(^|; )tz=/)) {
-            document.cookie = `tz=${own}; path=/; max-age=31536000; samesite=lax`;
-            if (!this.el.querySelector(".fa-map-marker")) {
-                tz.value = own;
-            }
+        // On a first visit only the browser knows it. Odoo puts it in a cookie for the next page
+        if (known && !asked && !this.el.dataset.token && !this.el.querySelector(".fa-map-marker")) {
+            tz.value = own;
         }
     }
 

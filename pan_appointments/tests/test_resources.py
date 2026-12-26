@@ -1,5 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from time import perf_counter
+
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import UserError
@@ -84,6 +86,99 @@ class TestResources(AppointmentCase):
         booking = self._book(self.lunch, places=2)
         booking.places = 5
         self.assertEqual(booking.line_ids.capacity_reserved, 5)
+
+    def test_shared_room_is_never_too_full(self):
+        self.lunch.resource_ids = self.four
+        self.four.shareable = True
+        first = self._book(self.lunch, places=2)
+        second = self._book(self.lunch, places=2, partner_id=self.other.id)
+        with self.assertRaises(UserError):
+            first.places = 4
+        with self.assertRaises(UserError):
+            (first | second).places = 3
+        second._cancel()
+        first.places = 4
+        self.assertEqual(first.line_ids.capacity_used, 4)
+        self.assertNotIn("02 09:00", self._starts(self.lunch))
+
+    def test_shared_room_in_a_type_that_takes_it_whole(self):
+        self.lunch.resource_ids = self.four
+        self.four.shareable = True
+        meeting = self._type(
+            name="Meeting", based_on="resources", user_ids=[],
+            resource_ids=[Command.set(self.four.ids)],
+        )  # fmt: skip
+        self._online(self.lunch, places=1)
+        self.assertNotIn("02 09:00", self._starts(meeting))
+        with self.assertRaises(UserError):
+            self._book(meeting)
+
+    def test_other_room_at_the_same_time(self):
+        self.lunch.assign = "time_first"
+        booking = self._online(self.lunch, who=self.four)
+        self.assertEqual(booking.resource_ids, self.four)
+        booking._move_online(at(2, 8), self.six)
+        self.assertEqual(booking.resource_ids, self.six)
+
+    def test_hours_of_an_archived_room_stay_theirs(self):
+        self.lunch.slot_ids.filtered(lambda s: s.weekday == "2").resource_ids = self.two
+        self.assertTrue(self._starts(self.lunch, places=2))
+        self.assertFalse(self._starts(self.lunch, places=3))
+        self.two.active = False
+        self.assertFalse(self._starts(self.lunch))
+
+    def test_by_hand_not_in_a_closed_room(self):
+        self.env["pan.appointment.close"].create(
+            {"resource_ids": [Command.set(self.two.ids)],
+             "start": at(2, 0), "stop": at(3, 0)}
+        ).action_apply()  # fmt: skip
+        self.assertEqual(self._book(self.lunch).resource_ids, self.four)
+
+    def test_emptied_by_hand(self):
+        booking = self._book(self.lunch)
+        booking.resource_ids = False
+        self.assertTrue(booking.line_ids)
+
+    def test_flexible_hours(self):
+        """So many hours a week says nothing about when: the same answer for a day and for a month."""
+        self.tables.resource_calendar_id = self.env["resource.calendar"].create(
+            {"name": "Flexible", "flexible_hours": True, "hours_per_day": 1,
+             "full_time_required_hours": 5, "tz": "Europe/Brussels"}
+        )  # fmt: skip
+        one = self._starts(self.lunch)
+        self.assertEqual(len(one), 3)
+        self.assertEqual(
+            [
+                x
+                for x in self._starts(self.lunch, first=at(1, 0), last=at(9, 0))
+                if x.startswith("02")
+            ],
+            one,
+        )
+
+    def test_open_until_midnight(self):
+        self.lunch.slot_ids.filtered(lambda s: s.weekday == "2").write(
+            {"start_hour": 22, "end_hour": 24}
+        )
+        self.tables.resource_calendar_id = self.env["resource.calendar"].create(
+            {"name": "Evening", "tz": "Europe/Brussels", "attendance_ids": [Command.clear(), Command.create(
+                {"name": "x", "dayofweek": "1", "hour_from": 16, "hour_to": 24, "day_period": "afternoon"})]}
+        )  # fmt: skip
+        self.assertEqual(self._starts(self.lunch), ["02 22:00", "02 23:00"])
+
+    def test_many_linked_tables(self):
+        """Anybody can ask for a table for thirty, as often as they like."""
+        tables = self.env["pan.appointment.resource"].create(
+            [{"name": f"T{i}", "capacity": 2 + i % 3} for i in range(30)]
+        )
+        for one, other in zip(tables, tables[1:]):
+            one.linked_resource_ids = other
+        self.lunch.write({"resource_ids": [Command.set(tables.ids)], "interval": 0.25})
+        for i in range(12):
+            self._online(self.lunch, at(2, 8, 5 * i % 60 // 15 * 15), places=2)
+        started = perf_counter()
+        self._starts(self.lunch, last=at(31, 0), places=30)
+        self.assertLess(perf_counter() - started, 2)
 
     def test_closed(self):
         wizard = self.env["pan.appointment.close"].create(

@@ -73,13 +73,37 @@ class TestPeople(AppointmentCase):
         with self.assertRaises(UserError):
             second.write({"start": at(2, 8), "stop": at(2, 9)})
 
+    def test_hours_of_somebody_archived_stay_theirs(self):
+        self.kind.user_ids |= self.bob
+        self.kind.slot_ids.filtered(lambda s: s.weekday == "2").user_ids = self.ann
+        self.assertTrue(self._starts())
+        self.ann.active = False
+        self.assertFalse(self._starts())
+
+    def test_off_in_another_company(self):
+        company = self.env["res.company"].create({"name": "Other"})
+        self._resource_of(self.ann, self.env.company)
+        other = self._resource_of(self.ann, company)
+        self.kind.company_id = self.env.company
+        self.assertTrue(self._starts())
+        self.env["resource.calendar.leaves"].create(
+            {"name": "Off", "resource_id": other.id, "calendar_id": False,
+             "company_id": company.id, "date_from": at(2, 0), "date_to": at(3, 0)}
+        )  # fmt: skip
+        self.assertFalse(self._starts())
+
+    def _resource_of(self, user, company):
+        return self.env["resource.resource"].create(
+            {"name": user.name, "user_id": user.id, "company_id": company.id}
+        )
+
     def test_cancelled_gives_the_time_back(self):
         booking = self._online()
         booking._cancel()
         self.assertEqual(len(self._starts()), 3)
         self._online(partner_id=self.other.id)
         with self.assertRaises(UserError):
-            booking.action_confirm()
+            booking.action_book_again()
 
     def test_request_holds_the_time(self):
         self.kind.auto_confirm = False

@@ -47,7 +47,11 @@ def aware(moment):
 
 
 def naive(moment):
-    return moment.astimezone(pytz.utc).replace(tzinfo=None)
+    """In whole seconds, up: for Odoo's working hours a day ends a microsecond before midnight."""
+    moment = moment.astimezone(pytz.utc).replace(tzinfo=None)
+    if moment.microsecond:
+        moment += timedelta(microseconds=1_000_000 - moment.microsecond)
+    return moment
 
 
 def valid_tz(name):

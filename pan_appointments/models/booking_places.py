@@ -49,7 +49,8 @@ class AppointmentBooking(models.Model):
         if lines and todo > 0:
             # More people than there is room for: who books by hand may, a customer online never gets here
             resource, part, used = lines[-1]
-            lines[-1] = (resource, part + todo, used)
+            whole = not (resource.shareable and kind.manage_capacity)
+            lines[-1] = (resource, part + todo, used if whole else used + todo)
         self.sudo().with_context(pan_raw=RAW).line_ids = [fields.Command.clear()] + [
             fields.Command.create(
                 {
@@ -82,10 +83,7 @@ class AppointmentBooking(models.Model):
         elif kind.based_on == "resources" and not self.line_ids:
             resources = kind._get_resources()
             agenda = kind._get_resource_agenda(resources, self.start, self.stop, self)
-            left = {
-                r.id: r._get_left(agenda[r.id][1], self.start, self.stop)
-                for r in resources
-            }
+            left = kind._get_places_left(resources, agenda, self.start, self.stop)
             chosen = resources._choose(left, self.places if kind.manage_capacity else 1)
             if not chosen:
                 raise SlotTaken(self.env._("Nothing is free at that time."))
@@ -196,9 +194,13 @@ class AppointmentBooking(models.Model):
         kind = self.type_id
         stop, ids = self._find_free(kind, start, who, self.places, self)
         values = self._get_who_values(kind, start, ids, self.user_id)
-        if (start, stop) == (self.start, self.stop) and (
-            values.get("user_id", self.user_id.id) == self.user_id.id
-        ):
+        chose = kind.assign != "auto" and who is not None and len(who) == 1
+        same = values.get("user_id", self.user_id.id) == self.user_id.id and (
+            kind.based_on == "users"
+            or not chose
+            or ids == self.line_ids.resource_id.ids
+        )
+        if same and (start, stop) == (self.start, self.stop):
             return
         manual = kind._needs_confirmation(start, stop, self.places, self)
         self.write(
