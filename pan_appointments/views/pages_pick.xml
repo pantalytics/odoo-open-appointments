@@ -22,7 +22,7 @@
         <a t-attf-href="/appointments/#{kind.id}#{carry}" class="card h-100 text-decoration-none">
             <img t-if="kind.image_512" t-attf-src="/appointments/#{kind.id}/image/type/#{kind.id}#{carry}" class="card-img-top o_pan_type_image" alt="" loading="lazy" />
             <div class="card-body">
-                <h2 class="h5 card-title" t-out="kind.name" />
+                <div role="heading" t-att-aria-level="level or 2" class="h5 card-title" t-out="kind.name" />
                 <t t-call="pan_appointments.type_facts">
                     <t t-set="location" t-value="kind._get_location()" />
                 </t>

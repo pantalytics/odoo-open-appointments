@@ -63,7 +63,7 @@
         </div>
         <div t-else="" class="row g-3">
             <div t-foreach="kinds" t-as="kind" class="col-12 col-md-6 col-lg-4">
-                <t t-call="pan_appointments.type_card" />
+                <t t-call="pan_appointments.type_card"><t t-set="level" t-value="3" /></t>
             </div>
         </div>
     </template>
