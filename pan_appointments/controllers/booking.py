@@ -23,7 +23,11 @@ MAX_MOVES = 10
 
 
 class OverLimit(Exception):
-    """Enough for one address."""
+    """Enough for one address. ``booking``: their own that is in the way, when this browser made it."""
+
+    def __init__(self, text, booking=None):
+        super().__init__(text)
+        self.booking = booking
 
 
 class BookingController(Access, http.Controller):
@@ -105,7 +109,9 @@ class BookingController(Access, http.Controller):
                 "chosen": chosen if kind.assign != "auto" and post.get("who") else None,
                 "location": kind._get_location(),
                 "questions": kind.question_ids.filtered("active"),
-                "key": clean(post.get("key")) or uuid.uuid4().hex,
+                # Always a new one, never one that was sent along: who knows the key of a form can open what is booked
+                # with it. The browser has the old form still when it sends that twice
+                "key": uuid.uuid4().hex,
                 "filled": filled,
                 "answers": {
                     name: request.httprequest.form.getlist(name)
@@ -193,7 +199,6 @@ class BookingController(Access, http.Controller):
         if not moment or not key or self._is_abroad(kind) or post.get("website"):
             # The last one is a field nobody sees: only a robot fills it in
             return self._go(f"/appointments/{kind.id}", link)
-        post["key"] = key
         values, guests, answers, errors = self._read_form(kind, post)
         if not errors and not self._is_human():
             errors["captcha"] = request.env._(
@@ -236,6 +241,8 @@ class BookingController(Access, http.Controller):
             # The same form at the same moment: once more, and then it is found above
             raise ConcurrencyError(str(error)) from error
         except OverLimit as error:
+            if error.booking:
+                return self._go(f"/appointments/booking/{error.booking.token}")
             errors["email"] = error.args[0]
             return self._render_details(kind, link, moment, post, post, errors)
         except SlotTaken as error:

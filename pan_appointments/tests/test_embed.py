@@ -199,6 +199,21 @@ class TestEmbed(OnlineCase):
         self.assertFalse(self._bookings())
         self.assertIn("Booked", self.url_open(f"{url}/embed", data=data).text)
 
+    def test_a_key_from_the_other_website(self):
+        """Any website can open our form in the browser of a visitor, with what it likes filled in."""
+        planted = "planted" * 4
+        page = self.url_open(
+            f"/appointments/{self.kind.id}/book/embed",
+            data={
+                "name": "",
+                "start": self.text,
+                "key": planted,
+                "invite": self.link.token,
+            },
+        )
+        self.assertIn("Fill in your name.", page.text)
+        self.assertNotIn(planted, page.text)
+
     def test_times_in_the_language_of_the_page(self):
         self.env["res.lang"]._activate_lang("nl_NL")
         dutch = self._times(invite=self.link.token, embed="1", lang="nl_NL")

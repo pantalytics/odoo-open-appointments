@@ -1,5 +1,6 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+import re
 from datetime import timedelta
 from urllib.parse import parse_qs, urlparse
 
@@ -49,6 +50,22 @@ class TestOnline(OnlineCase):
         )
         self.assertEqual(len(self._bookings()), 1)
         self.assertIn(self._bookings().token, second.url)
+
+    def _get_key(self, page):
+        return re.search(r'name="key" value="([^"]*)"', page.text)[1]
+
+    def test_a_key_from_somebody_else(self):
+        """Who gives a visitor a form with a key of their own would be sent to what the visitor booked with it."""
+        planted = "planted" * 4
+        page = self.url_open(
+            f"/appointments/{self.kind.id}/details?start={self.text}&key={planted}"
+        )
+        self.assertNotIn(planted, page.text)
+        self.assertGreaterEqual(len(self._get_key(page)), 32)
+        # Nor by a form that comes back with an error
+        page = self._book(name="", key=planted)
+        self.assertIn("Fill in your name.", page.text)
+        self.assertNotIn(planted, page.text)
 
     def test_taken_in_the_meantime(self):
         self._book()
