@@ -1,0 +1,289 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from datetime import timedelta
+
+from odoo import api, fields, models
+from odoo.addons.pan_appointments.models.booking import HOLDING, RAW
+from odoo.exceptions import AccessError, UserError
+from odoo.fields import Domain
+
+# On its way, or here and not handled yet
+WAITING = ("pending", "authorized", "done")
+# Filled in by the payment only: with them somebody would book for free, or at another price
+INNER = {
+    "pay_until", "paid_state", "product_id", "quantity", "price_unit", "tax_ids",
+    "fiscal_position_id", "currency_id", "amount_total", "amount_tax", "invoice_id",
+    "transaction_ids",
+}  # fmt: skip
+
+
+class AppointmentBooking(models.Model):
+    """A booking that is not paid yet: it keeps its time for a while, and nobody is told."""
+
+    _inherit = "pan.appointment.booking"
+
+    state = fields.Selection(
+        selection_add=[("unpaid", "To Pay"), ("request",)],
+        ondelete={
+            "unpaid": lambda bookings: bookings.with_context(pan_raw=RAW).write(
+                {"state": "cancelled"}
+            )
+        },
+    )
+    # Kept after a time that ran out, empty after a cancellation: only the first can still be paid
+    pay_until = fields.Datetime("Kept Until", readonly=True, copy=False)
+    paid_state = fields.Char(readonly=True, copy=False)
+
+    # The price when the customer started to pay: a new one is not for them
+    product_id = fields.Many2one(
+        "product.product", readonly=True, copy=False, ondelete="set null"
+    )
+    quantity = fields.Integer(readonly=True, copy=False)
+    price_unit = fields.Float(readonly=True, copy=False)
+    tax_ids = fields.Many2many(
+        "account.tax",
+        "pan_appointment_booking_tax_rel",
+        string="Taxes",
+        readonly=True,
+        copy=False,
+    )
+    fiscal_position_id = fields.Many2one(
+        "account.fiscal.position", readonly=True, copy=False
+    )
+    currency_id = fields.Many2one("res.currency", readonly=True, copy=False)
+    amount_total = fields.Monetary("Price", readonly=True, copy=False)
+    amount_tax = fields.Monetary("Tax", readonly=True, copy=False)
+
+    invoice_id = fields.Many2one(
+        "account.move", "Invoice", readonly=True, copy=False, index="btree_not_null",
+        groups="account.group_account_readonly,account.group_account_invoice",
+    )  # fmt: skip
+    transaction_ids = fields.One2many(
+        "payment.transaction", "pan_booking_id", "Payments", readonly=True, copy=False,
+        groups="account.group_account_invoice",
+    )  # fmt: skip
+    amount_paid = fields.Monetary(
+        "Paid", compute="_compute_amount_paid", compute_sudo=True
+    )
+    is_waiting = fields.Boolean(compute="_compute_amount_paid", compute_sudo=True)
+
+    @api.depends(
+        "transaction_ids.state",
+        "transaction_ids.amount",
+        "transaction_ids.child_transaction_ids.state",
+    )
+    def _compute_amount_paid(self):
+        """What the customer paid online, without what they got back."""
+        for booking in self:
+            transactions = booking.transaction_ids
+            done = (transactions | transactions.child_transaction_ids).filtered(
+                lambda t: (
+                    t.state == "done"
+                    # A payment in parts is counted by its parts
+                    and not t.child_transaction_ids.filtered(
+                        lambda c: c.operation == t.operation and c.state == "done"
+                    )
+                )
+            )
+            booking.amount_paid = sum(done.mapped("amount"))
+            booking.is_waiting = any(t.state in WAITING for t in transactions)
+
+    # Nobody writes it over RPC
+
+    def _check_inner(self, vals_list):
+        if self.env.su:
+            return
+        if any(INNER & v.keys() or v.get("state") == "unpaid" for v in vals_list):
+            raise AccessError(self.env._("Only a payment changes this."))
+
+    def _without_inner_defaults(self):
+        self = super()._without_inner_defaults()
+        if self.env.su:
+            return self
+        context = {
+            k: v
+            for k, v in self.env.context.items()
+            if k.removeprefix("default_") not in INNER
+        }
+        if context.get("default_state") == "unpaid":
+            del context["default_state"]
+        return self.with_context(context)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._check_inner(vals_list)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._check_inner([vals])
+        if vals.get("state") == "cancelled" and "pay_until" not in vals:
+            # Cancelled is not the same as too late
+            open_ones = self.sudo().filtered("pay_until")
+            if open_ones:
+                open_ones.with_context(pan_raw=RAW).write({"pay_until": False})
+        return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_paying(self):
+        """The money would come in for nothing."""
+        since = fields.Datetime.now() - timedelta(days=30)
+        if any(
+            t.state in ("pending", "authorized")
+            or (t.state == "draft" and t.create_date > since)
+            or (t.state == "done" and not t.is_post_processed)
+            for t in self.sudo().transaction_ids
+        ):
+            raise UserError(self.env._("A customer may still pay for this."))
+
+    # The time is kept
+
+    def _get_holding_domain(self, states=HOLDING):
+        return super()._get_holding_domain(states) | (
+            Domain("state", "=", "unpaid")
+            & Domain("pay_until", ">", fields.Datetime.now())
+        )
+
+    def _sync_event(self, before=None):
+        """Not in anybody's calendar before it is paid."""
+        return super(
+            AppointmentBooking, self.filtered(lambda b: b.state != "unpaid")
+        )._sync_event(before)
+
+    def _get_online_values(self, kind, start, stop, places, values):
+        values = super()._get_online_values(kind, start, stop, places, values)
+        partner = self.env["res.partner"].browse(values.get("partner_id"))
+        price = kind._get_price(places, partner)
+        if not price:
+            return values
+        return {
+            **values,
+            **price["values"],
+            "paid_state": values["state"],
+            "state": "unpaid",
+            "pay_until": self._get_pay_until(kind),
+        }
+
+    def _get_pay_until(self, kind):
+        return fields.Datetime.now() + timedelta(minutes=kind.hold_minutes)
+
+    def _is_to_pay(self):
+        """Not paid yet and not cancelled. The time may have been given to somebody else since."""
+        self.ensure_one()
+        return self.state == "unpaid" or (
+            self.state == "cancelled" and bool(self.pay_until)
+        )
+
+    def _is_kept(self):
+        return self.state == "unpaid" and self.pay_until > fields.Datetime.now()
+
+    def _cron_release_unpaid(self):
+        """The time is free already by then. This is for who looks at the list."""
+        late = self.search(
+            [("state", "=", "unpaid"), ("pay_until", "<=", fields.Datetime.now())]
+        )
+        for booking in late:
+            if any(
+                t.state == "done" and not t.is_post_processed
+                for t in booking.transaction_ids
+            ):
+                continue
+            vals = {"state": "cancelled", "pay_until": booking.pay_until}
+            if booking.is_waiting:
+                _ = booking.with_context(lang=booking._get_lang()).env._
+                vals["cancel_reason"] = _("Your payment did not come in on time.")
+            booking.with_context(pan_online=True).write(vals)
+
+    # Who is told
+
+    def _tell_change(self, before):
+        if before["state"] == "unpaid" and self.state == "cancelled":
+            # Only who was told how to pay has heard of it
+            if self.sudo().is_waiting:
+                self.sudo()._mail_customers("cancelled", self.partner_id)
+            return
+        super()._tell_change(before)
+
+    def _get_template(self, news):
+        if news in ("to_pay", "paid", "refund"):
+            return self.env.ref(
+                f"pan_appointments_payment.mail_{news}", raise_if_not_found=False
+            )
+        return super()._get_template(news)
+
+    def _tell_office(self, summary, note):
+        """Something a person has to do. Never an error: the money is here already."""
+        self.ensure_one()
+        managers = self.env.ref("pan_appointments.group_manager").all_user_ids
+        candidates = self.type_id.user_id | self.user_id | managers.sorted("id")
+        user = candidates.filtered(lambda u: u.active and self._is_seen_by(u))[:1]
+        if not user:
+            self.message_post(body=f"{summary}: {note}")
+            return
+        lang = user.lang or self.env.lang
+        self.with_context(lang=lang).activity_schedule(
+            "mail.mail_activity_data_todo",
+            user_id=user.id,
+            summary=summary,
+            note=note,
+        )
+
+    # Buttons
+
+    def _cancel(self, reason=False):
+        self.filtered(lambda b: b.state == "unpaid").write(
+            {"state": "cancelled", "cancel_reason": reason}
+        )
+        paid = self.filtered(
+            lambda b: b.state in ("request", "booked") and b.sudo().invoice_id
+        )
+        result = super()._cancel(reason)
+        for booking in paid.sudo():
+            if booking.currency_id.compare_amounts(booking.amount_paid, 0) > 0:
+                booking._tell_office(
+                    booking.env._("Cancelled, was paid"),
+                    booking.env._(
+                        "%(amount)s was paid with invoice %(invoice)s. Decide about a refund.",
+                        amount=booking._format_amount(booking.amount_paid),
+                        invoice=booking.invoice_id.name,
+                    ),
+                )
+        return result
+
+    def _format_amount(self, amount):
+        return self.currency_id.format(amount)
+
+    def action_book_unpaid(self):
+        """The customer pays in another way."""
+        for booking in self._check_handle().filtered(lambda b: b.state == "unpaid"):
+            booking.write({"state": booking.paid_state or "booked", "pay_until": False})
+
+    def action_payment_received(self):
+        """The money of a bank transfer is on the account."""
+        self.ensure_one()
+        self.check_access("read")
+        if not self.env.user.has_group("account.group_account_invoice"):
+            raise AccessError(self.env._("This is for who does the invoices."))
+        waiting = self.sudo().transaction_ids.filtered(lambda t: t.state == "pending")
+        if waiting:
+            waiting[-1:]._set_done()
+            waiting[-1:]._post_process()
+
+    def action_open_invoice(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "account.move",
+            "res_id": self.invoice_id.id,
+            "view_mode": "form",
+        }
+
+    def action_open_payments(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Payments"),
+            "res_model": "payment.transaction",
+            "view_mode": "list,form",
+            "domain": [("pan_booking_id", "=", self.id)],
+            "context": {"create": False},
+        }

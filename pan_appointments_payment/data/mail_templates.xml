@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo noupdate="1">
+    <record id="mail_to_pay" model="mail.template">
+        <field name="name">Appointment: To Pay</field>
+        <field name="model_id" ref="pan_appointments.model_pan_appointment_booking" />
+        <field name="subject">To pay: {{ object.type_id.name }} {{ object.when }}</field>
+        <field name="email_from">{{ object._get_sender() }}</field>
+        <field name="reply_to">{{ (object.user_id or object.type_id.user_id).email_formatted or object.company_id.email_formatted }}</field>
+        <field name="lang">{{ object._get_lang() }}</field>
+        <field name="use_default_to" eval="False" />
+        <field name="auto_delete" eval="False" />
+        <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.contact_name or ''">Ann Smith</t>,</p>
+    <p>Your appointment is booked once your payment is in.</p>
+    <t t-call="pan_appointments.mail_details" />
+    <t t-set="payment" t-value="object.transaction_ids.filtered(lambda t: t.state == 'pending')[-1:]" />
+    <p>Amount: <b t-out="object.amount_total" t-options="{'widget': 'monetary', 'display_currency': object.currency_id}">60.50</b></p>
+    <div t-if="not is_html_empty(payment.provider_id.pending_msg)" t-out="payment.provider_id.pending_msg" />
+    <p t-if="payment">Reference: <b t-out="payment.reference">APT12</b></p>
+    <p style="margin: 16px 0;">
+        <a t-att-href="object.url" style="background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;">View Payment</a>
+    </p>
+    <p><t t-out="object.company_id.name or ''">My Company</t></p>
+</div>
+        </field>
+    </record>
+    <record id="mail_paid" model="mail.template">
+        <field name="name">Appointment: Paid</field>
+        <field name="model_id" ref="pan_appointments.model_pan_appointment_booking" />
+        <field name="subject">Paid: {{ object.type_id.name }} {{ object.when }}</field>
+        <field name="email_from">{{ object._get_sender() }}</field>
+        <field name="reply_to">{{ (object.user_id or object.type_id.user_id).email_formatted or object.company_id.email_formatted }}</field>
+        <field name="lang">{{ object._get_lang() }}</field>
+        <field name="use_default_to" eval="False" />
+        <field name="auto_delete" eval="False" />
+        <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.contact_name or ''">Ann Smith</t>,</p>
+    <p>We have received your payment of <b t-out="object.amount_total" t-options="{'widget': 'monetary', 'display_currency': object.currency_id}">60.50</b>.</p>
+    <t t-call="pan_appointments.mail_details" />
+    <p style="margin: 16px 0;">
+        <a t-att-href="object._get_invoice_url()" style="background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;">View Invoice</a>
+    </p>
+    <p><t t-out="object.company_id.name or ''">My Company</t></p>
+</div>
+        </field>
+    </record>
+    <record id="mail_refund" model="mail.template">
+        <field name="name">Appointment: Paid Too Late or Twice</field>
+        <field name="model_id" ref="pan_appointments.model_pan_appointment_booking" />
+        <field name="subject">You get your money back: {{ object.type_id.name }} {{ object.when }}</field>
+        <field name="email_from">{{ object._get_sender() }}</field>
+        <field name="reply_to">{{ (object.user_id or object.type_id.user_id).email_formatted or object.company_id.email_formatted }}</field>
+        <field name="lang">{{ object._get_lang() }}</field>
+        <field name="use_default_to" eval="False" />
+        <field name="auto_delete" eval="False" />
+        <field name="body_html" type="html">
+<div>
+    <p>Hello <t t-out="object.contact_name or ''">Ann Smith</t>,</p>
+    <p t-if="object.state == 'cancelled'">Your payment came in when your appointment was cancelled or this time was taken. It is not booked.</p>
+    <p t-else="">You paid twice for this appointment. It is booked.</p>
+    <t t-call="pan_appointments.mail_details" />
+    <p>You get <b t-out="object._get_refund_due()" t-options="{'widget': 'monetary', 'display_currency': object.currency_id}">60.50</b> back.</p>
+    <p style="margin: 16px 0;">
+        <a t-att-href="object.url" style="background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;">View Appointment</a>
+    </p>
+    <p><t t-out="object.company_id.name or ''">My Company</t></p>
+</div>
+        </field>
+    </record>
+</odoo>

@@ -54,11 +54,15 @@ class AppointmentBooking(models.Model):
         if not kind._is_open(start, stop, person if person else resources):
             yield _("Outside the opening hours.")
 
+    def _get_holding_domain(self, states=HOLDING):
+        """Which bookings count as taken. A module with one more state that keeps the time for a while adds it here."""
+        return Domain("state", "in", states)
+
     def _get_holding(self, start, stop, booking, domain):
         """The bookings that keep their time between start and stop, but for ``booking``."""
         return self.search(
             Domain(domain)
-            & Domain("state", "in", HOLDING)
+            & self._get_holding_domain()
             & Domain("start", "<", stop)
             & Domain("stop", ">", start)
             & Domain("id", "not in", booking.ids if booking else [])
@@ -226,19 +230,22 @@ class AppointmentBooking(models.Model):
             return {"user_id": person.id}
         return {"resource_ids": [fields.Command.set(ids)]}
 
+    def _get_online_values(self, kind, start, stop, places, values):
+        """The state a booking by a customer starts in. A module that asks more of them first changes it here."""
+        manual = kind._needs_confirmation(start, stop, places)
+        return {**values, "state": "request" if manual else "booked"}
+
     def _book_online(self, kind, start, who, places, values):
         """A booking by a customer. Raises SlotTaken when the time is not free."""
         self = self.sudo()
         stop, ids = self._find_free(kind, start, who, places)
-        manual = kind._needs_confirmation(start, stop, places)
         return self.create(
             {
-                **values,
+                **self._get_online_values(kind, start, stop, places, values),
                 "type_id": kind.id,
                 "start": start,
                 "stop": stop,
                 "places": places,
-                "state": "request" if manual else "booked",
                 **self._get_who_values(kind, start, ids),
             }
         )

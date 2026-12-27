@@ -7,8 +7,10 @@ from psycopg2.errors import UniqueViolation
 
 from odoo import fields, http
 from odoo.exceptions import ConcurrencyError
+from odoo.fields import Domain
 from odoo.http import request
 
+from ..models.booking import OPEN
 from ..models.booking_places import SlotTaken
 from ..tools import day_start, to_local
 from .common import Access, clean, to_int, to_moment
@@ -217,12 +219,13 @@ class BookingController(Access, http.Controller):
         if not kind.customer_limit:
             return
         kind.env["pan.appointment.lock"].sudo()._take([f"partner-{partner.id}"])
-        coming = [
-            ("type_id", "=", kind.id),
-            ("partner_id", "=", partner.id),
-            ("state", "in", ("request", "booked")),
-            ("stop", ">", now),
-        ]
+        coming = Booking._get_holding_domain(OPEN) & Domain(
+            [
+                ("type_id", "=", kind.id),
+                ("partner_id", "=", partner.id),
+                ("stop", ">", now),
+            ]
+        )
         if Booking.search_count(coming) >= kind.customer_limit:
             raise OverLimit(
                 request.env._(
