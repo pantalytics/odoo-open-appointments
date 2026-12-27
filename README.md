@@ -27,6 +27,9 @@ proven, so do not count on it.
 - **On a timeline** of people and of rooms or tables, when Open Gantt View from
   [Open Planning](https://github.com/pantalytics/odoo-open-planning) is installed: how full a day is, and drag an
   appointment to another time, person or table. The customer gets the same mail as after a change in the form.
+- **Up-front payment** with `pan_appointments_payment`, on Odoo's own payment providers. The price is a service product,
+  the time is held while the customer pays, and the invoice is made once it is paid. It installs itself where Odoo's
+  invoicing and online payments are, and does nothing until a type asks for it. Refunds are by hand.
 - **Reminders** by email. **Dutch** is included.
 
 ## Installing

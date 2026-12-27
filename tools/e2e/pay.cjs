@@ -1,0 +1,212 @@
+// Copyright 2026 Pantalytics B.V.
+// License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+// A customer who pays before the appointment is booked, with Odoo's demo provider: no money moves and nobody is called.
+// Needs pan_appointments_payment and payment_demo with its demo data. Makes a type, bookings and invoices, so run it on
+// a database for testing. The numbers are the ones in docs/SCENARIOS.md.
+//   BASE=http://127.0.0.1:8069 DB=appointments node tools/e2e/pay.cjs
+//   SHOTS=/some/folder: also writes the screenshots
+const {BASE, RUN, Session, check, done, open, quit} = require("./lib.cjs");
+const BOOKING = "pan.appointment.booking";
+const FIELDS = ["state", "amount_total", "amount_paid", "invoice_id", "event_id", "activity_ids", "pay_until", "url"];
+
+const shot = async (page, name) => {
+    if (process.env.SHOTS) {
+        const width = page.viewportSize().width;
+        await page.screenshot({path: `${process.env.SHOTS}/${name}-${width}.png`, fullPage: true});
+    }
+};
+const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth || "wider than the screen");
+
+(async () => {
+    const admin = await new Session().login("admin");
+    const uid = await admin.ref("base.user_admin");
+    const product = await admin.create("product.product", {name: `Advice ${RUN}`, type: "service", list_price: 50});
+    const person = await admin.create("res.users", {name: `Pia ${RUN}`, login: `pia-${RUN}`, email: `pia-${RUN}@example.com`});
+    const kind = await admin.create("pan.appointment.type", {
+        name: `Paid advice ${RUN}`, user_ids: [[6, 0, [person]]], user_id: uid, question_ids: [], is_published: true,
+        interval: 1, min_schedule_hours: 0, respect_working_hours: false, has_payment: true, product_id: product,
+        slot_ids: [1, 2, 3, 4, 5, 6, 7].map((day) => [0, 0, {weekday: `${day}`, start_hour: 8, end_hour: 18}]),
+    });
+    const cron = await admin.ref("payment.cron_post_process_payment_tx");
+    const booked = async (email) =>
+        (await admin.call(BOOKING, "search_read", [[["email", "=", email]], FIELDS], {order: "id desc"}))[0];
+    const mails = (email, subject) => admin.count("mail.mail", ["|", ["email_to", "ilike", email], ["recipient_ids.email", "=", email], ["subject", "=like", `${subject}%`]]);
+    const summaries = async (booking) =>
+        (await admin.call("mail.activity", "search_read", [[["id", "in", booking.activity_ids]], ["summary"]])).map((a) => a.summary);
+
+    const start = async (u, email, shots) => {
+        const {page} = u;
+        await u.go(`appointments/${kind}`);
+        await page.waitForSelector(".o_pan_times .btn");
+        if (shots) {
+            await shot(page, "pay-1-time");
+        }
+        await page.locator(".o_pan_times .btn").last().click();
+        await page.waitForSelector(".o_pan_form");
+        await page.fill("#name", `Ann ${RUN}`);
+        await page.fill("#email", email);
+        if (shots) {
+            await shot(page, "pay-2-details");
+        }
+        await page.click("text=Continue to Payment");
+        await page.waitForSelector("#o_payment_form");
+    };
+    const pay = async (page, state) => {
+        await page.locator("input[name=o_payment_radio]").first().check();
+        await page.locator("#simulated_payment_state:visible").first().selectOption(state);
+        await page.click("button[name=o_payment_submit_button]");
+    };
+
+    for (const phone of [false, true]) {
+        const width = phone ? 390 : 1440;
+        const email = `pay-${width}-${RUN}@example.com`;
+        await check("P01", `a customer pays and is booked, ${width} wide`, async () => {
+            const u = await open(null, {phone});
+            const {page} = u;
+            await start(u, email, true);
+            const before = await booked(email);
+            const quiet = await mails(email, "");
+            const fit = await fits(page);
+            await page.locator("input[name=o_payment_radio]").first().check();
+            await u.settle();
+            await shot(page, "pay-3-payment");
+            await pay(page, "done");
+            await page.waitForSelector("h1:has-text('Booked')", {timeout: 40000});
+            await shot(page, "pay-4-booked");
+            const b = await booked(email);
+            const got = [before.state, Boolean(before.event_id), quiet, fit, await fits(page), b.state, b.amount_paid === b.amount_total,
+                Boolean(b.invoice_id), Boolean(b.event_id), await mails(email, "Booked"), await mails(email, "Paid"), u.errors.length];
+            await u.close();
+            return JSON.stringify(got) === JSON.stringify(["unpaid", false, 0, true, true, "booked", true, true, true, 1, 1, 0]) || [got, u.errors];
+        });
+        await check("P05", `a payment that fails can be tried again, ${width} wide`, async () => {
+            const u = await open(null, {phone});
+            const mail = `fail-${width}-${RUN}@example.com`;
+            await start(u, mail);
+            await pay(u.page, "error");
+            await u.page.waitForSelector("text=The payment did not work", {timeout: 40000});
+            await shot(u.page, "pay-5-failed");
+            await pay(u.page, "done");
+            await u.page.waitForSelector("h1:has-text('Booked')", {timeout: 40000});
+            const b = await booked(mail);
+            await u.close();
+            return (b.state === "booked" && b.amount_paid === b.amount_total) || b;
+        });
+        await check("P06", `a payment that is on its way, ${width} wide`, async () => {
+            const u = await open(null, {phone});
+            const mail = `wait-${width}-${RUN}@example.com`;
+            await start(u, mail);
+            await pay(u.page, "pending");
+            await u.page.waitForTimeout(6000);
+            const b = await booked(mail);
+            await u.page.goto(b.url);
+            await u.page.waitForSelector("h1:has-text('Waiting for your payment')");
+            await shot(u.page, "pay-6-waiting");
+            await admin.call(BOOKING, "action_payment_received", [[b.id]]);
+            await u.page.reload();
+            await u.page.waitForSelector("h1:has-text('Booked')");
+            const told = [await mails(mail, "To pay"), await mails(mail, "Booked")];
+            await u.close();
+            return JSON.stringify(told) === "[1,1]" || told;
+        });
+    }
+
+    await check("P04", "the browser is closed right after paying", async () => {
+        const u = await open(null);
+        const mail = `gone-${RUN}@example.com`;
+        await start(u, mail);
+        const answered = u.page.waitForResponse((r) => r.url().includes("simulate_payment"));
+        await u.page.route("**/payment/status**", (route) => route.abort());
+        await pay(u.page, "done");
+        await answered;
+        await u.close();
+        const before = await booked(mail);
+        await admin.call("ir.cron", "method_direct_trigger", [[cron]]);
+        const after = await booked(mail);
+        return (before.state === "unpaid" && after.state === "booked" && Boolean(after.invoice_id)) || [before, after];
+    });
+
+    await check("P07", "two tabs, paid in both: booked once, and somebody gives the other back", async () => {
+        const u = await open(null);
+        const mail = `tabs-${RUN}@example.com`;
+        await start(u, mail);
+        const other = await u.context.newPage();
+        await other.goto(u.page.url());
+        await other.waitForSelector("#o_payment_form");
+        // The second one is asked for before the first is paid
+        let release;
+        const held = new Promise((resolve) => (release = resolve));
+        await other.route("**/payment/demo/simulate_payment", async (route) => {
+            await held;
+            await route.continue();
+        });
+        const asked = other.waitForResponse((r) => r.url().endsWith("/transaction"));
+        await pay(other, "done");
+        await asked;
+        await pay(u.page, "done");
+        await u.page.waitForSelector("h1:has-text('Booked')", {timeout: 40000});
+        release();
+        await other.waitForSelector("h1:has-text('Booked')", {timeout: 40000});
+        await other.waitForSelector("text=You get");
+        // Odoo's waiting page looks at one payment of a visitor, so the scheduled action does the other
+        await admin.call("ir.cron", "method_direct_trigger", [[cron]]);
+        await shot(other, "pay-7-twice");
+        const b = await booked(mail);
+        await u.close();
+        const got = [b.state, b.amount_paid === 2 * b.amount_total, await summaries(b), await mails(mail, "You get your money back")];
+        return JSON.stringify(got) === JSON.stringify(["booked", true, ["Paid twice"], 1]) || got;
+    });
+
+    await check("P11", "another time instead, and the first one is free at once", async () => {
+        const u = await open(null);
+        const mail = `other-${RUN}@example.com`;
+        await start(u, mail);
+        await u.page.click("text=Choose Another Time");
+        await u.page.waitForSelector(".o_pan_times .btn");
+        const b = await booked(mail);
+        await start(u, mail);
+        const again = await booked(mail);
+        await u.close();
+        return (b.state === "cancelled" && again.state === "unpaid" && again.id !== b.id) || [b, again];
+    });
+
+    await check("P12", "the customer cancels, and the office hears that it was paid", async () => {
+        const mail = `pay-1440-${RUN}@example.com`;
+        const u = await open(null);
+        await u.page.goto((await booked(mail)).url);
+        await u.page.click("summary:has-text('Cancel Appointment')");
+        await u.page.click("button:has-text('Cancel Appointment')");
+        await u.page.waitForSelector("text=For a refund, contact");
+        await shot(u.page, "pay-8-cancelled");
+        const b = await booked(mail);
+        await u.close();
+        return JSON.stringify(await summaries(b)) === '["Cancelled, was paid"]' || (await summaries(b));
+    });
+
+    for (const phone of [false, true]) {
+        await check("P02", `the administrator sets a price and looks at a payment, ${phone ? 390 : 1440} wide`, async () => {
+            const u = await open("admin", {phone});
+            const {page} = u;
+            await u.go(`odoo/pan.appointment.type/${kind}`);
+            await page.click(".o_notebook .nav-link:has-text('Booking')");
+            await page.waitForSelector("[name=has_payment]");
+            await shot(page, "pay-9-type");
+            await page.locator("[name=has_payment]").scrollIntoViewIfNeeded();
+            if (process.env.SHOTS) {
+                await page.screenshot({path: `${process.env.SHOTS}/pay-9b-type-${page.viewportSize().width}.png`});
+            }
+            for (const mail of [`pay-1440-${RUN}`, `pay-390-${RUN}`]) {
+                const b = await booked(`${mail}@example.com`);
+                await u.go(`odoo/pan.appointment.booking/${b.id}`);
+                await page.waitForSelector("[name=amount_paid]");
+                await shot(page, `pay-10-${b.state}`);
+            }
+            const errors = u.errors;
+            await u.close();
+            return !errors.length || errors;
+        });
+    }
+    console.log(BASE, RUN);
+    await quit();
+    done();
+})();

@@ -170,3 +170,37 @@ With `pan_appointments_timeline` and the Gantt view of Open Planning.
 | C23 | Migrate | Brings in bookings with their opportunity | Linked, nothing new made and nothing said | must | unit |
 | C24 | Administrator | Updates from 19.0.1.1.0 | No booking changes, no mail | must | update |
 | C25 | Administrator | Uninstalls the part for CRM, then the app | The opportunities stay, linked to their meetings | must | hand |
+
+## Paying first
+
+With `pan_appointments_payment`. `P01` in How is the check with that number in tools/e2e/pay.cjs, with Odoo's demo provider.
+
+| Id | Who | What | Expected | Must | How |
+|---|---|---|---|---|---|
+| P01 | Customer | Books a type with a price | Price with tax from the first page, pays, booked, invoice paid, one mail "Booked" and one "Paid", at 1440 and 390 wide | must | P01, http, unit |
+| P02 | Administrator | Sets a price, and opens a paid booking | Price, invoice and payments on it | must | P02 |
+| P03 | Customer | Fills in the form and does not pay | Not booked, no mail, no meeting; the time is free again after 15 minutes | must | unit |
+| P04 | Customer | Closes the browser right after paying | Booked all the same | must | P04, unit |
+| P05 | Customer | Has a payment that fails | Told, and can try again; the time stays theirs | must | P05, http, unit |
+| P06 | Customer | Pays by transfer | The time is kept 3 days; booked when the money is in, or cancelled and told | must | P06, unit |
+| P07 | Customer | Pays in two tabs | Booked once; told they get one back, the office gets an activity | must | P07, both |
+| P08 | Customer | Pays too late, the time is still free | Booked | must | unit |
+| P09 | Customer | Pays too late, somebody else has the time | Not booked, told they get it back, the office gets an activity | must | http, unit, both |
+| P10 | Two customers | Want to pay for the same time at the same moment | One gets to pay, the other is told | must | both |
+| P11 | Customer | Wants another time while paying | The first one is free at once | | P11, http |
+| P12 | Customer | Cancels what is paid | Told who to ask about a refund; the office gets an activity | must | P12, unit |
+| P13 | Customer | Moves what is paid | No second payment | must | unit |
+| P14 | Provider | Tells us twice, or in another order | One invoice, one booking | must | unit |
+| P15 | Accountant | Looks at the invoice | Tax and total to the cent as shown to the customer, also for another fiscal position or price per person | must | unit |
+| P16 | Company | Has books that refuse the invoice or the payment | The booking stands, the office gets an activity with the reason | must | unit |
+| P17 | Receptionist | Books by hand | No payment | must | unit |
+| P18 | Receptionist | Gets the money another way, or lets somebody come without paying | One button on the booking | | unit |
+| P19 | User | Writes a price, a payment or "paid" over RPC | Refused | must | unit |
+| P20 | Customer | Fills in the address of somebody else | Sees no cards, address or invoice of theirs | must | http |
+| P21 | Two companies | Each have their own type with a price | Each its own provider, currency and invoice | must | unit |
+| P22 | Administrator | Uninstalls with paid and unpaid bookings | Paid ones stay booked, unpaid ones are cancelled, invoices and payments stay | must | hand |
+| P23 | Company | Uses website_payment next to it | Both work | must | hand |
+| P24 | Dutch customer | Pays | Dutch pages and mails | must | hand, http, unit |
+| P25 | Company | Installs it on a database with bookings of the version before | No booking changes, no type asks for a payment | must | update |
+| P26 | Company | Uses a real provider, or Odoo's Wire Transfer | As above | must | todo |
+| P27 | Company | Refunds through the provider | Automatic when a customer cancels | | ✗ by hand, from the payment: whether money goes back is the company's choice |

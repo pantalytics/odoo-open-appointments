@@ -25,7 +25,7 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | An opportunity in CRM for every booking, with the answers | there | `pan_appointments_crm` |
 | The salesperson of a known customer gets the booking | there | `pan_appointments_crm`, a choice on the type |
 | Share times from a lead or an applicant | there | `pan_appointments_crm` and `pan_appointments_hr_recruitment` |
-| Payment before the booking is confirmed | missing | To build: `pan_appointments_payment` |
+| Payment before the booking is confirmed | there | `pan_appointments_payment`, on Odoo's payment providers. Proven with the demo provider only |
 | A timeline of people and resources | there | `pan_appointments_timeline`, on the Gantt view of Open Planning |
 | Report on bookings and on answers | there | |
 | Contacts who hear of every booking (carbon copy) | there | Copy To on the type |
@@ -45,3 +45,7 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | A copy | One mail per contact per event, not to who hears of it already, without the link to cancel |
 | Hours in the report | Without what was cancelled. An employee sees only their own |
 | The timeline | Two menus, people and resources: how full a row is means something else. Dragging never cancels, and never mails for a copy |
+| Not paid yet | The time is held 15 minutes, 3 days for a transfer. It ends by its time, not by a job |
+| Paid too late | Booked when still free. If not, the customer is told they get it back and the office gets an activity |
+| Refunds | By hand: whether money goes back is the company's choice |
+| The price | Sales price of the product in the currency of the company. No pricelists |

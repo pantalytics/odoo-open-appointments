@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <template id="type_facts" name="Appointment: Price" inherit_id="pan_appointments.type_facts">
+        <xpath expr="//ul" position="inside">
+            <t t-set="price" t-value="None if booking else kind._get_shown_price()" />
+            <li t-if="price" class="o_pan_price">
+                <i class="fa fa-fw fa-credit-card me-1" role="img" aria-label="Price" title="Price" />
+                <span t-out="price['total']" t-options="{'widget': 'monetary', 'display_currency': price['currency']}" />
+                <t t-if="kind.manage_capacity and kind.price_per == 'place'"> per person</t>
+            </li>
+        </xpath>
+    </template>
+
+    <template id="details_page" name="Appointment: Total" inherit_id="pan_appointments.details_page">
+        <xpath expr="//t[@t-call='pan_appointments.type_facts']" position="after">
+            <t t-set="price" t-value="kind._get_shown_price(places)" />
+            <p t-if="price and places &gt; 1 and kind.price_per == 'place'" class="mt-2 mb-0">Total <b t-out="price['total']" t-options="{'widget': 'monetary', 'display_currency': price['currency']}" /></p>
+        </xpath>
+        <xpath expr="//form//button[@type='submit']/t[1]" position="before">
+            <t t-if="price">Continue to Payment</t>
+        </xpath>
+        <xpath expr="//form//button[@type='submit']/t[@t-if='kind.auto_confirm']" position="attributes">
+            <attribute name="t-if" />
+            <attribute name="t-elif">kind.auto_confirm</attribute>
+        </xpath>
+    </template>
+
+    <template id="pay_page" name="Appointment: Payment">
+        <t t-call="portal.frontend_layout">
+            <t t-set="title" t-value="kind.name" />
+            <div id="wrap" class="o_pan_appointments o_pan_pay container py-4 py-lg-5">
+                <div class="o_pan_narrow mx-auto">
+                    <h1 class="h2 mb-3">
+                        <t t-if="not free"><i class="fa fa-times-circle text-danger me-2" role="img" aria-hidden="true" />Not booked</t>
+                        <t t-elif="waiting"><i class="fa fa-hourglass-half text-warning me-2" role="img" aria-hidden="true" />Waiting for your payment</t>
+                        <t t-else="">Payment</t>
+                    </h1>
+                    <div t-if="not free" class="alert alert-warning" role="alert">This time is no longer free. Choose another one.</div>
+                    <div t-elif="failed and not waiting" class="alert alert-danger" role="alert">The payment did not work. Try again.</div>
+                    <dl class="row mb-3">
+                        <dt class="col-4 col-sm-3">What</dt>
+                        <dd class="col-8 col-sm-9" t-out="kind.name" />
+                        <dt class="col-4 col-sm-3">When</dt>
+                        <dd class="col-8 col-sm-9">
+                            <span t-out="when" />
+                            <div t-if="not kind.hide_timezone" class="small text-muted" t-out="booking.tz" />
+                        </dd>
+                        <t t-if="kind.manage_capacity">
+                            <dt class="col-4 col-sm-3">People</dt>
+                            <dd class="col-8 col-sm-9" t-out="booking.places" />
+                        </t>
+                        <dt class="col-4 col-sm-3">Price</dt>
+                        <dd class="col-8 col-sm-9">
+                            <b t-field="booking.amount_total" />
+                            <div t-if="booking.amount_tax" class="small text-muted">Including <span t-field="booking.amount_tax" /> tax</div>
+                        </dd>
+                        <t t-if="waiting">
+                            <dt class="col-4 col-sm-3">Reference</dt>
+                            <dd class="col-8 col-sm-9" t-out="waiting.reference" />
+                        </t>
+                    </dl>
+                    <t t-if="free and waiting">
+                        <p t-if="waiting.state == 'pending'">Your appointment is booked once your payment is in. You get an email then.</p>
+                        <p t-else="">We have your payment. You get an email once your appointment is booked.</p>
+                        <div t-if="waiting.state == 'pending' and not is_html_empty(waiting.provider_id.pending_msg)" class="alert alert-info" t-field="waiting.provider_id.pending_msg" />
+                    </t>
+                    <t t-elif="free">
+                        <p t-if="until" class="text-muted">This time is yours until <span t-out="until" />.</p>
+                        <t t-call="payment.form" />
+                    </t>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <a t-if="free and waiting and waiting.state == 'pending'" class="btn btn-outline-primary" t-attf-href="/appointments/booking/#{booking.token}/pay?other=1">Pay Another Way</a>
+                        <form t-if="not waiting or waiting.state == 'pending'" method="post" t-attf-action="/appointments/booking/#{booking.token}/release">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                            <button type="submit" t-attf-class="btn #{'btn-link px-0' if free else 'btn-primary'}">Choose Another Time</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="booking_page" name="Appointment: Paid" inherit_id="pan_appointments.booking_page">
+        <xpath expr="//dl" position="inside">
+            <t t-if="booking.amount_paid &gt; 0">
+                <dt class="col-4 col-sm-3">Paid</dt>
+                <dd class="col-8 col-sm-9">
+                    <span t-field="booking.amount_paid" />
+                    <a t-if="booking.invoice_id and request.env.user.partner_id == booking.partner_id" t-att-href="booking._get_invoice_url()" class="ms-2">Invoice</a>
+                </dd>
+            </t>
+        </xpath>
+        <xpath expr="//dl" position="after">
+            <t t-set="due" t-value="booking._get_refund_due()" />
+            <p t-if="due" class="alert alert-info">You get <span t-out="due" t-options="{'widget': 'monetary', 'display_currency': booking.currency_id}" /> back.</p>
+            <p t-elif="booking.state == 'cancelled' and booking.amount_paid &gt; 0" class="alert alert-info">For a refund, contact <a t-if="booking.company_id.email" t-attf-href="mailto:#{booking.company_id.email}" t-out="booking.company_id.name" /><t t-else="" t-out="booking.company_id.name" />.</p>
+        </xpath>
+    </template>
+
+    <template id="my_appointments" name="My Appointments: To Pay" inherit_id="pan_appointments.my_appointments">
+        <xpath expr="//span[@t-field='booking.state']" position="attributes">
+            <attribute name="t-attf-class">badge #{'text-bg-warning' if booking.state in ('request', 'unpaid') else 'text-bg-secondary' if booking.state == 'cancelled' else 'text-bg-success'}</attribute>
+        </xpath>
+    </template>
+</odoo>

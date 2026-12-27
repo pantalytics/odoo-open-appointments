@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="booking_form" model="ir.ui.view">
+        <field name="name">pan.appointment.booking.form.payment</field>
+        <field name="model">pan.appointment.booking</field>
+        <field name="inherit_id" ref="pan_appointments.booking_form" />
+        <field name="arch" type="xml">
+            <button name="action_cancel" position="before">
+                <button name="action_payment_received" type="object" string="Payment Received" class="btn-primary" invisible="state != 'unpaid' or not is_waiting" groups="account.group_account_invoice" />
+                <button name="action_book_unpaid" type="object" string="Book Without Payment" invisible="state != 'unpaid' or not can_handle" />
+            </button>
+            <button name="action_cancel" position="attributes">
+                <attribute name="invisible">not id or state not in ('unpaid', 'request', 'booked') or not can_handle</attribute>
+            </button>
+            <div name="button_box" position="inside">
+                <button name="action_open_invoice" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="not invoice_id" groups="account.group_account_readonly,account.group_account_invoice">
+                    <field name="invoice_id" invisible="1" />
+                    <span class="o_stat_text">Invoice</span>
+                </button>
+                <button name="action_open_payments" type="object" class="oe_stat_button" icon="fa-money" invisible="not transaction_ids" groups="account.group_account_invoice">
+                    <field name="transaction_ids" invisible="1" />
+                    <span class="o_stat_text">Payments</span>
+                </button>
+            </div>
+            <field name="places" position="after">
+                <field name="currency_id" invisible="1" />
+                <field name="is_waiting" invisible="1" />
+                <field name="amount_total" invisible="not amount_total" />
+                <field name="amount_paid" invisible="not amount_total" />
+                <field name="pay_until" invisible="state != 'unpaid'" />
+            </field>
+        </field>
+    </record>
+
+    <record id="booking_list" model="ir.ui.view">
+        <field name="name">pan.appointment.booking.list.payment</field>
+        <field name="model">pan.appointment.booking</field>
+        <field name="inherit_id" ref="pan_appointments.booking_list" />
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <field name="currency_id" column_invisible="1" />
+                <field name="amount_total" optional="hide" />
+                <field name="amount_paid" optional="hide" />
+            </field>
+            <field name="state" position="attributes">
+                <attribute name="decoration-info">state == 'unpaid'</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="transaction_form" model="ir.ui.view">
+        <field name="name">payment.transaction.form.appointment</field>
+        <field name="model">payment.transaction</field>
+        <field name="inherit_id" ref="payment.payment_transaction_form" />
+        <field name="arch" type="xml">
+            <field name="reference" position="after">
+                <field name="pan_booking_id" invisible="not pan_booking_id" />
+            </field>
+        </field>
+    </record>
+</odoo>

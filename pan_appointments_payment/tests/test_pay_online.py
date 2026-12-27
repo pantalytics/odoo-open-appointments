@@ -1,0 +1,209 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo.addons.pan_appointments.tests.online import OnlineCase
+from odoo.fields import Command
+from odoo.tests import JsonRpcException, tagged
+from odoo.tools import mute_logger
+
+from .common import PayMixin
+
+
+@tagged("post_install", "-at_install")
+class TestPayOnline(PayMixin, OnlineCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._set_up_payment()
+        cls.paid = cls._pay_type(name="Paid advice")
+
+    def _pay(self, booking, **params):
+        return self.make_jsonrpc_request(
+            f"/appointments/booking/{booking.token}/transaction",
+            {
+                "provider_id": self.provider.id,
+                "payment_method_id": self.method.id,
+                "token_id": None,
+                "flow": "direct",
+                "tokenization_requested": False,
+                "landing_route": "/evil",
+                "amount": 0.01,
+                "is_validation": False,
+                "access_token": "",
+                "csrf_token": "x",
+                **params,
+            },
+        )
+
+    def _page(self, booking, path="/pay"):
+        return self.url_open(f"/appointments/booking/{booking.token}{path}")
+
+    def test_price_before_starting(self):
+        for url in (
+            "",
+            f"/{self.paid.id}",
+            f"/{self.paid.id}/details?start={self.text}",
+        ):
+            page = self.url_open(f"/appointments{url}").text
+            self.assertIn("60.50", page, url)
+        self.assertIn("Continue to Payment", page)
+        self.assertNotIn(">Book<", page)
+        page = self.url_open(f"/appointments/{self.kind.id}/details?start={self.text}")
+        self.assertNotIn("o_pan_price", page.text)
+        self.assertNotIn("Continue to Payment", page.text)
+
+    def test_price_for_more_people(self):
+        self.paid.write(
+            {"manage_capacity": True, "user_capacity": 5, "price_per": "place"}
+        )
+        page = self.url_open(
+            f"/appointments/{self.paid.id}/details?start={self.text}&places=3"
+        ).text
+        self.assertIn("per person", page)
+        self.assertIn("181.50", page)
+        self._book(self.paid, places=3)
+        self.assertEqual(self._bookings(self.paid).amount_total, 181.5)
+
+    def test_book_and_pay(self):
+        page = self._book(self.paid)
+        booking = self._bookings(self.paid)
+        self.assertTrue(page.url.endswith(f"/{booking.token}/pay"))
+        self.assertIn("o_payment_form", page.text)
+        self.assertEqual(page.headers["Cache-Control"], "no-store")
+        self.assertNotIn(">Booked<", page.text)
+        values = self._pay(booking)
+        transaction = booking.transaction_ids
+        self.assertEqual(values["reference"], transaction.reference)
+        self.assertEqual(transaction.amount, 60.5)
+        self.assertEqual(
+            transaction.landing_route, f"/appointments/booking/{booking.token}?new=1"
+        )
+        # The webhook first, then the customer comes back
+        transaction._set_done()
+        page = self._page(booking)
+        self.assertIn("We have your payment", page.text)
+        self.assertNotIn("Choose Another Time", page.text)
+        result = self.make_jsonrpc_request("/payment/status/poll", {"csrf_token": "x"})
+        self.assertEqual(result["state"], "done")
+        page = self.url_open(result["landing_route"])
+        self.assertIn("</i>Booked", page.text)
+        self.assertIn("60.50", page.text)
+        # Not the invoice: anybody can type this address
+        self.assertNotIn("/my/invoices", page.text)
+        self.assertTrue(self._page(booking).url.endswith(f"{booking.token}"))
+
+    def test_getting_the_page_changes_nothing(self):
+        self._book(self.paid)
+        booking = self._bookings(self.paid)
+        until = booking.pay_until
+        for path in ("", "/pay", "/pay?other=1"):
+            self._page(booking, path)
+        self.assertEqual((booking.pay_until, booking.state), (until, "unpaid"))
+        self.assertFalse(booking.transaction_ids)
+
+    def test_failed_and_pending(self):
+        self._book(self.paid)
+        booking = self._bookings(self.paid)
+        self._pay(booking)
+        booking.transaction_ids._set_error("Card refused")
+        page = self._page(booking).text
+        self.assertIn("The payment did not work", page)
+        self.assertIn("o_payment_form", page)
+        self.provider.pending_msg = "<p>Bank account 123</p>"
+        self._pay(booking)
+        booking.transaction_ids.sorted("id")[-1:]._set_pending()
+        page = self._page(booking).text
+        self.assertIn("Waiting for your payment", page)
+        self.assertIn("Bank account 123", page)
+        self.assertNotIn("o_payment_form", page)
+        self.assertIn("o_payment_form", self._page(booking, "/pay?other=1").text)
+
+    def test_too_late(self):
+        self._book(self.paid)
+        booking = self._bookings(self.paid)
+        booking.pay_until = "2020-01-01"
+        self.assertIn("o_payment_form", self._page(booking).text)
+        self._book(self.kind, email="other@example.com")
+        page = self._page(booking).text
+        self.assertIn("no longer free", page)
+        self.assertNotIn("o_payment_form", page)
+        with mute_logger("odoo.http"), self.assertRaises(JsonRpcException):
+            self._pay(booking)
+        self.assertFalse(booking.transaction_ids)
+
+    def test_another_time(self):
+        self._book(self.paid)
+        booking = self._bookings(self.paid)
+        page = self._post(f"/appointments/booking/{booking.token}/release")
+        self.assertIn(f"/appointments/{self.paid.id}", page.url)
+        self.assertEqual(booking.state, "cancelled")
+        self.assertIn("Booked", self._book(self.kind).text)
+        # The page of the first one is an ordinary cancelled one now
+        self.assertIn("Cancelled", self._page(booking).text)
+
+    def test_another_time_when_paid(self):
+        self._book(self.paid)
+        booking = self._bookings(self.paid)
+        self._pay(booking)
+        booking.transaction_ids._set_done()
+        self._post(f"/appointments/booking/{booking.token}/release")
+        self.assertEqual(booking.state, "unpaid")
+
+    def test_the_address_of_somebody_else(self):
+        """Who types it sees neither their cards nor where they live."""
+        self.method.support_tokenization = True
+        self.provider.allow_tokenization = True
+        user = self.env["res.users"].with_context(no_reset_password=True).create(
+            {"name": "Vera Victim", "login": "vera-online", "password": "vera-online", "email": "vera@example.com",
+             "street": "Secret Street 1", "city": "Hidden", "zip": "1234",
+             "group_ids": [Command.set(self.env.ref("base.group_portal").ids)]}
+        )  # fmt: skip
+        card = self.env["payment.token"].create(
+            {"provider_id": self.provider.id, "payment_method_id": self.method.id,
+             "payment_details": "4242", "provider_ref": "x", "partner_id": user.partner_id.id}
+        )  # fmt: skip
+        self._book(self.paid, email="vera@example.com", name="Mallory")
+        booking = self._bookings(self.paid)
+        self.assertEqual(booking.partner_id, user.partner_id)
+        page = self._page(booking).text
+        self.assertNotIn("4242", page)
+        with mute_logger("odoo.http"), self.assertRaises(JsonRpcException):
+            self._pay(booking, flow="token", token_id=card.id)
+        self._pay(booking, tokenization_requested=True)
+        transaction = booking.transaction_ids
+        self.assertFalse(transaction.partner_address or transaction.partner_city)
+        self.assertEqual(transaction.partner_name, "Mallory")
+        self.assertFalse(transaction.tokenize)
+        self._done(transaction)
+        self.assertNotIn("/my/invoices", self._page(booking, "").text)
+        # And Vera does
+        self.authenticate("vera-online", "vera-online")
+        self.assertIn("/my/invoices", self._page(booking, "").text)
+
+    def test_another_provider(self):
+        """Only what is on the page."""
+        self._book(self.paid)
+        booking = self._bookings(self.paid)
+        hidden = self.provider.copy({"is_published": False, "state": "test"})
+        for params in (
+            {"provider_id": hidden.id},
+            {"payment_method_id": None},
+            {"flow": "validation"},
+        ):
+            with mute_logger("odoo.http"), self.assertRaises(JsonRpcException):
+                self._pay(booking, **params)
+        self.assertFalse(booking.transaction_ids)
+
+    def test_dutch_page(self):
+        lang = self.env["res.lang"]._activate_lang("nl_NL")
+        if "website" in self.env:
+            self.env["website"].search([]).language_ids += lang
+        self.env["ir.module.module"]._load_module_terms(
+            ["pan_appointments", "pan_appointments_payment"], ["nl_NL"]
+        )
+        self._book(self.paid)
+        booking = self._bookings(self.paid)
+        page = self.url_open(
+            f"/{lang.url_code}/appointments/booking/{booking.token}/pay"
+        )
+        self.assertIn("Andere tijd kiezen", page.text)
+        self.assertIn("Deze tijd is voor jou tot", page.text)
