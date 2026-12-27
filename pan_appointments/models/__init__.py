@@ -12,5 +12,6 @@ from . import booking_line
 from . import booking_places
 from . import booking_change
 from . import booking_mail
+from . import booking_reminder
 from . import booking_event
 from . import calendar_event

@@ -39,7 +39,7 @@ class CalendarEvent(models.Model):
         } & vals.keys()  # fmt: skip
         bookings = (
             self.sudo().pan_booking_ids
-            if watched or vals.get("recurrency")
+            if watched or vals.get("recurrency") or "alarm_ids" in vals
             else self.env["pan.appointment.booking"]
         )
         # What happened in Google or Outlook is taken as it is: an error would stop their whole synchronization
@@ -54,7 +54,17 @@ class CalendarEvent(models.Model):
                     "An appointment with a customer has a start and an end time."
                 )
             )
+        reminders = {event: event.alarm_ids for event in bookings.event_id}
         result = super().write(vals)
+        if not outside:
+            # Before a move, which writes them on the meeting again
+            changed = bookings.filtered(
+                lambda b: (
+                    b.state == "booked"
+                    and b.event_id.alarm_ids != reminders[b.event_id]
+                )
+            )
+            changed.sudo(self.env.su)._take_reminders()
         if bookings:
             if vals.get("active") is False:
                 bookings._event_gone()
@@ -142,3 +152,20 @@ class CalendarAlarmManager(models.AbstractModel):
         return super(
             CalendarAlarmManager, self.with_context(pan_reminder=True)
         )._send_reminder()
+
+    def _get_events_by_alarm_to_notify(self, alarm_type):
+        """Odoo's text message goes to everybody in the meeting. A customer who is in it gets ours."""
+        found = super()._get_events_by_alarm_to_notify(alarm_type)
+        if alarm_type != "sms":
+            return found
+        events = self.env["calendar.event"].sudo()
+        events = events.browse({i for ids in found.values() for i in ids})
+        ours = events.filtered(
+            lambda e: (
+                e.partner_ids
+                & (e.pan_booking_ids.partner_id | e.pan_booking_ids.guest_ids)
+                - e.user_id.partner_id
+            )
+        )
+        found = {a: [i for i in ids if i not in ours._ids] for a, ids in found.items()}
+        return {alarm: ids for alarm, ids in found.items() if ids}

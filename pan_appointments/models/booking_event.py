@@ -31,7 +31,7 @@ class AppointmentBooking(models.Model):
             "location": self.type_id._get_location() or False,
             "alarm_ids": [
                 fields.Command.set(
-                    self.type_id.reminder_ids.ids if self.state == "booked" else []
+                    self._get_reminders().ids if self.state == "booked" else []
                 )
             ],
         }

@@ -1,9 +1,8 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import base64
-from datetime import timedelta
 
-from odoo import api, fields, models
+from odoo import fields, models
 from odoo.tools import email_normalize
 
 from ..tools import make_ics
@@ -104,58 +103,6 @@ class AppointmentBooking(models.Model):
             description="\n".join(line for line in lines if line),
             cancelled=cancelled,
         )
-
-    # Reminders
-
-    @api.model
-    def _remind_customers(self):
-        """What came due since the last time. Called by Odoo's job for reminders."""
-        now = fields.Datetime.now()
-        since = self.env.context.get("lastcall") or now - timedelta(weeks=1)
-        alarms = self.env["calendar.alarm"].search(
-            [("alarm_type", "!=", "notification")]
-        )
-        if not alarms:
-            return
-        ahead = timedelta(minutes=max(alarms.mapped("duration_minutes")) + 1)
-        coming = self.search(
-            [("state", "=", "booked"), ("start", ">", now), ("start", "<", now + ahead)]
-        )
-        for booking in coming:
-            for alarm in booking.type_id.reminder_ids & alarms:
-                due = booking.start - timedelta(minutes=alarm.duration_minutes)
-                # Who booked after that moment knows
-                if max(since, booking.create_date) <= due < now:
-                    booking._remind(alarm)
-
-    def _remind(self, alarm):
-        self.ensure_one()
-        if alarm.alarm_type == "email":
-            self._mail_customers("reminder", self.partner_id | self.guest_ids)
-        elif alarm.alarm_type == "sms" and self.phone:
-            # Only with Odoo's module for text messages
-            _ = self.with_context(lang=self._get_lang()).env._
-            self._message_sms(
-                body=_(
-                    "Reminder: %(what)s, %(when)s.",
-                    what=self.type_id.name,
-                    when=self.when,
-                ),
-                sms_numbers=[self.phone],
-            )
-
-    def _schedule_reminders(self):
-        """Wake Odoo's job for reminders at the right moments."""
-        now = fields.Datetime.now()
-        moments = {
-            booking.start - timedelta(minutes=alarm.duration_minutes)
-            for booking in self
-            for alarm in booking.type_id.reminder_ids
-            if alarm.alarm_type != "notification"
-        }
-        if moments := sorted(m for m in moments if m > now):
-            cron = self.env.ref("calendar.ir_cron_scheduler_alarm").sudo()
-            cron._trigger(at=moments)
 
     def _is_seen_by(self, user):
         """Following a type takes no more than reading it, the message shows the customer."""

@@ -327,6 +327,7 @@ class AppointmentBooking(models.Model):
             ),
         ).create(vals_list)
         if importing:
+            bookings.filtered(lambda b: b._has_meeting_reminders())._take_reminders()
             bookings.filtered(lambda b: b.state == "booked")._schedule_reminders()
             return bookings.with_env(self.env)
         for booking in bookings:
