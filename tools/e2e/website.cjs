@@ -67,10 +67,17 @@ const TYPE = "pan.appointment.type";
         await u.settle(800);
         await shot(page, "block-edit");
         const choose = async (name) => {
-            await page.locator("[data-label=Types] .o-hb-selectMany2X-toggle").click();
-            await page.locator(".o-hb-selectMany2X-dropdown input").fill(`${name} ${RUN}`);
+            const toggle = page.locator("[data-label=Types] .o-hb-selectMany2X-toggle");
+            const box = page.locator(".o-hb-selectMany2X-dropdown input");
+            await toggle.click();
+            await box.fill(`${name} ${RUN}`);
             await page.locator(`.o-hb-selectMany2X-dropdown .o_select_menu_item:has-text("${name} ${RUN}")`).click();
             await u.settle(1000);
+            // The list may stay open, over the options below it.
+            if (await box.isVisible()) {
+                await toggle.click();
+                await box.waitFor({state: "hidden"});
+            }
         };
         await choose("Second");
         const one = [await block.locator(`text=First ${RUN}`).count(), await block.locator("text=Choose a Time").count()];
