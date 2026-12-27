@@ -7,6 +7,7 @@ What a customer and a small company do with this app, and what goes wrong. One l
 - `both`: an Odoo test with transactions at the same moment
 - `E01`: the check with that number in tools/e2e/run.cjs, in a browser
 - `hand`: run once on a lab database, not kept as a script
+- `update`: run once, from the version before to this one
 - `✗`: does not do what is expected, with the reason
 
 ## Booking
@@ -54,6 +55,14 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | M14 | Customer | Moves an appointment that needs confirming | Told that it waits, the old time leaves their calendar | must | unit |
 | M15 | Colleague | Drags an appointment to a taken time, in either calendar | Refused with the reason, and it goes back | must | E10 |
 | M16 | Customer | Chose the person, and gets another | Told | must | unit |
+| M17 | Customer | Opens the link in a mail from before the move from Enterprise | Our page: move and cancel work, at 390 and 1440 wide, in English and Dutch | must | hand, http |
+| M18 | Mail program | Opens that link, twice | Nothing changes | must | http |
+| M19 | Stranger | Tries a wrong link, or the token of a meeting that is no old link | Not found, always the same | must | http |
+| M20 | Customer | Is replaced by another, and opens the old link | Not found | must | http |
+| M21 | Colleague | Sets other reminders on one meeting | The customer gets those, also after a move | must | unit |
+| M22 | Customer | Has reminders of 1 day and of 24 hours, or an appointment with themselves | One reminder | must | unit |
+| M23 | Colleague | Changes reminders in Google or Outlook, or on a meeting that is not theirs | The customer gets what was set here. Not tried with a real Google or Outlook account | | unit |
+| M24 | Customer | Came from Enterprise with other reminders than the type | Gets those | must | unit |
 
 ## Never twice
 
@@ -84,7 +93,7 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | R09 | Dutch company | Uses all of it in Dutch | No English left | must | unit |
 | R10 | Migrate | Brings in Enterprise bookings | No check, no mail, the old links work | must | unit |
 | R11 | Administrator | Makes and renames a table | Works without HR rights | must | E08, unit |
-| R12 | Receptionist | Books somebody by phone who is new | The customer gets the mail | must | unit |
+| R12 | Receptionist | Books somebody by phone who is new, without a right on contacts | The contact is made, the customer gets the mail | must | hand, unit |
 | R13 | Administrator | Types 45 as duration | Told that it is longer than the opening hours | | unit |
 | R14 | Company | Has Website installed, in two languages | The pages work in both, in its layout | must | hand |
 | R15 | Company | Uses reCAPTCHA or Turnstile | A robot is refused | | todo |
@@ -100,3 +109,6 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | R25 | Appointments User | Puts a contact, colleague or room they cannot see on a page, or a link to a hidden type | Refused | must | unit |
 | R26 | Branch | Books a contact of the company above it | Works | must | unit |
 | R27 | Customer | Books a type without a company with an address that another company knows | Works, and no name is shown | must | unit |
+| R28 | Receptionist | Books somebody whose address is known | That contact, unchanged | must | unit |
+| R29 | Administrator | Gives somebody User or Administrator | They cannot change contacts by it | must | unit |
+| R30 | Company | Updates from 19.0.1.0.0 | Who could change contacts still can, given by hand or not; no booking changes, no mail | must | update, unit |

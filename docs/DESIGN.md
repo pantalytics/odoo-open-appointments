@@ -33,11 +33,15 @@ Its idea to subtract meetings and leaves from the working hours is the same as o
 
 **Only a button changes something.** Moving and cancelling are POST, as mail programs open every link in a mail. The same form sent twice is one booking.
 
+**A link from before the move keeps working.** `/calendar/view/<token>`, in mails that Enterprise sent, leads to our page of the booking. Community has nothing on that address. It is found by the token of the booking, which Migrate took from the meeting. The token of a meeting made here opens nothing: it is in the link of the video call, which guests have too. Another customer on the booking gets a new token, so the old link stops then.
+
 **A visitor learns nothing.** A type that is not published is a 404 without its link. A known contact is used by address, but its name and phone are neither shown nor changed. A visitor who types a colleague's address does not block that colleague's day. The page never says why a time is not free.
 
 **A visitor does not write our mail.** Anybody can type the address of a stranger. A name with a web address in it is refused, the reason of a customer goes to the colleague only, an address gets at most 10 bookings a day and a booking moves at most 10 times by its link. Many addresses from one place are for reCAPTCHA or Turnstile (Odoo's own settings) and the proxy.
 
 **Mail**: one each for customer and guests, from the company, in the language and time zone they booked in. Guests get no link. Colleagues get theirs the way they chose in their preferences. Nothing is sent about what is over.
+
+**Reminders follow the type, until somebody changes them on the meeting.** Then the booking keeps its own (`own_reminders`, `reminder_ids`), also after a move; put back to what the type has, it follows the type again. What Google or Outlook changes is for one person, not for the customer. Two reminders for the same moment (1 day and 24 hours) are one mail. A customer who is in the meeting gets our text message, not Odoo's as well.
 
 **Rights.** An employee reads the bookings with themselves, or that they are responsible for when there is no person, and confirms or cancels them. *User* handles all bookings, shares links and makes own types with fixed times or any time. *Administrator* sets up and publishes. Every record of a company stays in it. Opening hours follow their type; a question used by another company cannot be changed.
 
@@ -65,7 +69,10 @@ Its idea to subtract meetings and leaves from the working hours is the same as o
 | Rights are looked at before and after a change | Odoo looks before it only, so a record could be moved out of reach |
 | In the calendar only who handles the booking moves or deletes its meeting | Odoo lets every employee change every meeting |
 | Delete in the list of the calendar app cancels without asking a reason | The trash can and the form ask; the list is for many at once |
-| The right User includes making contacts | Else a new customer on the phone cannot be booked |
+| The right User does not include changing contacts. Without a customer, the name typed on a new appointment is enough | Only a new customer on the phone needed it. The app finds the contact by address or makes it, as it does online, and changes nothing that is known |
+| A new guest by hand, a new address for a type and a new customer on an existing appointment do take the right on contacts | Choose a contact that is there, or make a new appointment |
+| The update to 19.0.1.1.0 gives who had the right on contacts by way of ours that right by itself | Nobody loses anything by an update. Who gets User later does not get it |
+| Who does not handle an appointment cannot change the reminders its customer gets | Odoo lets every employee change every meeting. A message on their own screen they can add |
 | Without an address of the company the mail comes from the colleague | Else nothing is sent on the first day. The type warns when there is nobody |
 | A changed person is told to both colleagues, and to the customer when customers choose the person | Otherwise nothing they chose changed |
 | Who plans by hand is warned, not stopped: busy, closed, too many people, outside the opening hours | A chair can be added and a room opened. Only a place somebody else has is refused |
@@ -84,7 +91,7 @@ Its idea to subtract meetings and leaves from the working hours is the same as o
 
 ## Bringing Enterprise data along
 
-Our models have their own names, so both can be read side by side. Migrate creates as superuser with `pan_appointment_import` in the context: nothing is checked, made or sent, and a type gets no default hours, people, questions or reminders. It passes the existing meeting as `event_id` and the existing link as `token`.
+Our models have their own names, so both can be read side by side. Migrate creates as superuser with `pan_appointment_import` in the context: nothing is checked, made or sent, and a type gets no default hours, people, questions or reminders. It passes the existing meeting as `event_id` and the token of that meeting as `token`: with that the old link works. A booking to come whose meeting has other reminders than its type keeps them; the app looks at the meeting itself.
 
 At the first change of an imported booking its meeting becomes like ours: our name, location and reminders, and no customer among the attendees. An all-day meeting stays as it is and does not take the booking along. Cancelling an imported booking archives its meeting.
 
@@ -124,5 +131,6 @@ At the first change of an imported booking its meeting becomes like ours: our na
 | `appointment_type_count`, `identical_config_id` | none: computed, and sharing the same types again gives the same link |
 | **appointment.manage.leaves** | `pan.appointment.close`, a wizard: nothing to take over. What was closed is in `resource.calendar.leaves` |
 | **calendar.event** `appointment_type_id`, `appointment_status`, `appointment_booker_id`, `appointment_invite_id`, `appointment_resource_ids`, `appointment_answer_input_ids`, `booking_line_ids`, `access_token` | on the booking: `type_id`, `state`, `partner_id`, `invite_id`, `resource_ids`, `answer_ids`, `line_ids`, `token` |
-| `calendar.event` `name`, `partner_ids`, `user_id`, `alarm_ids` | stay on the meeting; the first partner who is not the person is the customer, the others are `guest_ids` |
+| `calendar.event` `alarm_ids` | stay on the meeting, and are `reminder_ids` of the booking when the type has others |
+| `calendar.event` `name`, `partner_ids`, `user_id` | stay on the meeting; the first partner who is not the person is the customer, the others are `guest_ids` |
 | `calendar.alarm` `default_for_new_appointment_type` | `pan_default_reminder` |
