@@ -66,9 +66,9 @@ class AppointmentType(models.Model):
         ]
 
     def _is_on_page(self):
-        website = self.env["website"].get_current_website()
-        here = not self.website_id or self.website_id == website
-        return super()._is_on_page() and here
+        """What is not in the list is not there by its address either. A link opens it on every website."""
+        here = self.sudo().filtered_domain(self._get_page_domain())
+        return super()._is_on_page() and bool(here)
 
     def _default_website_meta(self):
         """What a search engine or a chat shows of the page, until somebody writes something better."""

@@ -42,6 +42,18 @@ class TestWebsite(WebsiteCase):
         self.assertNotIn("Second Company", self.url_open("/appointments").text)
         with self.assertRaises(ValidationError):
             kind.website_id = self.here
+        # Nor by its address, unless somebody shared it
+        for path in ("", "/details", "/image/type/1"):
+            page = self.url_open(f"/appointments/{kind.id}{path}?start={self.text}")
+            self.assertEqual(page.status_code, 404, path)
+        link = self.env["pan.appointment.invite"].create({"type_ids": kind.ids})
+        page = self.url_open(f"/appointments/{kind.id}?invite={link.token}")
+        self.assertIn("o_pan_pick", page.text)
+        # On a website of its own company it is
+        self.there.company_id = company
+        there = kind.with_context(website_id=self.there.id)
+        self.assertTrue(there._is_on_page())
+        self.assertFalse(self.mine.with_context(website_id=self.there.id)._is_on_page())
         # Who is signed in with another company sees the page of the website all the same
         user = new_test_user(
             self.env, "second-company", company_id=company.id,
