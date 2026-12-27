@@ -5,7 +5,8 @@ What a customer and a small company do with this app, and what goes wrong. One l
 - `todo`: not run yet
 - `unit`: an Odoo test; `http`: an Odoo test over HTTP
 - `both`: an Odoo test with transactions at the same moment
-- `E01`: the check with that number in tools/e2e/run.cjs, in a browser
+- `E01`: the check with that number in tools/e2e/run.cjs, in a browser; `T01`: the one in tools/e2e/timeline.cjs
+- `js`: a JavaScript test of `pan_appointments_timeline`
 - `hand`: run once on a lab database, not kept as a script
 - `update`: run once, from the version before to this one
 - `✗`: does not do what is expected, with the reason
@@ -77,6 +78,33 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | N07 | Colleague | Books over another booking by hand | Refused, with the reason | must | E08, unit |
 | N08 | Colleague | Puts more people in a shared room than fit | Refused | must | unit |
 | N09 | Colleague | Plans too many people, in a closed room or outside the opening hours | Warned, not stopped | must | unit |
+
+## On the timeline
+
+With `pan_appointments_timeline` and the Gantt view of Open Planning.
+
+| Id | Who | What | Expected | Must | How |
+|---|---|---|---|---|---|
+| T01 | Reception | Opens Timeline, People or Resources | Everybody and every table, also without a booking, with hours used of the hours open; closed time is grey | must | T01, unit |
+| T02 | Reception | Drags to another time and table | Moved, the customer gets one mail, the meeting moves along | must | T02, unit |
+| T03 | Reception | Drags to a time or table that is taken | The reason, and the booking is back where it was, no mail | must | T03, unit |
+| T04 | Reception | Makes a visit longer, or drops six people on a table for two | Saved, and told there is room for two, as in the form | | T04, js |
+| T05 | Restaurant | Drags one of two combined tables to a third | That one is swapped, the other stays; to the other one of the two only the time changes | must | T05, unit, js |
+| T06 | Reception | Draws on an empty spot | The form with who, what, when and the type when there is one | must | T06, unit, js |
+| T07 | Manager | Draws on an empty table and closes it | The wizard with table and time; grey after that, without the reason | must | T07, unit |
+| T08 | Reception | Drags what a colleague moved or cancelled a moment ago | Refused, and the screen shows how it is now | must | T08, unit |
+| T09 | Reception | Drags to another person, confirms a request from the form | Both get their mail; the color changes | must | T09, unit |
+| T10 | Reception | Looks at the status | To confirm, booked, attended, no show and cancelled each have a color, also in words; what is over cannot be dragged | | T10, js |
+| T11 | Reception | Drags in a week or a month | The day changes, the hour stays | must | T11 |
+| T12 | Employee | Opens the timeline | Only their own, and nothing can be dragged, also not by RPC | must | T12, unit |
+| T13 | Reception | Uses a phone | Fits at 390 wide, a tap makes an appointment | | T13 |
+| T14 | Company | Has a second company | Only its own people and tables | must | unit |
+| T15 | Employee | Is ill | Grey with "Time Off", never why | must | unit |
+| T16 | Company | Has 50 tables and 2000 bookings in a month | Loaded in under 2 seconds on the server | must | unit |
+| T17 | Company | Opens the day the clock changes | Opening hours are the hours on the wall | | unit |
+| T18 | Reception | Books by hand where a colleague already is elsewhere | Light grey "Busy" in the calendar of that person, without what it is | | unit |
+| T19 | Company | Archives a table that still has bookings | The bookings keep a row with its name | | unit |
+| T20 | Company | Uninstalls the timeline | Bookings stay, the rest of the app works | must | HOW20 |
 
 ## Running it
 

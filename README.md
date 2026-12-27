@@ -19,6 +19,9 @@ proven, so do not count on it.
 - **Confirm by hand** or at once. A request holds the time.
 - **Customers** see times on their own clock, bring guests, answer questions, move and cancel by the link in their mail.
 - **Links** to share one type, a few, or one colleague. A type that is not published can only be found that way.
+- **On a timeline** of people and of rooms or tables, when Gantt View from
+  [Open Planning](https://github.com/pantalytics/odoo-open-planning) is installed: how full a day is, and drag an
+  appointment to another time, person or table. The customer gets the same mail as after a change in the form.
 - **Reminders** by email. **Dutch** is included.
 
 ## Installing
@@ -32,6 +35,9 @@ layout.
 4. Give who handles appointments the right User, and who sets it up Administrator. Employees need nothing: they see
    their own appointments.
 5. Make a type and publish it. It is on `/appointments`.
+
+For the timeline, put the folder of Open Planning on `addons_path` as well and install Gantt View. Open Appointments:
+Timeline then installs itself. Without it everything else works.
 
 Anybody on the internet can fill in the form, and it sends mail. Switch on reCAPTCHA or Cloudflare Turnstile in Odoo's
 settings and limit the number of requests in your proxy. Try it first on a copy of your database that cannot send mail.
