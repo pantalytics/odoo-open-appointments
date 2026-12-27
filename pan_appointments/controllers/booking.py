@@ -293,6 +293,7 @@ class BookingController(Access, http.Controller):
     def booking(self, token, new=None, late=None, **kwargs):
         booking = self._get_booking(token)
         self._open_frame(booking.invite_id)
+        booking = self._in_context(self._again(booking))
         return self._private(
             self._render(
                 "pan_appointments.booking_page",

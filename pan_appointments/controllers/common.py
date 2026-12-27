@@ -39,6 +39,7 @@ class Access(Pages):
         link = request.env["pan.appointment.invite"].sudo()._get_by_token(clean(invite))
         link = link if link and link.active and kind in link.type_ids else link.browse()
         self._open_frame(link)
+        kind, link = self._again(kind), self._again(link)
         staff = request.env.user._is_internal() and kind.with_user(
             request.env.user
         ).has_access("read")

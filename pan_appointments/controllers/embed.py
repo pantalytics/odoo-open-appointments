@@ -27,6 +27,10 @@ class Pages:
         if sites:
             self._as_visitor()
 
+    def _again(self, record):
+        """What was found before the frame opened still knows who is signed in, and would book in their name."""
+        return record.with_env(request.env).sudo()
+
     def _is_framed(self):
         return bool(getattr(request, "pan_frame", None))
 

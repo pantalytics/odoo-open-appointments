@@ -38,7 +38,7 @@ class AppointmentController(Access, http.Controller):
     def invite(self, code, **kwargs):
         link = self._get_link(code)
         self._open_frame(link)
-        return self._open_link(link)
+        return self._open_link(self._again(link))
 
     @http.route(
         "/book/embed/<string:code>",
@@ -54,7 +54,7 @@ class AppointmentController(Access, http.Controller):
         self._open_frame(link)
         if not self._is_framed():
             raise request.not_found()
-        return self._open_link(link)
+        return self._open_link(self._again(link))
 
     def _get_link(self, code):
         Invite = request.env["pan.appointment.invite"].sudo()

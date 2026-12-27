@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import re
+from datetime import timedelta
 
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
@@ -173,8 +174,12 @@ class TestEmbed(OnlineCase):
         self.assertNotIn("ann-online", page.text)
         self.assertIn("Booked", self._send(page, email="ann-online@example.com").text)
         booking = self._bookings()
-        self.assertEqual(booking.create_uid, self.env.ref("base.public_user"))
-        # And they are still signed in afterwards
+        public = self.env.ref("base.public_user")
+        self.assertEqual(booking.create_uid, public)
+        self.assertNotIn(self.ann, booking.message_ids.create_uid)
+        # And they are still signed in afterwards, on a day that is free
+        self.start += timedelta(days=1)
+        self.text = self.start.strftime("%Y-%m-%dT%H:%M")
         self.assertIn("ann-online@example.com", self._details().text)
 
     def test_the_door_without_a_token_is_only_for_a_frame(self):
