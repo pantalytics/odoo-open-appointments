@@ -74,7 +74,6 @@ class AppointmentBooking(models.Model):
 
     def _keep_until(self, until):
         self.write({"state": "unpaid", "pay_until": until})
-        self._check_free()
 
     def _payment_changed(self, state):
         """The news of the provider, before Odoo handles the payment: until then nobody else gets the time."""
@@ -118,43 +117,42 @@ class AppointmentBooking(models.Model):
         """Booked, or somebody has to give the money back. Raises nothing a retry does not solve."""
         self.ensure_one()
         self._lock_payment()
-        if self.invoice_id:
+        if self.is_paid:
             self._refund("twice", transaction)
             return
         if self._is_to_pay():
-            try:
-                with self.env.cr.savepoint():
-                    self._book_paid()
-            except UserError:
-                _ = self.with_context(lang=self._get_lang()).env._
-                self.write(
-                    {
-                        "state": "cancelled",
-                        "cancel_reason": _(
-                            "This time was taken before your payment came in."
-                        ),
-                    }
-                )
+            _ = self.with_context(lang=self._get_lang()).env._
+            reason = False
+            if self.start <= transaction.last_state_change:
+                # When it was paid counts, not when we get to it
+                reason = _("Your payment came in after the appointment had started.")
+            else:
+                try:
+                    with self.env.cr.savepoint():
+                        self._book_paid()
+                except UserError:
+                    reason = _("This time was taken before your payment came in.")
+            if reason:
+                self.write({"state": "cancelled", "cancel_reason": reason})
         if self.state == "cancelled":
             self._refund("late", transaction)
             return
+        self.is_paid = True
         try:
             with self.env.cr.savepoint():
                 self._make_invoice(transaction)
         except UserError as error:
-            self._tell_office("no_invoice", transaction.amount, error)
+            self._tell_office("no_invoice", transaction._pan_get_received(), error)
             return
         self._mail_customers("paid", self.partner_id)
 
     def _book_paid(self):
-        if not self._is_kept() and (
-            self.start <= fields.Datetime.now() or any(self._get_warnings())
-        ):
+        if not self._is_kept() and any(self._get_warnings()):
             raise SlotTaken(self.env._("This time is not free any more."))
         self.write({"state": self.paid_state or "booked", "pay_until": False})
 
     def _refund(self, news, transaction):
-        self._tell_office(news, transaction.amount)
+        self._tell_office(news, transaction._pan_get_received())
         self._mail_customers("refund", self.partner_id)
 
     def _make_invoice(self, transaction):
@@ -169,6 +167,8 @@ class AppointmentBooking(models.Model):
                 "fiscal_position_id": self.fiscal_position_id.id,
                 "invoice_date": fields.Date.context_today(self),
                 "invoice_payment_term_id": False,
+                # Else it is who happens to be signed in, or the public user
+                "invoice_user_id": self._get_salesperson().id,
                 "invoice_origin": transaction.reference,
                 "invoice_line_ids": [
                     Command.create(
@@ -186,14 +186,30 @@ class AppointmentBooking(models.Model):
         invoice.action_post()
         self.invoice_id = invoice
         transaction.invoice_ids = [Command.set(invoice.ids)]
+        # Captured by hand: Odoo may have put the payment in the books before there was an invoice
+        payments = transaction._pan_get_captured().payment_id
+        lines = (payments.move_id | invoice).line_ids
+        lines.filtered(
+            lambda line: (
+                line.account_id in payments.destination_account_id
+                and not line.reconciled
+            )
+        ).reconcile()
+
+    def _get_salesperson(self):
+        """Who it is with, or who is responsible for the type. Nobody when they are not of this company."""
+        return (self.user_id | self.type_id.user_id).filtered(
+            lambda u: (
+                u.active and not u.share and self.company_id in u.sudo().company_ids
+            )
+        )[:1]
 
     def _get_refund_due(self):
         """What the customer paid for nothing: too late, or twice."""
         self.ensure_one()
         booking = self.sudo()
-        return max(
-            booking.amount_paid - (booking.amount_total if booking.invoice_id else 0), 0
-        )
+        price = booking.amount_total if booking.is_paid else 0
+        return max(booking.amount_paid - price, 0)
 
     def _get_invoice_url(self):
         """With the token of the invoice: only for who the contact is."""

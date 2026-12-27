@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 07:19+0000\n"
-"PO-Revision-Date: 2026-12-27 07:19+0000\n"
+"POT-Creation-Date: 2026-12-27 07:49+0000\n"
+"PO-Revision-Date: 2026-12-27 07:49+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -69,6 +69,7 @@ msgid ""
 "    <t t-set=\"payment\" t-value=\"object.transaction_ids.filtered(lambda t: t.state == 'pending')[-1:]\"/>\n"
 "    <p>Amount: <b t-out=\"object.amount_total\" t-options=\"{'widget': 'monetary', 'display_currency': object.currency_id}\">60.50</b></p>\n"
 "    <div t-if=\"not is_html_empty(payment.provider_id.pending_msg)\" t-out=\"payment.provider_id.pending_msg\"/>\n"
+"    <p t-if=\"object._is_kept()\">Pay before <b t-out=\"object._format_kept_until(object._get_lang())\">Tuesday 2 March, 9:00 AM</b>.</p>\n"
 "    <p t-if=\"payment\">Reference: <b t-out=\"payment.reference\">APT12</b></p>\n"
 "    <p style=\"margin: 16px 0;\">\n"
 "        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">View Payment</a>\n"
@@ -255,6 +256,16 @@ msgid "Invoice"
 msgstr ""
 
 #. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__is_paid
+msgid "Is Paid"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__is_pending
+msgid "Is Pending"
+msgstr ""
+
+#. module: pan_appointments_payment
 #: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__is_waiting
 msgid "Is Waiting"
 msgstr ""
@@ -265,7 +276,7 @@ msgid "Its sales price and taxes are what the customer pays."
 msgstr ""
 
 #. module: pan_appointments_payment
-#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__pay_until
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__kept_until
 msgid "Kept Until"
 msgstr ""
 
@@ -487,6 +498,11 @@ msgid "Up-front Payment"
 msgstr ""
 
 #. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__pay_until
+msgid "Wait for Payment Until"
+msgstr ""
+
+#. module: pan_appointments_payment
 #: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__pending_days
 msgid "Wait for a Transfer"
 msgstr ""
@@ -521,6 +537,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
 msgid ""
 "Your appointment is booked once your payment is in. You get an email then."
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking_pay.py:0
+msgid "Your payment came in after the appointment had started."
 msgstr ""
 
 #. module: pan_appointments_payment

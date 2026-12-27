@@ -27,15 +27,29 @@ class PaymentTransaction(models.Model):
                 self.env.ref("payment.cron_post_process_payment_tx").sudo()._trigger()
         return changed
 
+    def _pan_get_captured(self):
+        """The payments that this one was captured with, when that is not done at once."""
+        return self.child_transaction_ids.filtered(
+            lambda t: t.operation == self.operation and t.state == "done"
+        )
+
+    def _pan_get_received(self):
+        """What came in: of a payment that was captured in part, that part."""
+        captured = self._pan_get_captured()
+        return sum(captured.mapped("amount")) if captured else self.amount
+
     def _post_process(self):
         """The booking first, so that Odoo finds the invoice to reconcile the payment with."""
         ours = self.filtered("pan_booking_id")
         super(PaymentTransaction, self - ours)._post_process()
         for transaction in ours:
             booking = transaction.pan_booking_id._as_customer()
-            if transaction.state in ("pending", "authorized"):
+            if transaction.is_post_processed:
+                # This news was handled: a new state starts it again
+                pass
+            elif transaction.state in ("pending", "authorized"):
                 booking._payment_pending(transaction)
-            elif transaction.state == "done" and not transaction.payment_id:
+            elif transaction.state == "done":
                 booking._payment_done(transaction)
             try:
                 with self.env.cr.savepoint():

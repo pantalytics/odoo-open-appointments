@@ -4,8 +4,10 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.addons.pan_appointments.models.booking import HOLDING, RAW
+from odoo.addons.pan_appointments.tools import to_local
 from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
+from odoo.tools import format_datetime, format_time
 
 # On its way, or here and not handled yet
 WAITING = ("pending", "authorized", "done")
@@ -13,7 +15,7 @@ WAITING = ("pending", "authorized", "done")
 INNER = {
     "pay_until", "paid_state", "product_id", "quantity", "price_unit", "tax_ids",
     "fiscal_position_id", "currency_id", "amount_total", "amount_tax", "invoice_id",
-    "transaction_ids",
+    "transaction_ids", "is_paid",
 }  # fmt: skip
 
 
@@ -31,7 +33,8 @@ class AppointmentBooking(models.Model):
         },
     )
     # Kept after a time that ran out, empty after a cancellation: only the first can still be paid
-    pay_until = fields.Datetime("Kept Until", readonly=True, copy=False)
+    pay_until = fields.Datetime("Wait for Payment Until", readonly=True, copy=False)
+    kept_until = fields.Datetime(compute="_compute_kept_until")
     paid_state = fields.Char(readonly=True, copy=False)
 
     # The price when the customer started to pay: a new one is not for them
@@ -62,10 +65,20 @@ class AppointmentBooking(models.Model):
         "payment.transaction", "pan_booking_id", "Payments", readonly=True, copy=False,
         groups="account.group_account_invoice",
     )  # fmt: skip
+    # A payment was taken for this appointment, also when the books refused the invoice. Every next one goes back
+    is_paid = fields.Boolean(readonly=True, copy=False)
     amount_paid = fields.Monetary(
         "Paid", compute="_compute_amount_paid", compute_sudo=True
     )
     is_waiting = fields.Boolean(compute="_compute_amount_paid", compute_sudo=True)
+    is_pending = fields.Boolean(compute="_compute_amount_paid", compute_sudo=True)
+
+    @api.depends("pay_until", "start")
+    def _compute_kept_until(self):
+        """Never longer than the start: what is over is not paid for any more."""
+        for booking in self:
+            until = booking.pay_until
+            booking.kept_until = until and min(until, booking.start or until)
 
     @api.depends(
         "transaction_ids.state",
@@ -87,6 +100,7 @@ class AppointmentBooking(models.Model):
             )
             booking.amount_paid = sum(done.mapped("amount"))
             booking.is_waiting = any(t.state in WAITING for t in transactions)
+            booking.is_pending = any(t.state == "pending" for t in transactions)
 
     # Nobody writes it over RPC
 
@@ -138,10 +152,15 @@ class AppointmentBooking(models.Model):
     # The time is kept
 
     def _get_holding_domain(self, states=HOLDING):
+        now = fields.Datetime.now()
         return super()._get_holding_domain(states) | (
             Domain("state", "=", "unpaid")
-            & Domain("pay_until", ">", fields.Datetime.now())
+            & Domain("pay_until", ">", now)
+            & Domain("start", ">", now)
         )
+
+    def _holds_time(self):
+        return super()._holds_time() or self._is_kept()
 
     def _sync_event(self, before=None):
         """Not in anybody's calendar before it is paid."""
@@ -174,12 +193,27 @@ class AppointmentBooking(models.Model):
         )
 
     def _is_kept(self):
-        return self.state == "unpaid" and self.pay_until > fields.Datetime.now()
+        now = fields.Datetime.now()
+        return self.state == "unpaid" and (self.kept_until or now) > now
+
+    def _format_kept_until(self, lang):
+        """With the day, unless that is today for the customer."""
+        self.ensure_one()
+        env = self.env(context={**self.env.context, "lang": lang})
+        until = self.kept_until
+        time = format_time(env, until, tz=self.tz, time_format="short")
+        today = to_local(fields.Datetime.now(), self.tz).date()
+        if to_local(until, self.tz).date() == today:
+            return time
+        day = format_datetime(env, until, tz=self.tz, dt_format="EEEE d MMMM")
+        return f"{day}, {time}"
 
     def _cron_release_unpaid(self):
         """The time is free already by then. This is for who looks at the list."""
+        now = fields.Datetime.now()
         late = self.search(
-            [("state", "=", "unpaid"), ("pay_until", "<=", fields.Datetime.now())]
+            Domain("state", "=", "unpaid")
+            & (Domain("pay_until", "<=", now) | Domain("start", "<=", now))
         )
         for booking in late:
             if any(
@@ -201,7 +235,32 @@ class AppointmentBooking(models.Model):
             if self.sudo().is_waiting:
                 self.sudo()._mail_customers("cancelled", self.partner_id)
             return
+        if before["state"] == self.state == "unpaid":
+            self._tell_waiting(before)
+            return
         super()._tell_change(before)
+        if self.state == "cancelled" and before["state"] != "cancelled":
+            # By whatever door: the page, the form, the calendar
+            self._tell_paid_and_cancelled()
+
+    def _tell_waiting(self, before):
+        """Changed while the money is on its way."""
+        booking = self.sudo()
+        if not booking.is_waiting:
+            return
+        customer = self._get_customer_key(self.partner_id, self.email)
+        if before["customer"] != customer:
+            # The link they had stopped, or somebody else pays
+            booking._mail_customers("to_pay", self.partner_id)
+        elif before["moment"] != (self.start, self.stop):
+            booking._mail_customers("moved", self.partner_id)
+
+    def _tell_paid_and_cancelled(self):
+        booking = self.sudo()
+        # What was paid twice has an activity already
+        amount = booking.amount_paid - booking._get_refund_due()
+        if booking.is_paid and booking.currency_id.compare_amounts(amount, 0) > 0:
+            booking._tell_office("cancelled", amount)
 
     def _get_template(self, news):
         if news in ("to_pay", "paid", "refund"):
@@ -243,14 +302,7 @@ class AppointmentBooking(models.Model):
         self.filtered(lambda b: b.state == "unpaid").write(
             {"state": "cancelled", "cancel_reason": reason}
         )
-        paid = self.filtered(
-            lambda b: b.state in ("request", "booked") and b.sudo().invoice_id
-        )
-        result = super()._cancel(reason)
-        for booking in paid.sudo():
-            if booking.currency_id.compare_amounts(booking.amount_paid, 0) > 0:
-                booking._tell_office("cancelled", booking.amount_paid)
-        return result
+        return super()._cancel(reason)
 
     def action_book_unpaid(self):
         """The customer pays in another way."""

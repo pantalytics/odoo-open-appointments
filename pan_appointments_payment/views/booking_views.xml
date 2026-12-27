@@ -8,7 +8,7 @@
         <field name="inherit_id" ref="pan_appointments.booking_form" />
         <field name="arch" type="xml">
             <button name="action_cancel" position="before">
-                <button name="action_payment_received" type="object" string="Payment Received" class="btn-primary" invisible="state != 'unpaid' or not is_waiting" groups="account.group_account_invoice" />
+                <button name="action_payment_received" type="object" string="Payment Received" class="btn-primary" invisible="state != 'unpaid' or not is_pending" groups="account.group_account_invoice" />
                 <button name="action_book_unpaid" type="object" string="Book Without Payment" invisible="state != 'unpaid' or not can_handle" />
             </button>
             <button name="action_cancel" position="attributes">
@@ -26,10 +26,10 @@
             </div>
             <field name="places" position="after">
                 <field name="currency_id" invisible="1" />
-                <field name="is_waiting" invisible="1" />
+                <field name="is_pending" invisible="1" />
                 <field name="amount_total" invisible="not amount_total" />
                 <field name="amount_paid" invisible="not amount_total" />
-                <field name="pay_until" invisible="state != 'unpaid'" />
+                <field name="kept_until" invisible="state != 'unpaid'" />
             </field>
         </field>
     </record>

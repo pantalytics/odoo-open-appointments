@@ -63,6 +63,7 @@
                     </dl>
                     <t t-if="free and waiting">
                         <p t-if="waiting.state == 'pending'">Your appointment is booked once your payment is in. You get an email then.</p>
+                        <p t-if="waiting.state == 'pending' and until">This time is yours until <span t-out="until" />.</p>
                         <p t-else="">We have your payment. You get an email once your appointment is booked.</p>
                         <div t-if="waiting.state == 'pending' and not is_html_empty(waiting.provider_id.pending_msg)" class="alert alert-info" t-field="waiting.provider_id.pending_msg" />
                     </t>

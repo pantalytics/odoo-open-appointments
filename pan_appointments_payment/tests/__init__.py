@@ -4,6 +4,7 @@ from . import (
     test_concurrent,
     test_dutch,
     test_late,
+    test_money,
     test_pay,
     test_pay_online,
     test_price,

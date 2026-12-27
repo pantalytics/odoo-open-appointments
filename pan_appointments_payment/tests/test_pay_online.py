@@ -1,5 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from datetime import timedelta
+
 from odoo.addons.pan_appointments.tests.online import OnlineCase
 from odoo.fields import Command
 from odoo.tests import JsonRpcException, tagged
@@ -186,6 +188,82 @@ class TestPayOnline(PayMixin, OnlineCase):
         booking.transaction_ids._set_done()
         self._post(f"/appointments/booking/{booking.token}/release")
         self.assertEqual(booking.state, "unpaid")
+
+    def _book_next(self, **data):
+        """Another time, a day later."""
+        self.start += timedelta(days=1)
+        self.text = self.start.strftime("%Y-%m-%dT%H:%M")
+        return self._book(self.paid, **data)
+
+    def _states(self):
+        return self._bookings(self.paid).sorted("id").mapped("state")
+
+    def test_another_time_with_a_limit(self):
+        """Away from the payment page without a word, and then another time."""
+        self.paid.customer_limit = 1
+        self._book(self.paid)
+        first = self._bookings(self.paid)
+        # In between something else, which the browser remembers as the last
+        self._post(
+            f"/appointments/{self.kind.id}/book",
+            start=(self.start + timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M"),
+            name="Carla", email="carla@example.com", key="0123456789",
+        )  # fmt: skip
+        self.assertEqual(self._bookings(self.kind).state, "booked")
+        page = self._book_next()
+        self.assertIn("o_payment_form", page.text)
+        self.assertEqual(self._states(), ["cancelled", "unpaid"])
+        self.assertFalse(first._is_to_pay())
+
+    def test_a_limit_with_a_payment_on_its_way(self):
+        """Not taken away. They get to see it, and can choose another time there."""
+        self.paid.customer_limit = 1
+        self._book(self.paid)
+        booking = self._bookings(self.paid)
+        self._pay(booking)
+        page = self._book_next()
+        self.assertTrue(page.url.endswith(f"/{booking.token}/pay"))
+        self.assertIn("Choose Another Time", page.text)
+        self.assertEqual(self._states(), ["unpaid"])
+        booking.transaction_ids._set_error("Card refused")
+        self._book_next()
+        self.assertEqual(self._states(), ["cancelled", "unpaid"])
+
+    def test_a_limit_of_somebody_else(self):
+        """An address alone takes nothing from who has it, and shows nothing."""
+        self.paid.customer_limit = 1
+        self._book(self.paid)
+        booking = self._bookings(self.paid)
+        self.authenticate(None, None)
+        page = self._book_next()
+        self.assertIn("You have appointments already", page.text)
+        self.assertNotIn(booking.token, page.text)
+        self.assertEqual(self._states(), ["unpaid"])
+
+    def test_a_limit_and_a_time_that_is_taken(self):
+        """Nothing is given up for a time they do not get."""
+        self.paid.customer_limit = 1
+        self._book(self.paid)
+        first = self._bookings(self.paid)
+        key = "0123456789"
+        start = self.start + timedelta(days=1)
+        self.paid.user_ids.partner_id.tz = "Europe/Brussels"
+        self.env["pan.appointment.booking"].create(
+            {"type_id": self.kind.id, "start": start, "partner_id": self.ann.partner_id.id, "user_id": self.ann.id}
+        )  # fmt: skip
+        page = self._post(
+            f"/appointments/{self.paid.id}/book",
+            start=start.strftime("%Y-%m-%dT%H:%M"), name="Carla", email="carla@example.com", key=key,
+        )  # fmt: skip
+        self.assertIn("not free any more", page.text)
+        self.assertEqual(first.state, "unpaid")
+
+    def test_until_when_is_on_the_page_of_a_transfer(self):
+        self._book(self.paid)
+        booking = self._bookings(self.paid)
+        self._pay(booking)
+        booking.transaction_ids._set_pending()
+        self.assertIn("This time is yours until", self._page(booking).text)
 
     def test_the_address_of_somebody_else(self):
         """Who types it sees neither their cards nor where they live."""

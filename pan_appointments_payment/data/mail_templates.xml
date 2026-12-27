@@ -19,6 +19,7 @@
     <t t-set="payment" t-value="object.transaction_ids.filtered(lambda t: t.state == 'pending')[-1:]" />
     <p>Amount: <b t-out="object.amount_total" t-options="{'widget': 'monetary', 'display_currency': object.currency_id}">60.50</b></p>
     <div t-if="not is_html_empty(payment.provider_id.pending_msg)" t-out="payment.provider_id.pending_msg" />
+    <p t-if="object._is_kept()">Pay before <b t-out="object._format_kept_until(object._get_lang())">Tuesday 2 March, 9:00 AM</b>.</p>
     <p t-if="payment">Reference: <b t-out="payment.reference">APT12</b></p>
     <p style="margin: 16px 0;">
         <a t-att-href="object.url" style="background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;">View Payment</a>

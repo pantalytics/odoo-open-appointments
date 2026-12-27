@@ -1,13 +1,17 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import http
-from odoo.addons.pan_appointments.controllers.booking import BookingController
+from odoo.addons.pan_appointments.controllers.booking import (
+    BookingController,
+    OverLimit,
+)
 from odoo.addons.payment.controllers.portal import PaymentPortal
 from odoo.exceptions import ValidationError
 from odoo.http import request
-from odoo.tools import format_time
 
 from ..models.booking import WAITING
+
+MAX_REMEMBERED = 10
 
 
 class AppointmentPayment(BookingController):
@@ -25,6 +29,42 @@ class AppointmentPayment(BookingController):
                 request.redirect(f"/appointments/booking/{booking.token}/pay")
             )
         return super().booking(token, new=new, late=late, **kwargs)
+
+    def _go_booked(self, booking):
+        """This browser may give it up later without a word, see below."""
+        if booking._is_to_pay():
+            tokens = request.session.get("pan_to_pay") or []
+            request.session["pan_to_pay"] = [*tokens, booking.token][-MAX_REMEMBERED:]
+        return super()._go_booked(booking)
+
+    def _check_limits(self, kind, partner, emails):
+        """Away from the payment page, and now another time: the first one is not in the way of who left it. Known by
+        the browser that made it, as anybody can type an address."""
+        try:
+            return super()._check_limits(kind, partner, emails)
+        except OverLimit as error:
+            limit = error
+        left = request.env["pan.appointment.booking"].sudo().search(
+            [
+                ("token", "in", request.session.get("pan_to_pay") or []),
+                ("type_id", "=", kind.id),
+                ("partner_id", "=", partner.id),
+                ("state", "=", "unpaid"),
+            ],
+            order="id",
+        )  # fmt: skip
+        for booking in left:
+            booking._lock_payment()
+            if any(t.state not in ("cancel", "error") for t in booking.transaction_ids):
+                # A payment was started, and may still come in. They choose on the page of that one
+                limit.booking = limit.booking or booking
+                continue
+            booking.write({"state": "cancelled"})
+            try:
+                return super()._check_limits(kind, partner, emails)
+            except OverLimit:
+                continue
+        raise limit
 
     def _is_own(self, booking):
         """Anybody can type the address of a customer. Their cards and address are for who is logged in as them."""
@@ -102,9 +142,7 @@ class AppointmentPayment(BookingController):
             "waiting": waiting if not other or paid else waiting.browse(),
             "failed": transactions[-1:].state in ("cancel", "error"),
             "until": booking._is_kept()
-            and format_time(
-                request.env, booking.pay_until, tz=booking.tz, time_format="short"
-            ),
+            and booking._format_kept_until(request.env.lang),
         }
         if values["free"] and not values["waiting"] and not self._is_framed():
             values.update(
