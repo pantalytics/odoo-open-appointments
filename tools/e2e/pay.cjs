@@ -173,6 +173,65 @@ const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth 
         return (b.state === "cancelled" && again.state === "unpaid" && again.id !== b.id) || [b, again];
     });
 
+    await check("P30", "away from the payment page, and another time, with one open booking per customer", async () => {
+        await admin.call("pan.appointment.type", "write", [[kind], {customer_limit: 1}]);
+        const u = await open(null);
+        const mail = `left-${RUN}@example.com`;
+        try {
+            await start(u, mail);
+            const b = await booked(mail);
+            await start(u, mail);
+            const again = await booked(mail);
+            // Now with a payment on its way: they get to see that one
+            await pay(u.page, "pending");
+            await u.page.waitForTimeout(6000);
+            await u.go(`appointments/${kind}`);
+            await u.page.locator(".o_pan_times .btn").last().click();
+            await u.page.fill("#name", `Ann ${RUN}`);
+            await u.page.fill("#email", mail);
+            await u.page.click("text=Continue to Payment");
+            await u.page.waitForSelector("h1:has-text('Waiting for your payment')");
+            await u.page.waitForSelector("text=Choose Another Time");
+            const last = await booked(mail);
+            return ((await admin.get(BOOKING, b.id, "state")) === "cancelled" && last.id === again.id) || [b, again, last];
+        } finally {
+            await u.close();
+            await admin.call("pan.appointment.type", "write", [[kind], {customer_limit: 0}]);
+        }
+    });
+
+    await check("P31", "a payment that the office captures by hand: invoice paid", async () => {
+        const [demo] = await admin.call("payment.provider", "search", [[["code", "=", "demo"], ["state", "=", "test"]]]);
+        await admin.call("payment.provider", "write", [[demo], {capture_manually: true}]);
+        const u = await open(null);
+        const mail = `capture-${RUN}@example.com`;
+        try {
+            await start(u, mail);
+            await pay(u.page, "done");
+            await u.page.waitForSelector("text=We have your payment", {timeout: 40000});
+            const before = await booked(mail);
+            const form = await open("admin");
+            await form.go(`odoo/pan.appointment.booking/${before.id}`);
+            await form.page.waitForSelector("button[name=action_open_payments]");
+            const received = await form.page.locator("button[name=action_payment_received]").count();
+            await shot(form.page, "pay-11-authorized");
+            await form.close();
+            const [paying] = await admin.call("payment.transaction", "search", [[["pan_booking_id", "=", before.id]]]);
+            const wizard = await admin.call("payment.transaction", "action_capture", [[paying]]);
+            const context = wizard.context;
+            const [capture] = await admin.call("payment.capture.wizard", "create", [[{transaction_ids: [[6, 0, [paying]]]}]], {context});
+            await admin.call("payment.capture.wizard", "action_capture", [[capture]], {context});
+            await admin.call("ir.cron", "method_direct_trigger", [[cron]]);
+            const b = await booked(mail);
+            const left = b.invoice_id && (await admin.get("account.move", b.invoice_id[0], "amount_residual"));
+            const got = [before.state, received, b.state, left, b.amount_paid === b.amount_total];
+            return JSON.stringify(got) === JSON.stringify(["unpaid", 0, "booked", 0, true]) || got;
+        } finally {
+            await u.close();
+            await admin.call("payment.provider", "write", [[demo], {capture_manually: false}]);
+        }
+    });
+
     await check("P12", "the customer cancels, and the office hears that it was paid", async () => {
         const mail = `pay-1440-${RUN}@example.com`;
         const u = await open(null);
@@ -209,7 +268,6 @@ const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth 
             return !errors.length || errors;
         });
     }
-    console.log(BASE, RUN);
     await check("S15", "a customer pays from a frame on another website", async () => {
         const invite = await admin.create("pan.appointment.invite", {type_ids: [[6, 0, [kind]]], embed_sites: `http://localhost:${SITE}`});
         const [{embed_html}] = await admin.call("pan.appointment.invite", "read", [[invite], ["embed_html"]]);

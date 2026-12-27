@@ -47,6 +47,13 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | The timeline | Two menus, people and resources: how full a row is means something else. Dragging never cancels, and never mails for a copy |
 | Not paid yet | The time is held 15 minutes, 3 days for a transfer. It ends by its time, not by a job |
 | Paid too late | Booked when still free. If not, the customer is told they get it back and the office gets an activity |
+| After the start | A payment that comes in after the start is too late, also when the time was free: nobody can come any more. What counts is when it was paid, not when Odoo handled it |
+| A transfer for an appointment soon | Still offered, as Odoo does not say how fast a way to pay is. The time is kept until the start, and the customer reads until when. A company that wants none sets the pre-booking time |
+| What is paid | Decided by the payment, not by the invoice: a closed month does not make it unpaid |
+| Payment by card that the company captures | Booked once captured, on the payment itself. Payment Received is for transfers |
+| Left the payment page | With a limit on open bookings, another time in the same browser takes the place of the first one, unless a payment was started |
+| Salesperson on the invoice | The person of the appointment, else the responsible of the type, else nobody |
+| A type of another company | Has a page on the websites of its own company only. A shared link opens it everywhere |
 | Refunds | By hand: whether money goes back is the company's choice |
 | The price | Sales price of the product in the currency of the company. No pricelists |
 | Who may show the frame | Set per link, nobody at first. In a frame everybody is a visitor, so another website cannot book in the name of who is signed in |

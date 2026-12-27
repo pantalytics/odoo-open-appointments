@@ -35,6 +35,7 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | B18 | Customer | Presses Back after booking | Their appointment, not "no longer free" | | http |
 | B19 | Restaurant | Has 30 linked tables, and somebody asks for 30 people | A month in under 2 seconds | must | unit |
 | B20 | Customer | Sends the same form three times at the same moment | One booking, and that is what they see | must | hand |
+| B21 | Stranger | Gives a visitor a form of ours with a key of their own, by a link or from another website | The key is not used: it does not open what the visitor books | must | http |
 
 ## Moving and cancelling
 
@@ -204,6 +205,16 @@ With `pan_appointments_payment`. `P01` in How is the check with that number in t
 | P25 | Company | Installs it on a database with bookings of the version before | No booking changes, no type asks for a payment | must | update |
 | P26 | Company | Uses a real provider, or Odoo's Wire Transfer | As above | must | todo |
 | P27 | Company | Refunds through the provider | Automatic when a customer cancels | | ✗ by hand, from the payment: whether money goes back is the company's choice |
+| P28 | Customer | Pays by transfer for an appointment in a few hours | The time is kept until the start and not longer; until when is on the page and in the mail | must | P06, http, unit |
+| P29 | Customer | Has a transfer that comes in after the start | Not booked, told they get it back, the office gets an activity. Paid before the start and handled after it is booked | must | unit |
+| P30 | Customer | Leaves the payment page and takes another time, with a limit on open bookings | The first one is given up. With a payment on its way they see that one, and can choose there. In a frame on another website the browser keeps nothing: they wait until the time to pay is over | must | P30, http |
+| P31 | Company | Captures payments by hand, whole or in parts, in any order | Booked and the invoice paid; no button Payment Received for it, that is for a transfer | must | P31, unit |
+| P32 | Customer | Is booked while the books refused the invoice | Not told they get money back; a second payment is one too many, cancelling gives the activity | must | unit |
+| P33 | Colleague | Cancels what is paid in the calendar, or another program does | The office gets the same activity, once | must | unit |
+| P34 | Colleague | Moves an appointment that is not paid yet onto a taken time, or to somebody who is busy | Refused | must | unit |
+| P35 | Customer | Waits on a transfer, and the office moves it or corrects the address | Told the new time, or gets the new link with how to pay | must | unit |
+| P36 | Accountant | Looks at the salesperson on the invoice | Who the appointment is with, else who is responsible for the type, else nobody | | unit |
+| P37 | Administrator | Closes a room that somebody is paying for | In the list of who had booked | | unit |
 
 ## On the website, and on other websites
 
@@ -225,7 +236,8 @@ With `pan_appointments_payment`. `P01` in How is the check with that number in t
 | S12 | Customer | Books from the block | Works | must | `website.cjs` |
 | S13 | Administrator | Unpublishes or deletes a type that is in a block | It leaves the block. With none left there is no block, never all types | must | `website.cjs`, http |
 | S14 | Company | Updates from 19.0.1.1.0 with types, links and bookings | All of it is still there and works | must | update |
-| S15 | Customer | Books a type with a price in a frame | Pays in a window of its own; back in the frame it says how it went | must | http; ✗ in a browser |
+| S15 | Customer | Books a type with a price in a frame | Pays in a window of its own; back in the frame it says how it went | must | `pay.cjs`, http |
+| S16 | Visitor | Types the address of a type of another company on this website | Not found, as it is not in the list; a shared link works | must | http |
 | S20 | Customer in a hurry | Presses Book three times | One appointment | must | `hasty.cjs` |
 | S21 | Customer in a hurry | Types nonsense | Told at the field, the rest stays | must | `hasty.cjs` |
 | S22 | Two customers at one screen | Have the same time open in two tabs | One gets it, the other chooses another time without typing again | must | `hasty.cjs`, http |
