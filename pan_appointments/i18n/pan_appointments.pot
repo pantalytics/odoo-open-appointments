@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 04:49+0000\n"
-"PO-Revision-Date: 2026-12-27 04:49+0000\n"
+"POT-Creation-Date: 2026-12-27 06:55+0000\n"
+"PO-Revision-Date: 2026-12-27 06:55+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -362,6 +362,12 @@ msgid "An appointment with a customer has a start and an end time."
 msgstr ""
 
 #. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/share.py:0
+msgid "Another customer"
+msgstr ""
+
+#. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
 msgid "Another time on this day"
 msgstr ""
@@ -380,8 +386,14 @@ msgstr ""
 #. module: pan_appointments
 #: model:ir.actions.act_window,name:pan_appointments.answer_input_action
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__answer_ids
+#: model:ir.ui.menu,name:pan_appointments.menu_report_answers
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
 msgid "Answers"
+msgstr ""
+
+#. module: pan_appointments
+#: model:ir.actions.act_window,name:pan_appointments.answer_report_action
+msgid "Answers Analysis"
 msgstr ""
 
 #. module: pan_appointments
@@ -392,6 +404,7 @@ msgstr ""
 #. module: pan_appointments
 #: model:ir.model,name:pan_appointments.model_pan_appointment_booking
 #: model:ir.model.fields,field_description:pan_appointments.field_calendar_event__pan_booking_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__booking_id
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
 msgid "Appointment"
 msgstr ""
@@ -438,6 +451,7 @@ msgstr ""
 
 #. module: pan_appointments
 #: model:ir.model,name:pan_appointments.model_pan_appointment_type
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_share__what__type
 #: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
 msgid "Appointment Type"
 msgstr ""
@@ -475,7 +489,9 @@ msgstr ""
 
 #. module: pan_appointments
 #: model:ir.actions.act_window,name:pan_appointments.booking_action
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__count
 #: model:ir.ui.menu,name:pan_appointments.menu_bookings
+#: model:ir.ui.menu,name:pan_appointments.menu_report_bookings
 #: model:ir.ui.menu,name:pan_appointments.menu_root
 #: model:res.groups.privilege,name:pan_appointments.privilege_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.portal_breadcrumbs
@@ -484,7 +500,8 @@ msgid "Appointments"
 msgstr ""
 
 #. module: pan_appointments
-#: model:ir.actions.act_window,name:pan_appointments.booking_action_report
+#: model:ir.actions.act_window,name:pan_appointments.report_action
+#: model:ir.model,name:pan_appointments.model_pan_appointment_report
 msgid "Appointments Analysis"
 msgstr ""
 
@@ -561,6 +578,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_booking__state__booked
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
 msgid "Booked"
+msgstr ""
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__days_ahead
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_list
+msgid "Booked Days Ahead"
 msgstr ""
 
 #. module: pan_appointments
@@ -651,6 +674,7 @@ msgid "Cancel the appointment first, so that the customer is told."
 msgstr ""
 
 #. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__cancelled
 #: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_booking__state__cancelled
 msgid "Cancelled"
 msgstr ""
@@ -694,6 +718,7 @@ msgstr ""
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer__name
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__value_answer_id
+#: model_terms:ir.ui.view,arch_db:pan_appointments.answer_report_search
 msgid "Choice"
 msgstr ""
 
@@ -722,12 +747,36 @@ msgstr ""
 
 #. module: pan_appointments
 #. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
+msgid "Choose at least one time."
+msgstr ""
+
+#. module: pan_appointments
+#. odoo-python
 #: code:addons/pan_appointments/models/invite.py:0
+#: code:addons/pan_appointments/wizard/share.py:0
 msgid "Choose at least one type."
 msgstr ""
 
 #. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
+msgid "Choose times that are still to come."
+msgstr ""
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_share_time
+msgid "Chosen Time"
+msgstr ""
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_share__what__times
+msgid "Chosen Times"
+msgstr ""
+
+#. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share
+#: model_terms:ir.ui.view,arch_db:pan_appointments.share_form
 msgid "Close"
 msgstr ""
 
@@ -765,6 +814,7 @@ msgstr ""
 
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__company_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__company_id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__company_id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__company_id
 msgid "Company"
@@ -789,6 +839,11 @@ msgstr ""
 #. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
 msgid "Confirmation"
+msgstr ""
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__cc_partner_ids
+msgid "Copy To"
 msgstr ""
 
 #. module: pan_appointments
@@ -821,6 +876,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__create_uid
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__create_uid
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__create_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__create_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share_time__create_uid
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__create_uid
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__create_uid
 msgid "Created by"
@@ -836,6 +893,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__create_date
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__create_date
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__create_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__create_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share_time__create_date
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__create_date
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__create_date
 msgid "Created on"
@@ -844,6 +903,7 @@ msgstr ""
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__partner_id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__partner_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__partner_id
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
 #: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
@@ -872,12 +932,16 @@ msgid "Customers have answered this question. Archive it instead."
 msgstr ""
 
 #. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__start
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_search
 msgid "Date"
 msgstr ""
 
 #. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__weekday
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__weekday
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_search
 msgid "Day"
 msgstr ""
 
@@ -907,7 +971,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__display_name
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_lock__display_name
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__display_name
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share_time__display_name
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__display_name
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__display_name
 #: model:ir.model.fields,field_description:pan_appointments.field_resource_resource__display_name
@@ -921,6 +988,7 @@ msgstr ""
 
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__duration
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__duration
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__duration
 msgid "Duration"
 msgstr ""
@@ -1023,6 +1091,12 @@ msgstr ""
 
 #. module: pan_appointments
 #. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
+msgid "Fill in the title, the people and how long."
+msgstr ""
+
+#. module: pan_appointments
+#. odoo-python
 #: code:addons/pan_appointments/controllers/common.py:0
 msgid "Fill in valid email addresses."
 msgstr ""
@@ -1075,6 +1149,18 @@ msgid "From"
 msgstr ""
 
 #. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.share_form
+msgid "Get Link"
+msgstr ""
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__cc_partner_ids
+msgid ""
+"Get an email about every booking, move and cancellation, also when they are "
+"not there."
+msgstr ""
+
+#. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__guest_ids
 msgid "Guests"
 msgstr ""
@@ -1096,6 +1182,12 @@ msgid "Hide Timezone"
 msgstr ""
 
 #. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__hours
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_list
+msgid "Hours"
+msgstr ""
+
+#. module: pan_appointments
 #: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_type_hours_positive
 msgid "Hours cannot be below 0, and customers can book at least 1 day ahead."
 msgstr ""
@@ -1114,7 +1206,10 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_lock__id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share_time__id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__id
 #: model:ir.model.fields,field_description:pan_appointments.field_resource_resource__id
@@ -1197,7 +1292,6 @@ msgstr ""
 
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__message_intro
-#: model:pan.appointment.type,name:pan_appointments.demo_type_intro
 msgid "Introduction"
 msgstr ""
 
@@ -1252,6 +1346,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__write_uid
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__write_uid
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__write_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__write_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share_time__write_uid
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__write_uid
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__write_uid
 msgid "Last Updated by"
@@ -1267,6 +1363,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__write_date
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__write_date
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__write_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__write_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share_time__write_date
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__write_date
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__write_date
 msgid "Last Updated on"
@@ -1280,6 +1378,7 @@ msgstr ""
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__invite_id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__url
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__invite_id
 #: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form
 msgid "Link"
 msgstr ""
@@ -1308,6 +1407,8 @@ msgid "Make a new appointment for another type."
 msgstr ""
 
 #. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__event_id
 msgid "Meeting"
 msgstr ""
@@ -1356,6 +1457,12 @@ msgid "Move to <span class=\"o_pan_move_to\"/>"
 msgstr ""
 
 #. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/share.py:0
+msgid "Moved"
+msgstr ""
+
+#. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__move_count
 msgid "Moved by the Customer"
 msgstr ""
@@ -1379,6 +1486,7 @@ msgstr ""
 
 #. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_search
 msgid "My Appointments"
 msgstr ""
 
@@ -1443,12 +1551,23 @@ msgstr ""
 #: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_booking__state__no_show
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_search
 msgid "No Show"
 msgstr ""
 
 #. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__no_show
+msgid "No Shows"
+msgstr ""
+
+#. module: pan_appointments
+#: model_terms:ir.actions.act_window,help:pan_appointments.answer_report_action
+msgid "No answers yet"
+msgstr ""
+
+#. module: pan_appointments
 #: model_terms:ir.actions.act_window,help:pan_appointments.booking_action
-#: model_terms:ir.actions.act_window,help:pan_appointments.booking_action_report
+#: model_terms:ir.actions.act_window,help:pan_appointments.report_action
 msgid "No appointments yet"
 msgstr ""
 
@@ -1464,7 +1583,17 @@ msgid "Nobody is free at that time."
 msgstr ""
 
 #. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
+msgid ""
+"Nobody is free at:\n"
+"%s"
+msgstr ""
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.answer_report_search
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_search
 msgid "Not Cancelled"
 msgstr ""
 
@@ -1531,6 +1660,11 @@ msgstr ""
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__is_default
 msgid "On New Types"
+msgstr ""
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_report__weekday
+msgid "On the clock of the type."
 msgstr ""
 
 #. module: pan_appointments
@@ -1639,6 +1773,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__places
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__capacity_reserved
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__user_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__places
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__user_ids
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__user_ids
 #: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__based_on__users
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_kanban
@@ -1647,6 +1783,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
 #: model_terms:ir.ui.view,arch_db:pan_appointments.mail_details
 #: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_list
 msgid "People"
 msgstr ""
 
@@ -1714,6 +1851,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer__question_id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__question_id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__name
+#: model_terms:ir.ui.view,arch_db:pan_appointments.answer_report_search
 #: model_terms:ir.ui.view,arch_db:pan_appointments.question_form
 msgid "Question"
 msgstr ""
@@ -1737,6 +1875,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_close__reason
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
 #: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
+#: model_terms:ir.ui.view,arch_db:pan_appointments.subject_message
 msgid "Reason"
 msgstr ""
 
@@ -1758,7 +1897,7 @@ msgid "Reminders"
 msgstr ""
 
 #. module: pan_appointments
-#: model:ir.ui.menu,name:pan_appointments.menu_report
+#: model:ir.ui.menu,name:pan_appointments.menu_reporting
 msgid "Reporting"
 msgstr ""
 
@@ -1790,11 +1929,13 @@ msgstr ""
 #: model:ir.model,name:pan_appointments.model_resource_resource
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__resource_ids
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__resource_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__resource_ids
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__resource_ids
 #: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__based_on__resources
 #: model:ir.ui.menu,name:pan_appointments.menu_resources
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
 #: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_search
 msgid "Resources"
 msgstr ""
 
@@ -1861,12 +2002,26 @@ msgstr ""
 
 #. module: pan_appointments
 #. odoo-python
-#: code:addons/pan_appointments/models/appointment_type.py:0
+#: code:addons/pan_appointments/models/invite.py:0
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__what
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share_time__share_id
 #: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share
 #: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
 #: model_terms:ir.ui.view,arch_db:pan_appointments.type_kanban
 #: model_terms:ir.ui.view,arch_db:pan_appointments.type_list
 msgid "Share"
+msgstr ""
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_share
+msgid "Share Appointment Times"
+msgstr ""
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
+#: model_terms:ir.ui.view,arch_db:pan_appointments.share_form
+msgid "Share Times"
 msgstr ""
 
 #. module: pan_appointments
@@ -1887,6 +2042,7 @@ msgstr ""
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__start
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__start
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share_time__start
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__start_datetime
 msgid "Start"
 msgstr ""
@@ -1904,8 +2060,10 @@ msgstr ""
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__state
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__state
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__state
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
 #: model_terms:ir.ui.view,arch_db:pan_appointments.my_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_search
 msgid "Status"
 msgstr ""
 
@@ -1927,11 +2085,6 @@ msgstr ""
 #. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
 msgid "Switch on JavaScript to choose a time."
-msgstr ""
-
-#. module: pan_appointments
-#: model:pan.appointment.type,name:pan_appointments.demo_type_table
-msgid "Table for Lunch"
 msgstr ""
 
 #. module: pan_appointments
@@ -2130,8 +2283,18 @@ msgid "Time Zone"
 msgstr ""
 
 #. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__time_ids
+msgid "Times"
+msgstr ""
+
+#. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__tz
 msgid "Timezone"
+msgstr ""
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__name
+msgid "Title"
 msgstr ""
 
 #. module: pan_appointments
@@ -2187,8 +2350,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__type_id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__type_id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__question_type
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__type_id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__type_id
+#: model_terms:ir.ui.view,arch_db:pan_appointments.answer_report_search
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_search
 msgid "Type"
 msgstr ""
 
@@ -2202,6 +2368,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__type_ids
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__type_ids
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__type_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__type_ids
 msgid "Types"
 msgstr ""
 
@@ -2275,8 +2442,9 @@ msgid "What"
 msgstr ""
 
 #. module: pan_appointments
-#: model:pan.appointment.question,name:pan_appointments.demo_question_topic
-msgid "What is it about?"
+#. odoo-python
+#: code:addons/pan_appointments/models/share.py:0
+msgid "What an appointment is about comes from its link."
 msgstr ""
 
 #. module: pan_appointments
@@ -2299,10 +2467,13 @@ msgstr ""
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__user_id
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__choice
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__user_id
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
 #: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
 #: model_terms:ir.ui.view,arch_db:pan_appointments.mail_details
 #: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_search
+#: model_terms:ir.ui.view,arch_db:pan_appointments.subject_message
 msgid "With"
 msgstr ""
 
@@ -2314,6 +2485,12 @@ msgstr ""
 
 #. module: pan_appointments
 #. odoo-python
+#: code:addons/pan_appointments/models/share.py:0
+msgid "With somebody else"
+msgstr ""
+
+#. module: pan_appointments
+#. odoo-python
 #: code:addons/pan_appointments/models/booking_mail.py:0
 msgid "With somebody else: %s"
 msgstr ""
@@ -2321,6 +2498,12 @@ msgstr ""
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__respect_working_hours
 msgid "Within Working Hours"
+msgstr ""
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_report__hours
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_report__places
+msgid "Without what is cancelled."
 msgstr ""
 
 #. module: pan_appointments

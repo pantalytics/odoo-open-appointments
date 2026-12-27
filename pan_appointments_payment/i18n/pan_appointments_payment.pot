@@ -1,0 +1,550 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_appointments_payment
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 06:55+0000\n"
+"PO-Revision-Date: 2026-12-27 06:55+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/appointment_type.py:0
+msgid "%s belongs to another company."
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "%s was paid. Decide about a refund."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:mail.template,body_html:pan_appointments_payment.mail_refund
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.contact_name or ''\">Ann Smith</t>,</p>\n"
+"    <p t-if=\"object.state == 'cancelled'\">Your payment came in when your appointment was cancelled or this time was taken. It is not booked.</p>\n"
+"    <p t-else=\"\">You paid twice for this appointment. It is booked.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <p>You get <b t-out=\"object._get_refund_due()\" t-options=\"{'widget': 'monetary', 'display_currency': object.currency_id}\">60.50</b> back.</p>\n"
+"    <p style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">View Appointment</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:mail.template,body_html:pan_appointments_payment.mail_paid
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.contact_name or ''\">Ann Smith</t>,</p>\n"
+"    <p>We have received your payment of <b t-out=\"object.amount_total\" t-options=\"{'widget': 'monetary', 'display_currency': object.currency_id}\">60.50</b>.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <p style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object._get_invoice_url()\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">View Invoice</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:mail.template,body_html:pan_appointments_payment.mail_to_pay
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.contact_name or ''\">Ann Smith</t>,</p>\n"
+"    <p>Your appointment is booked once your payment is in.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <t t-set=\"payment\" t-value=\"object.transaction_ids.filtered(lambda t: t.state == 'pending')[-1:]\"/>\n"
+"    <p>Amount: <b t-out=\"object.amount_total\" t-options=\"{'widget': 'monetary', 'display_currency': object.currency_id}\">60.50</b></p>\n"
+"    <div t-if=\"not is_html_empty(payment.provider_id.pending_msg)\" t-out=\"payment.provider_id.pending_msg\"/>\n"
+"    <p t-if=\"payment\">Reference: <b t-out=\"payment.reference\">APT12</b></p>\n"
+"    <p style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">View Payment</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.type_facts
+msgid ""
+"<i class=\"fa fa-fw fa-credit-card me-1\" role=\"img\" aria-label=\"Price\" "
+"title=\"Price\"/>"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid ""
+"<i class=\"fa fa-hourglass-half text-warning me-2\" role=\"img\" aria-"
+"hidden=\"true\"/>Waiting for your payment"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid ""
+"<i class=\"fa fa-times-circle text-danger me-2\" role=\"img\" aria-"
+"hidden=\"true\"/>Not booked"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_form
+msgid "<span class=\"o_stat_text\">Invoice</span>"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_form
+msgid "<span class=\"o_stat_text\">Payments</span>"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "A customer may still pay for this."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,help:pan_appointments_payment.field_pan_appointment_type__has_payment
+msgid "An appointment is booked once it is paid."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model,name:pan_appointments_payment.model_pan_appointment_booking
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_payment_transaction__pan_booking_id
+#: model:ir.model.fields.selection,name:pan_appointments_payment.selection__pan_appointment_type__price_per__booking
+msgid "Appointment"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model,name:pan_appointments_payment.model_pan_appointment_type
+msgid "Appointment Type"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:mail.template,name:pan_appointments_payment.mail_paid
+msgid "Appointment: Paid"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:mail.template,name:pan_appointments_payment.mail_refund
+msgid "Appointment: Paid Too Late or Twice"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:mail.template,name:pan_appointments_payment.mail_to_pay
+msgid "Appointment: To Pay"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.actions.server,name:pan_appointments_payment.cron_release_unpaid_ir_actions_server
+msgid "Appointments: cancel what was not paid"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_form
+msgid "Book Without Payment"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Cancelled, was paid"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "Choose Another Time"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/controllers/pay.py:0
+msgid "Choose another way to pay."
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/appointment_type.py:0
+msgid "Choose the company that gets the payment."
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/appointment_type.py:0
+msgid "Choose the product to pay for."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.details_page
+msgid "Continue to Payment"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__display_name
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__display_name
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_payment_transaction__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__fiscal_position_id
+msgid "Fiscal Position"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_page
+msgid "For a refund, contact"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Give %s back to the customer."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.constraint,message:pan_appointments_payment.constraint_pan_appointment_type_payment_limits
+msgid "Give customers 5 minutes or more to pay."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,help:pan_appointments_payment.field_pan_appointment_type__hold_minutes
+msgid "How long a time is kept for a customer who is paying."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,help:pan_appointments_payment.field_pan_appointment_type__pending_days
+msgid ""
+"How long a time is kept when the money is on its way, as with a bank "
+"transfer."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__id
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__id
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_payment_transaction__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "Including"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__invoice_id
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_page
+msgid "Invoice"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__is_waiting
+msgid "Is Waiting"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,help:pan_appointments_payment.field_pan_appointment_type__product_id
+msgid "Its sales price and taxes are what the customer pays."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__pay_until
+msgid "Kept Until"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__no_provider
+msgid "No Provider"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.type_form
+msgid ""
+"No payment provider is published for this company: customers cannot pay."
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Only a payment changes this."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__amount_paid
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_page
+msgid "Paid"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__paid_state
+msgid "Paid State"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Paid too late"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Paid twice"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Paid, not in the books"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Paid, without an invoice"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:mail.template,subject:pan_appointments_payment.mail_paid
+msgid "Paid: {{ object.type_id.name }} {{ object.when }}"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "Pay Another Way"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.type_form
+msgid "Payment"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_form
+msgid "Payment Received"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model,name:pan_appointments_payment.model_payment_transaction
+msgid "Payment Transaction"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__transaction_ids
+msgid "Payments"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "People"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields.selection,name:pan_appointments_payment.selection__pan_appointment_type__price_per__place
+msgid "Person"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__amount_total
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "Price"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__price_unit
+msgid "Price Unit"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__price_per
+msgid "Price per"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__product_id
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__product_id
+msgid "Product"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__quantity
+msgid "Quantity"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "Reference"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__state
+msgid "Status"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__amount_tax
+msgid "Tax"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__tax_ids
+msgid "Taxes"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "The payment did not work. Try again."
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking_pay.py:0
+msgid "This appointment is paid or cancelled."
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "This is for who does the invoices."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "This time is no longer free. Choose another one."
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking_pay.py:0
+msgid "This time is not free any more."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "This time is yours until"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking_pay.py:0
+msgid "This time was taken before your payment came in."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__hold_minutes
+msgid "Time to Pay"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields.selection,name:pan_appointments_payment.selection__pan_appointment_booking__state__unpaid
+msgid "To Pay"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:mail.template,subject:pan_appointments_payment.mail_to_pay
+msgid "To pay: {{ object.type_id.name }} {{ object.when }}"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking_pay.py:0
+msgid "Too many tries. Contact us to pay."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.details_page
+msgid "Total"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__has_payment
+msgid "Up-front Payment"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__pending_days
+msgid "Wait for a Transfer"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid ""
+"We have your payment. You get an email once your appointment is booked."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "What"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "When"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_page
+msgid "You get"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:mail.template,subject:pan_appointments_payment.mail_refund
+msgid "You get your money back: {{ object.type_id.name }} {{ object.when }}"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid ""
+"Your appointment is booked once your payment is in. You get an email then."
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Your payment did not come in on time."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_page
+msgid "back."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.type_form
+msgid "days"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.type_form
+msgid "minutes"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.type_facts
+msgid "per person"
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "tax"
+msgstr ""
