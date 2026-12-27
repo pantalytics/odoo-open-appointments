@@ -4,7 +4,7 @@ import re
 from datetime import datetime
 
 from odoo.http import request
-from odoo.tools import email_normalize, email_split
+from odoo.tools import consteq, email_normalize
 
 from ..models.question import CHOICES
 from ..tools import valid_tz
@@ -50,14 +50,10 @@ class Access:
         return self._in_context(kind), link
 
     def _get_booking(self, token):
-        booking = (
-            request.env["pan.appointment.booking"]
-            .sudo()
-            .search([("token", "=", clean(token))], limit=1)
-            if token
-            else None
-        )
-        if not booking:
+        token = clean(token)
+        Booking = request.env["pan.appointment.booking"].sudo()
+        booking = token and Booking.search([("token", "=", token)], limit=1)
+        if not booking or not consteq(booking.token, token):
             raise request.not_found()
         return self._in_context(booking)
 
@@ -188,21 +184,5 @@ class Access:
             and (not mine.company_id or mine.company_id in companies)
         ):
             return mine
-        Partner = request.env["res.partner"].sudo()
-        found = Partner.search(
-            [
-                ("email_normalized", "=", email),
-                ("company_id", "in", [False, *companies.ids]),
-            ],
-            limit=1,
-            order="id",
-        )
-        return found or Partner.create(
-            {
-                "name": values.get("contact_name") or email_split(email)[0],
-                "email": email,
-                "phone": values.get("phone"),
-                "lang": request.env.lang,
-                "tz": tz,
-            }
-        )
+        Booking = request.env["pan.appointment.booking"].sudo()
+        return Booking._find_customer(kind, {**values, "tz": tz})

@@ -28,6 +28,44 @@ class AppointmentBooking(models.Model):
             {k: v for k, v in self.env.context.items() if k not in inner}
         )
 
+    def _with_customer(self, vals_list):
+        """Who has no contact yet: the name is typed, and we find or make it. That takes no right to change contacts."""
+        self.browse().check_access("create")
+        chosen = self.default_get(["partner_id"]).get("partner_id")
+        Type = self.env["pan.appointment.type"]
+        out = []
+        for vals in vals_list:
+            known = vals.get("partner_id") or "partner_id" not in vals and chosen
+            if not known and (vals.get("contact_name") or "").strip():
+                kind = Type.browse(vals.get("type_id"))
+                vals = {**vals, "partner_id": self._find_customer(kind, vals).id}
+            out.append(vals)
+        return out
+
+    def _find_customer(self, kind, values):
+        """The contact with this address, or a new one. What is known of somebody is not changed."""
+        email = email_normalize(values.get("email") or "")
+        # Of the type only: which company it becomes without one depends on who is free
+        companies = kind.sudo().company_id.parent_ids
+        Partner = self.env["res.partner"]
+        found = email and Partner.search(
+            [
+                ("email_normalized", "=", email),
+                ("company_id", "in", [False, *companies.ids]),
+            ],
+            limit=1,
+            order="id",
+        )
+        return found or Partner.sudo().create(
+            {
+                "name": values.get("contact_name") or email.split("@")[0],
+                "email": email or values.get("email"),
+                "phone": values.get("phone"),
+                "lang": self.env.lang,
+                "tz": values.get("tz"),
+            }
+        ).sudo(self.env.su)
+
     def _get_snapshot(self):
         self.ensure_one()
         return {

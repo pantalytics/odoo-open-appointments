@@ -310,6 +310,8 @@ class AppointmentBooking(models.Model):
         importing = self._is_importing()
         self._check_event(vals_list)
         self = self._without_inner_defaults()
+        if not importing:
+            vals_list = self._with_customer(vals_list)
         vals_list = [
             {
                 **vals,

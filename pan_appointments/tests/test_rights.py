@@ -362,10 +362,6 @@ class TestRights(AppointmentCase):
         with self.assertRaises(UserError):
             self.mine.with_env(env).partner_id = self.other.with_env(env)
 
-    def test_user_makes_a_customer(self):
-        partner = self.env["res.partner"].with_user(self.planner).create({"name": "N"})
-        self.assertTrue(partner)
-
     def test_manager_duplicates_a_table(self):
         table = self.env["pan.appointment.resource"].create(
             {"name": "Table", "capacity": 4}

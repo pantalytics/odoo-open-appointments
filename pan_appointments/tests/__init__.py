@@ -3,6 +3,7 @@
 from . import test_booking
 from . import test_calendar
 from . import test_changes
+from . import test_customer
 from . import test_dutch
 from . import test_concurrent
 from . import test_mail
@@ -11,3 +12,4 @@ from . import test_people
 from . import test_resources
 from . import test_rights
 from . import test_times
+from . import test_update
