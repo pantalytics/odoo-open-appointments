@@ -19,6 +19,9 @@ proven, so do not count on it.
 - **Confirm by hand** or at once. A request holds the time.
 - **Customers** see times on their own clock, bring guests, answer questions, move and cancel by the link in their mail.
 - **Links** to share one type, a few, or one colleague. A type that is not published can only be found that way.
+- **Up-front payment** with `pan_appointments_payment`, on Odoo's own payment providers. The price is a service product,
+  the time is held while the customer pays, and the invoice is made once it is paid. It installs itself where Odoo's
+  invoicing and online payments are, and does nothing until a type asks for it. Refunds are by hand.
 - **Reminders** by email. **Dutch** is included.
 
 ## Installing

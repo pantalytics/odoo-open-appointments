@@ -50,9 +50,9 @@ class TestPayConcurrent(test_concurrent.TestConcurrent):
                 [
                     {
                         "provider_id": env["payment.provider"].search([], limit=1).id,
-                        "payment_method_id": env["payment.method"]
-                        .search([], limit=1)
-                        .id,
+                        "payment_method_id": env.ref(
+                            "payment.payment_method_unknown"
+                        ).id,
                         "reference": f"{self.name} {number}",
                         "amount": 50,
                         "currency_id": booking.currency_id.id,

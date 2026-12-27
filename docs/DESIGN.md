@@ -77,12 +77,13 @@ Its idea to subtract meetings and leaves from the working hours is the same as o
 | A changed person is told to both colleagues, and to the customer when customers choose the person | Otherwise nothing they chose changed |
 | Who plans by hand is warned, not stopped: busy, closed, too many people, outside the opening hours | A chair can be added and a room opened. Only a place somebody else has is refused |
 | Closing goes through Close Resources, also from Configuration | It shows who is booked in that time |
+| Paying in advance is `pan_appointments_payment`, which installs itself where `account_payment` is | It needs accounting, and who has that gets it without looking for it. It does nothing until a type asks for a payment |
+| Refunds are by hand | Whether money goes back after a cancellation is the company's choice. The office gets an activity |
 
 ## Not there
 
 | What | Why |
 |---|---|
-| Paying in advance | Needs a payment flow and refunds. Later, as a module of its own |
 | A lead in CRM for every booking | The same; the booking has the contact |
 | Google Reserve | A contract between Google and Odoo S.A. |
 | A timeline of resources | `pan_web_gantt` is in Open Planning. The calendar view shows them until that is shared |
