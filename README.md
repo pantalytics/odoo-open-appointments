@@ -19,6 +19,10 @@ proven, so do not count on it.
 - **Confirm by hand** or at once. A request holds the time.
 - **Customers** see times on their own clock, bring guests, answer questions, move and cancel by the link in their mail.
 - **Links** to share one type, a few, or one colleague. A type that is not published can only be found that way.
+- **On another website**: a link has a piece of HTML that shows the booking pages in a frame there. Only the websites you
+  fill in can show it. It works without cookies.
+- **On your website**: with Odoo's Website installed, Open Appointments on the Website comes along. A type is on all your
+  websites or on one, there is a switch to publish on its page, a menu item, and a block for the website builder.
 - **Reminders** by email. **Dutch** is included.
 
 ## Installing

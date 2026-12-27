@@ -49,7 +49,8 @@ class WebsiteAppointments(AppointmentController):
         self._use_lang(lang)
         Kind = request.env["pan.appointment.type"].sudo()
         domain = Kind._get_page_domain()
-        wanted = [to_int(i) for i in type_ids[:MAX_TYPES]] if type_ids else []
+        wanted = type_ids if isinstance(type_ids, list) else []
+        wanted = [to_int(i) for i in wanted[:MAX_TYPES]]
         if wanted:
             domain.append(("id", "in", wanted))
         kinds = Kind.search(domain, limit=MAX_TYPES)

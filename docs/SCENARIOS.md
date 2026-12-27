@@ -96,8 +96,8 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | R12 | Receptionist | Books somebody by phone who is new, without a right on contacts | The contact is made, the customer gets the mail | must | hand, unit |
 | R13 | Administrator | Types 45 as duration | Told that it is longer than the opening hours | | unit |
 | R14 | Company | Has Website installed, in two languages | The pages work in both, in its layout | must | hand |
-| R15 | Company | Uses reCAPTCHA or Turnstile | A robot is refused | | todo |
-| R16 | Company | Offers a video call | A link in the mail that works | | todo |
+| R15 | Company | Uses reCAPTCHA or Turnstile | A robot is refused, a customer who tries again keeps what they typed. The answer of Google is a stand-in; Turnstile goes through the same call and was not run by itself | must | http, `website.cjs` |
+| R16 | Company | Offers a video call | A link on the page and in the mail that opens the call without signing in, the same after moving | must | http |
 | R17 | Administrator | Sends more along with a room than a room | Nothing is written that they may not write | must | hand, unit |
 | R18 | User | Points a booking to a meeting, a contact or an email template that is not theirs | Refused | must | unit |
 | R19 | Employee | Moves, archives or deletes the meeting of a customer of somebody else | Refused | must | unit |
@@ -112,3 +112,34 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | R28 | Receptionist | Books somebody whose address is known | That contact, unchanged | must | unit |
 | R29 | Administrator | Gives somebody User or Administrator | They cannot change contacts by it | must | unit |
 | R30 | Company | Updates from 19.0.1.0.0 | Who could change contacts still can, given by hand or not; no booking changes, no mail | must | update, unit |
+
+## On the website, and on other websites
+
+`embed.cjs`, `website.cjs` and `hasty.cjs` are scripts in `tools/e2e`, in a browser at 1440 and 390 wide.
+
+| Id | Who | What | Expected | Must | How |
+|---|---|---|---|---|---|
+| S01 | Customer | Books in a frame on another website | Works, also when the browser blocks everything of third parties, and the frame grows along | must | `embed.cjs` |
+| S02 | Customer | Goes back in the frame after booking | Their own appointment | | `embed.cjs` |
+| S03 | Another website | Frames a page, a link without sites, or a link of other sites | The browser refuses it | must | `embed.cjs`, http |
+| S04 | User | Fills in where the link may be shown and copies the HTML | A frame that works | must | `embed.cjs`, unit |
+| S05 | Colleague | Is signed in and looks at a frame of ours elsewhere | A visitor like everybody, no button that works for them | must | http |
+| S06 | Company | Has two websites and puts a type on one | On that page, in that menu and site map only; its link works everywhere | must | http |
+| S07 | Search engine | Reads the site map | Published types of that website, with a title and description. No links, no bookings | must | http |
+| S08 | Administrator | Deletes the menu item and updates | It stays away | | update |
+| S09 | Company | Uninstalls the website part | The menu item goes, types, bookings and pages stay | must | update |
+| S10 | Administrator | Uses the switch on the page of a type | Published, or not there for visitors | must | `website.cjs`, http |
+| S11 | Administrator | Puts the block in a page and chooses types and a layout | It shows them; the page keeps numbers only, no names | must | `website.cjs`, http |
+| S12 | Customer | Books from the block | Works | must | `website.cjs` |
+| S13 | Administrator | Unpublishes or deletes a type that is in a block | It leaves the block. With none left there is no block, never all types | must | `website.cjs`, http |
+| S14 | Company | Updates from 19.0.1.1.0 with types, links and bookings | All of it is still there and works | must | update |
+| S20 | Customer in a hurry | Presses Book three times | One appointment | must | `hasty.cjs` |
+| S21 | Customer in a hurry | Types nonsense | Told at the field, the rest stays | must | `hasty.cjs` |
+| S22 | Two customers at one screen | Have the same time open in two tabs | One gets it, the other chooses another time without typing again | must | `hasty.cjs`, http |
+| S23 | Customer in a hurry | Goes back, forward and reloads after booking | The appointment, once | must | `hasty.cjs` |
+| S24 | Customer in a hurry | Opens the form again while the first is on its way, and books again | The appointment, once, and not "not free any more" | must | `hasty.cjs`, http |
+| S25 | Customer in a hurry | Moves in two tabs, and presses twice | The last one counts, one mail for each move | must | `hasty.cjs` |
+| S26 | Customer in a hurry | Cancels twice, and moves it in an old tab | Cancelled, one mail | must | `hasty.cjs` |
+| S27 | Customer in a hurry | Taps through the months while the connection drops | The last one shows, and Try again | | `hasty.cjs` |
+| S28 | Customer in a hurry | Changes the time zone and the time from the form | The day and the zone they had, and what they typed | | `hasty.cjs` |
+| S29 | Somebody | Changes the address of the page | A page, never an error | must | `hasty.cjs` |

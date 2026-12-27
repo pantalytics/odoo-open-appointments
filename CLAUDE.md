@@ -10,6 +10,8 @@ One of the open apps, next to Helpdesk, Planning and others.
 | `pan_appointments/models/appointment_type_slots.py` | Which times are free |
 | `pan_appointments/models/booking_places.py` | Locking, and the one check every booking and move ends in |
 | `pan_appointments/controllers/` | The pages for customers |
+| `pan_appointments/controllers/embed.py` | How a page is sent: who may frame it, and what a link on it carries along |
+| `pan_appointments_website/` | Per website, publish switch, menu item, site map, block. Installs itself with Website |
 | `docs/SCENARIOS.md` | One line per expectation, with how it was run |
 | `tools/` | The checks below |
 
@@ -21,6 +23,7 @@ ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python tools/ci_test.sh   # no Docke
 BASE_REF=origin/main tools/ci_version_bump.sh
 ruff check . && ruff format --check .     # the version in .github/workflows/ci.yml
 BASE=http://127.0.0.1:8069 DB=appointments node tools/e2e/run.cjs   # a running Odoo with demo data, admin/admin
+# also embed.cjs, website.cjs (needs Website) and hasty.cjs
 ```
 
 CI does not run the e2e script: run it by hand.

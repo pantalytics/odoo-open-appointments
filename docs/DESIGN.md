@@ -86,7 +86,6 @@ Its idea to subtract meetings and leaves from the working hours is the same as o
 | A lead in CRM for every booking | The same; the booking has the contact |
 | Google Reserve | A contract between Google and Odoo S.A. |
 | A timeline of resources | `pan_web_gantt` is in Open Planning. The calendar view shows them until that is shared |
-| Blocks for the website builder | The link works in any button |
 | A lock on ordinary meetings | A colleague who plans a meeting in the same second as a customer books gets both; the form shows it |
 
 ## Bringing Enterprise data along
