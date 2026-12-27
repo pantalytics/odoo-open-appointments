@@ -107,10 +107,26 @@ class AppointmentInvite(models.Model):
         for invite in self:
             invite.url = f"{invite.get_base_url()}/book/{invite.short_code or ''}"
 
-    def _get_or_create(self, types):
-        found = self.search([("choice", "=", "all"), ("type_ids", "in", types.ids)])
+    def _get_or_create(self, types, **about):
+        """The link to these types for everybody, or the one that is about ``about`` only."""
+        domain = [("choice", "=", "all"), ("type_ids", "in", types.ids)]
+        # As superuser: not everybody may read what a link can be about
+        domain += [(name, "=", about.get(name, False)) for name in self._get_subjects()]
+        found = self.sudo().search(domain).sudo(False)._filtered_access("read")
         found = found.filtered(lambda i: i.type_ids == types)
-        return found[:1] or self.create({"type_ids": [(6, 0, types.ids)]})
+        return found[:1] or self.create({"type_ids": [(6, 0, types.ids)], **about})
+
+    def _get_share_action(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Share"),
+            "res_model": "pan.appointment.invite",
+            "res_id": self.id,
+            "view_mode": "form",
+            "views": [(self.env.ref("pan_appointments.invite_form_share").id, "form")],
+            "target": "new",
+        }
 
     def _get_by_token(self, token):
         invite = self.sudo().search([("token", "=", token)], limit=1) if token else self

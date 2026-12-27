@@ -5,7 +5,7 @@ What a customer and a small company do with this app, and what goes wrong. One l
 - `todo`: not run yet
 - `unit`: an Odoo test; `http`: an Odoo test over HTTP
 - `both`: an Odoo test with transactions at the same moment
-- `E01`: the check with that number in tools/e2e/run.cjs, in a browser
+- `E01`: the check with that number in tools/e2e/run.cjs, in a browser; E41 and up are in tools/e2e/crm.cjs
 - `hand`: run once on a lab database, not kept as a script
 - `update`: run once, from the version before to this one
 - `✗`: does not do what is expected, with the reason
@@ -112,3 +112,33 @@ What a customer and a small company do with this app, and what goes wrong. One l
 | R28 | Receptionist | Books somebody whose address is known | That contact, unchanged | must | unit |
 | R29 | Administrator | Gives somebody User or Administrator | They cannot change contacts by it | must | unit |
 | R30 | Company | Updates from 19.0.1.0.0 | Who could change contacts still can, given by hand or not; no booking changes, no mail | must | update, unit |
+
+## Customers, opportunities and numbers
+
+| Id | Who | What | Expected | Must | How |
+|---|---|---|---|---|---|
+| C01 | Customer | Books a type that makes opportunities | One, with the contact, the answers in the notes and the salesperson | must | E41, http, unit |
+| C02 | Customer | Presses Book twice | One opportunity | must | http |
+| C03 | Two colleagues | Confirm the same request at the same moment | One opportunity | must | both |
+| C04 | Customer | Sends a request that is refused | No opportunity | must | unit |
+| C05 | Customer | Moves and cancels | Told in the opportunity, with the reason | must | http, unit |
+| C06 | Salesperson | Deletes the opportunity, and the booking goes on | No second one | must | unit |
+| C07 | Salesperson | Merges two opportunities | The appointments and the links go along | must | unit |
+| C08 | Known customer | Types another name and phone | In the notes, the contact stays as it was | must | http, unit |
+| C09 | Somebody new | Books twice at the same moment | One contact | must | both |
+| C10 | Customer | Has a salesperson, who is free | Gets that one, and reads nothing about it before | must | http, unit |
+| C11 | Customer | Has a salesperson, who is busy or not in the type | Gets another | must | unit |
+| C12 | Two customers | Of one salesperson, take the same time at the same moment | One gets the salesperson, one a colleague | must | both |
+| C13 | Salesperson | Shares a type from an opportunity | What is booked belongs to it, nothing new is made | must | E42, http, unit |
+| C14 | Salesperson | Shares a few chosen times | Only those, also on a Saturday; a taken one is refused | must | E43, unit |
+| C15 | Visitor | Opens that link | Nothing of the opportunity on the page | must | E42, http |
+| C16 | User without CRM | Shares the same type | The link of everybody, not the one of the opportunity | must | unit |
+| C17 | User | Points a link or a booking to an opportunity that is not theirs | Refused | must | unit |
+| C18 | Recruiter | Shares times with an applicant | The booking belongs to the applicant, and is no opportunity | | E45, unit |
+| C19 | Administrator | Opens Reporting | Appointments, hours, people, no shows, cancelled and days ahead, by type, person, resource, day and month | must | E44, unit |
+| C20 | Employee | Opens Reporting | Only their own | must | unit |
+| C21 | Administrator | Looks at the answers | How often each choice was given | | E44, unit |
+| C22 | Contact who gets a copy | A customer books, moves or cancels | One mail each time, without the link and without other customers | must | E41, unit |
+| C23 | Migrate | Brings in bookings with their opportunity | Linked, nothing new made and nothing said | must | unit |
+| C24 | Administrator | Updates from 19.0.1.1.0 | No booking changes, no mail | must | update |
+| C25 | Administrator | Uninstalls the part for CRM, then the app | The opportunities stay, linked to their meetings | must | hand |

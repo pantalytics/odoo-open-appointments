@@ -6,7 +6,6 @@
     <menuitem id="menu_bookings" parent="menu_root" action="booking_action" sequence="10" />
     <menuitem id="menu_types" parent="menu_root" action="type_action" sequence="20" groups="group_user" />
     <menuitem id="menu_links" parent="menu_root" action="invite_action" sequence="30" groups="group_user" />
-    <menuitem id="menu_report" parent="menu_root" action="booking_action_report" name="Reporting" sequence="40" groups="group_user" />
     <menuitem id="menu_config" parent="menu_root" name="Configuration" sequence="50" groups="group_manager" />
     <menuitem id="menu_resources" parent="menu_config" action="resource_action" sequence="10" />
     <menuitem id="menu_closed" parent="menu_config" action="leave_action" sequence="20" />

@@ -19,6 +19,11 @@ proven, so do not count on it.
 - **Confirm by hand** or at once. A request holds the time.
 - **Customers** see times on their own clock, bring guests, answer questions, move and cancel by the link in their mail.
 - **Links** to share one type, a few, or one colleague. A type that is not published can only be found that way.
+- **Copies**: contacts who get an email about every booking, move and cancellation of a type.
+- **Reporting** on appointments and on the answers customers gave. An employee sees only their own.
+- **With CRM** (`pan_appointments_crm`): a booking makes an opportunity, a customer gets the salesperson they have, and
+  Share Times on an opportunity gives a link for that customer.
+- **With Recruitment** (`pan_appointments_hr_recruitment`): Share Times on an applicant.
 - **Reminders** by email. **Dutch** is included.
 
 ## Installing
@@ -29,6 +34,7 @@ layout.
 1. Get this repository on the server, branch `19.0` once there is a release, `main` until then.
 2. Put its folder on `addons_path`, next to Odoo's own.
 3. Restart Odoo, choose Update Apps List, and install Open Appointments.
+   The parts for CRM and Recruitment come along when those apps are there. After an update, install them by hand.
 4. Give who handles appointments the right User, and who sets it up Administrator. Employees need nothing: they see
    their own appointments.
 5. Make a type and publish it. It is on `/appointments`.

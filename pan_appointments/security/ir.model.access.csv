@@ -23,3 +23,6 @@ access_invite_group_user,pan_appointment_invite,model_pan_appointment_invite,gro
 access_cancel_employee,pan_appointment_cancel,model_pan_appointment_cancel,base.group_user,1,1,1,1
 access_close_group_manager,pan_appointment_close,model_pan_appointment_close,group_manager,1,1,1,1
 access_lock_employee,pan_appointment_lock,model_pan_appointment_lock,base.group_system,0,0,0,0
+access_report_employee,pan_appointment_report,model_pan_appointment_report,base.group_user,1,0,0,0
+access_share_group_user,pan_appointment_share,model_pan_appointment_share,group_user,1,1,1,1
+access_share_time_group_user,pan_appointment_share_time,model_pan_appointment_share_time,group_user,1,1,1,1
