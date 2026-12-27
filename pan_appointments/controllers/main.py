@@ -12,7 +12,7 @@ from odoo.tools import format_date, format_time
 from odoo.tools.misc import babel_locale_parse, get_lang
 
 from ..tools import day_start, to_local
-from .common import Access, clean, to_int
+from .common import Access, clean, to_int, to_moment
 
 
 class AppointmentController(Access, http.Controller):
@@ -87,6 +87,9 @@ class AppointmentController(Access, http.Controller):
         chosen = to_int(who)
         if len(people) == 1:
             chosen = people.id
+        tz = self._get_tz(kind, tz)
+        # Back from the form: the calendar opens on the day they had
+        start = to_moment(request.params.get("start"))
         return self._render(
             "pan_appointments.pick_page",
             {
@@ -97,7 +100,8 @@ class AppointmentController(Access, http.Controller):
                 "chosen": chosen if chosen in people.ids else 0,
                 "max_places": max_places,
                 "places": min(max(to_int(places, 1), 1), max_places),
-                "tz": self._get_tz(kind, tz),
+                "tz": tz,
+                "day": str(to_local(start, tz).date()) if start else None,
                 "timezones": request.env["pan.appointment.type"]
                 ._fields["tz"]
                 ._description_selection(request.env),

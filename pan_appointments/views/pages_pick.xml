@@ -62,7 +62,7 @@
             <t t-if="framed or not website" t-set="title" t-value="additional_title" />
             <div id="wrap" class="o_pan_appointments o_pan_pick container py-4 py-lg-5"
                  t-att-data-type="kind.id" t-att-data-details="url_for('/appointments/%s/details' % kind.id)" t-att-data-embed="1 if framed else None" t-att-data-invite="invite" t-att-data-assign="kind.assign"
-                 t-att-data-token="booking.token if booking else ''" t-att-data-chosen="chosen or ''"
+                 t-att-data-token="booking.token if booking else ''" t-att-data-day="day" t-att-data-chosen="chosen or ''"
                  t-att-data-who="(booking.user_id.id or booking.line_ids.resource_id[:1].id or '') if booking else ''">
                 <div t-if="preview" class="alert alert-info" role="status">Not published. Only colleagues see this page, customers need a link.</div>
                 <div t-if="taken" class="alert alert-warning" role="alert">This time is no longer free. Choose another one.</div>

@@ -36,7 +36,8 @@ export class PanPickTime extends Interaction {
     }
 
     start() {
-        this.load();
+        this.day = this.el.dataset.day;
+        this.load(this.day?.slice(0, 7));
     }
 
     /** Back in a frame after booking: the time that is taken is their own. Elsewhere the server knows. */

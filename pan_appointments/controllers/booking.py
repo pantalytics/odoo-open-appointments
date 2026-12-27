@@ -79,10 +79,9 @@ class BookingController(Access, http.Controller):
             ),
             None,
         )
-        booked = request.session.get("pan_booked") or {}
-        if not stop and not taken and booked.get("time") == [kind.id, str(start)]:
-            # Back in the browser after booking: it is their own appointment that is in the way
-            return request.redirect(f"/appointments/booking/{booked['token']}")
+        if not stop and (own := self._get_own(kind, start, taken and filled)):
+            # Back in the browser after booking, or a second form while the first was on its way
+            return request.redirect(f"/appointments/booking/{own.token}")
         if not stop and not taken:
             return self._go(
                 f"/appointments/{kind.id}",
@@ -117,6 +116,20 @@ class BookingController(Access, http.Controller):
             },
             link,
         )
+
+    def _get_own(self, kind, start, post=None):
+        """Their own appointment, when that is in the way. The session knows, an email address alone opens nothing.
+        With another address it is for somebody else, who has to hear that the time is taken."""
+        booked = request.session.get("pan_booked") or {}
+        if booked.get("time") != [kind.id, str(start)]:
+            return None
+        own = kind.env["pan.appointment.booking"].sudo()
+        own = own.search(
+            [("token", "=", booked["token"]), ("state", "!=", "cancelled")], limit=1
+        )
+        if post and clean(post.get("email")).lower() != (own.email or "").lower():
+            return None
+        return own
 
     def _format(self, kind, start, stop, tz):
         booking = kind.env["pan.appointment.booking"].new(

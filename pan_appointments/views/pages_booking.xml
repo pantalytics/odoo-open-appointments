@@ -11,7 +11,7 @@
             <t t-set="additional_title" t-value="kind.name" />
             <t t-if="framed or not website" t-set="title" t-value="additional_title" />
             <div id="wrap" class="o_pan_appointments o_pan_details o_not_editable container py-4 py-lg-5">
-                <t t-set="back" t-valuef="/appointments/#{kind.id}?invite=#{invite}&amp;tz=#{tz}&amp;places=#{places}&amp;who=#{who or ''}#{'&amp;embed=1' if framed else ''}" />
+                <t t-set="back" t-valuef="/appointments/#{kind.id}?invite=#{invite}&amp;tz=#{tz}&amp;places=#{places}&amp;who=#{who or ''}&amp;start=#{start}#{'&amp;embed=1' if framed else ''}" />
                 <div class="row g-4 g-lg-5">
                     <div class="col-12 col-lg-4">
                         <h1 class="h3" t-out="kind.name" />
