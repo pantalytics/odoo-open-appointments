@@ -4,8 +4,11 @@
 // Needs pan_appointments_payment and payment_demo with its demo data. Makes a type, bookings and invoices, so run it on
 // a database for testing. The numbers are the ones in docs/SCENARIOS.md.
 //   BASE=http://127.0.0.1:8069 DB=appointments node tools/e2e/pay.cjs
+//   SITE=8070: the port of the other website that S15 needs
 //   SHOTS=/some/folder: also writes the screenshots
+const http = require("http");
 const {BASE, RUN, Session, check, done, open, quit} = require("./lib.cjs");
+const SITE = Number(process.env.SITE || 8070);
 const BOOKING = "pan.appointment.booking";
 const FIELDS = ["state", "amount_total", "amount_paid", "invoice_id", "event_id", "activity_ids", "pay_until", "url"];
 
@@ -207,6 +210,41 @@ const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth 
         });
     }
     console.log(BASE, RUN);
+    await check("S15", "a customer pays from a frame on another website", async () => {
+        const invite = await admin.create("pan.appointment.invite", {type_ids: [[6, 0, [kind]]], embed_sites: `http://localhost:${SITE}`});
+        const [{embed_html}] = await admin.call("pan.appointment.invite", "read", [[invite], ["embed_html"]]);
+        const site = http.createServer((req, res) => {
+            res.writeHead(200, {"content-type": "text/html; charset=utf-8"});
+            res.end(`<!DOCTYPE html><body>${embed_html}</body>`);
+        });
+        await new Promise((ok) => site.listen(SITE, ok));
+        const u = await open(null, {});
+        const mail = `frame-${RUN}@example.com`;
+        try {
+            await u.page.goto(`http://localhost:${SITE}/`);
+            const frame = u.page.frameLocator("iframe");
+            await frame.locator(".o_pan_times .btn").last().click();
+            await frame.locator("#name").fill(`Ann ${RUN}`);
+            await frame.locator("#email").fill(mail);
+            await frame.locator("text=Continue to Payment").click();
+            await frame.locator(".o_pan_pay").waitFor();
+            await shot(u.page, "pay-7-frame");
+            const [own] = await Promise.all([u.page.context().waitForEvent("page"), frame.locator("a:text-is('Pay')").click()]);
+            await own.waitForSelector("#o_payment_form");
+            await pay(own, "done");
+            await own.waitForSelector("h1:has-text('Booked')", {timeout: 40000});
+            await own.close();
+            // Chromium without a screen hides no page behind another: say so as a browser would
+            await u.page.frames()[1].evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+            await frame.locator("h1:has-text('Booked')").waitFor();
+            await shot(u.page, "pay-8-frame-booked");
+            const b = await booked(mail);
+            return (b.state === "booked" && (await mails(mail, "Booked")) === 1) || b;
+        } finally {
+            await u.close();
+            site.close();
+        }
+    });
     await quit();
     done();
 })();
