@@ -62,3 +62,24 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | Who may show the frame | Set per link, nobody at first. In a frame everybody is a visitor, so another website cannot book in the name of who is signed in |
 | Paying, moving and cancelling from a frame | In a window of its own: banks do not let their pages be framed |
 | A block without types that are left | Goes away. It never falls back to all types |
+
+## Bringing data in from Enterprise
+
+For who writes the import. As superuser with `pan_appointment_import=True` in the context: no mail, no activity,
+no check of what is free. The types first, then the bookings.
+
+| What | Fill in |
+|---|---|
+| A type on the website | `website_id`, `is_published`, `website_meta_title`, `website_meta_description`, `website_meta_keywords`, `website_meta_og_img`, `seo_name`: the same names. Install `pan_appointments_website` before |
+| A shared link | `embed_sites`: empty, so nobody may frame it until the company says who |
+| A type with a price | `has_payment`, `product_id`, `price_per` |
+| A paid booking | State `booked`, `is_paid`, `invoice_id`, `product_id`, `quantity` (the places when it is per person), `price_unit`, `tax_ids`, `currency_id`, `amount_total`, `amount_tax` |
+| Its payment | `pan_booking_id`, and `is_post_processed`, or Odoo handles it once more |
+| A booking that waits for its payment | `pay_until` |
+| A lead or an applicant | `opportunity_id`, `applicant_id` stay on the meeting; the booking takes them from its `event_id`. On the type `create_opportunity` |
+
+- Payments that are reserved and not captured get no activity by the import: look at those by hand.
+- Blocks on website pages are not brought over.
+- Name the modules that install by themselves in the list to install: `-u` on a database that is there does not
+  add them.
+- Not run with the data of a real Enterprise database.
