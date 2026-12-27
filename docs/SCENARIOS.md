@@ -104,7 +104,7 @@ With `pan_appointments_timeline` and the Gantt view of Open Planning.
 | T17 | Company | Opens the day the clock changes | Opening hours are the hours on the wall | | unit |
 | T18 | Reception | Books by hand where a colleague already is elsewhere | Light grey "Busy" in the calendar of that person, without what it is | | unit |
 | T19 | Company | Archives a table that still has bookings | The bookings keep a row with its name | | unit |
-| T20 | Company | Uninstalls the timeline | Bookings stay, the rest of the app works | must | HOW20 |
+| T20 | Company | Uninstalls the timeline | Bookings stay, the rest of the app works | must | hand |
 
 ## Running it
 
