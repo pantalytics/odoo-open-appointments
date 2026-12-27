@@ -1,0 +1,122 @@
+// Copyright 2026 Pantalytics B.V.
+// License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+// What pan_appointments_website adds: the switch to publish in the website app, and the block in the website builder.
+// Uses the demo data and changes the home page, so run it on a database for testing.
+//   BASE=http://127.0.0.1:8069 DB=appointments node tools/e2e/website.cjs
+//   SHOTS=docs/screens: also writes the screenshots
+const {RUN, Session, check, done, open, quit} = require("./lib.cjs");
+const TYPE = "pan.appointment.type";
+
+(async () => {
+    const admin = await new Session().login("admin");
+    const make = (name, published) =>
+        admin.create(TYPE, {name: `${name} ${RUN}`, is_published: published, videocall: "discuss"});
+    const first = await make("First", true);
+    const second = await make("Second", true);
+    await make("Secret", false);
+    const shot = async (page, name) => {
+        if (process.env.SHOTS) {
+            await page.screenshot({path: `${process.env.SHOTS}/${name}-${page.viewportSize().width}.png`});
+        }
+    };
+
+    await check("S10", "the switch on the page of a type publishes it and takes it off", async () => {
+        const u = await open("admin");
+        const {page} = u;
+        const published = () => admin.get(TYPE, first, "is_published");
+        await u.go(`odoo/action-website.website_preview?path=/appointments/${first}`);
+        const button = page.locator(".o_menu_systray .o_website_publish_container, .o_menu_systray .o_menu_systray_item:has-text('ublished')").first();
+        await button.waitFor();
+        await u.settle(1500);
+        await shot(page, "publish");
+        await button.click();
+        await u.settle(1500);
+        const off = await published();
+        const visitor = await new Session().fetch(`/appointments/${first}`);
+        await button.click();
+        await u.settle(1500);
+        const on = await published();
+        await u.close();
+        return (off === false && visitor.status === 404 && on === true && !u.errors.length) || [off, visitor.status, on, u.errors];
+    });
+
+    const arch = async () => {
+        const views = await admin.call("ir.ui.view", "search_read", [[["key", "=", "website.homepage"]], ["arch_db"]]);
+        return views.map((v) => v.arch_db).join("\n");
+    };
+    await check("S11", "the block goes in a page with the types that are chosen", async () => {
+        const u = await open("admin");
+        const {page} = u;
+        await u.go("odoo/action-website.website_preview?path=/&enable_editor=1");
+        await page.locator(".o-snippets-menu").waitFor({timeout: 60000});
+        await u.settle(1500);
+        await page.locator(".o_snippet[name='Contact & Forms'] .o_snippet_thumbnail_area, [data-snippet-group=contact_and_forms] .o_snippet_thumbnail_area").first().click();
+        const samples = page.frameLocator(".o_add_snippet_dialog iframe").first();
+        await samples.locator("[data-snippet=s_pan_appointments]").waitFor();
+        await u.settle(1500);
+        await shot(page, "block-dialog");
+        await samples.locator("[data-snippet=s_pan_appointments]").click();
+        const site = page.frameLocator(".o_website_preview iframe, iframe.o_iframe").first();
+        const block = site.locator(".s_pan_appointments");
+        await block.locator(`text=First ${RUN}`).waitFor();
+        const secret = await block.locator(`text=Secret ${RUN}`).count();
+        await block.locator("h2").click();
+        await u.settle(800);
+        await shot(page, "block-edit");
+        const choose = async (name) => {
+            await page.locator("[data-label=Types] .o_select_menu_toggler, [data-label=Types] button.o-dropdown, [data-label=Types] .o_select_menu").last().click();
+            await page.locator(`.o_select_menu_item:has-text("${name} ${RUN}"), .o-dropdown-item:has-text("${name} ${RUN}")`).first().click();
+            await u.settle(1000);
+        };
+        await choose("Second");
+        const one = [await block.locator(`text=First ${RUN}`).count(), await block.locator("text=Choose a Time").count()];
+        await shot(page, "block-one");
+        await choose("First");
+        await page.locator("[data-label=Layout] button").first().click();
+        await page.locator(".o-dropdown-item:has-text('List'), [data-action-value=list]").first().click();
+        await u.settle(1000);
+        await shot(page, "block-list");
+        await page.locator("button[data-action=save], .o-snippets-top-actions button:has-text('Save')").first().click();
+        await page.locator(".o-snippets-menu").waitFor({state: "hidden", timeout: 60000});
+        await u.settle(1000);
+        const saved = await arch();
+        const names = [`First ${RUN}`, `Second ${RUN}`, "30 minutes"].filter((n) => saved.includes(n));
+        const ids = saved.match(/data-type-ids="([^"]*)"/)?.[1];
+        await u.close();
+        const got = [secret, ...one, names, ids, u.errors.length];
+        return JSON.stringify(got) === JSON.stringify([0, 0, 1, [], `[${second}, ${first}]`.replace(" ", ""), 0]) || [got, u.errors];
+    });
+
+    for (const phone of [false, true]) {
+        await check("S12", `a visitor books from the block, ${phone ? 390 : 1440}`, async () => {
+            const u = await open(null, {phone});
+            const {page} = u;
+            await u.go("");
+            const block = page.locator(".s_pan_appointments");
+            await block.scrollIntoViewIfNeeded();
+            const items = await block.locator(".list-group-item h3").allInnerTexts();
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+            await shot(page, "block-visitor");
+            await block.locator(`text=First ${RUN}`).click();
+            await page.waitForSelector(".o_pan_times .btn");
+            await u.close();
+            return (items.join() === `Second ${RUN},First ${RUN}` && wide && !u.errors.length) || [items, wide, u.errors];
+        });
+    }
+
+    await check("S13", "unpublished and deleted types leave the block, and with none left it is gone", async () => {
+        await admin.call(TYPE, "write", [[second], {is_published: false}]);
+        const u = await open(null);
+        const block = u.page.locator(".s_pan_appointments");
+        await u.go("");
+        const left = [await block.locator(`text=Second ${RUN}`).count(), await block.locator(`text=First ${RUN}`).count()];
+        await admin.call(TYPE, "unlink", [[first]]);
+        await u.go("");
+        const visible = await block.isVisible();
+        await u.close();
+        return (left.join() === "0,1" && !visible && !u.errors.length) || [left, visible, u.errors];
+    });
+    await quit();
+    done();
+    process.exit();
+})();

@@ -8,6 +8,11 @@ FRAME = "pan_appointments.frame_layout"
 PAGE = "portal.frontend_layout"
 
 
+def clean(value, length=200):
+    text = value if isinstance(value, str) else ""
+    return text.replace("\x00", "").strip()[:length]
+
+
 class Pages:
     """How a page of ours is sent: who may put it in a frame, and what the links on it carry along.
 
@@ -65,7 +70,15 @@ class Pages:
                 "carry": self._carry(link),
             },
         )
+        if link:
+            # Whoever has the link may look, a search engine may not tell everybody
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
         return self._guard(response)
+
+    def _use_lang(self, lang):
+        """A call from a page has the language of that page, which without a cookie nobody knows."""
+        if lang and request.env["res.lang"].sudo()._get_data(code=clean(lang)):
+            request.update_context(lang=clean(lang))
 
     def _guard(self, response):
         """Nobody puts a page with the buttons of a customer or a colleague under something else to click on."""
@@ -75,7 +88,5 @@ class Pages:
         )
         if sites == ["'self'"]:
             response.headers["X-Frame-Options"] = "SAMEORIGIN"
-        else:
-            response.headers["X-Robots-Tag"] = "noindex, nofollow"
         response.headers["Cache-Control"] = "no-store"
         return response

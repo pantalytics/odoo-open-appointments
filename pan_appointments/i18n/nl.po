@@ -2553,3 +2553,8 @@ msgstr "www.example.com"
 #: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share_embed
 msgid "Get HTML"
 msgstr "HTML ophalen"
+
+#. module: pan_appointments
+#: model:ir.ui.view,name:pan_appointments.type_card
+msgid "Appointment: Card"
+msgstr "Afspraak: kaart"

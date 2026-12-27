@@ -120,8 +120,7 @@ class AppointmentController(Access, http.Controller):
         token=None, lang=None, **kwargs,
     ):  # fmt: skip
         """One month as the page draws it: weeks of days, each with its free times."""
-        if lang and request.env["res.lang"].sudo()._get_data(code=clean(lang)):
-            request.update_context(lang=clean(lang))
+        self._use_lang(lang)
         booking = self._get_booking(token) if token else None
         if booking and booking.type_id.id == type_id:
             kind, link = self._in_context(booking.type_id), booking.invite_id

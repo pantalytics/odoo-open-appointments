@@ -8,8 +8,9 @@
 
     <template id="details_page" name="Appointment: Details">
         <t t-call="{{ layout }}">
-            <t t-set="title" t-value="kind.name" />
-            <div id="wrap" class="o_pan_appointments o_pan_details container py-4 py-lg-5">
+            <t t-set="additional_title" t-value="kind.name" />
+            <t t-if="framed or not website" t-set="title" t-value="additional_title" />
+            <div id="wrap" class="o_pan_appointments o_pan_details o_not_editable container py-4 py-lg-5">
                 <t t-set="back" t-valuef="/appointments/#{kind.id}?invite=#{invite}&amp;tz=#{tz}&amp;places=#{places}&amp;who=#{who or ''}#{'&amp;embed=1' if framed else ''}" />
                 <div class="row g-4 g-lg-5">
                     <div class="col-12 col-lg-4">
@@ -103,9 +104,10 @@
 
     <template id="booking_page" name="Appointment: Booking">
         <t t-call="{{ layout }}">
-            <t t-set="title" t-value="kind.name" />
+            <t t-set="additional_title" t-value="kind.name" />
+            <t t-if="framed or not website" t-set="title" t-value="additional_title" />
             <div id="wrap" class="o_pan_appointments container py-4 py-lg-5">
-                <div class="o_pan_narrow o_pan_booked mx-auto" t-att-data-start="booking.start.strftime('%Y-%m-%dT%H:%M') if framed else None">
+                <div class="o_pan_narrow o_pan_booked o_not_editable mx-auto" t-att-data-start="booking.start.strftime('%Y-%m-%dT%H:%M') if framed else None">
                     <div t-if="late" class="alert alert-warning" role="alert">This appointment can no longer be changed here.</div>
                     <h1 class="h2 mb-3">
                         <t t-if="booking.state == 'cancelled'"><i class="fa fa-times-circle text-danger me-2" role="img" aria-hidden="true" />Cancelled</t>

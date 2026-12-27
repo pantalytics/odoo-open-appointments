@@ -4,25 +4,30 @@
 <odoo>
     <template id="types_page" name="Appointments">
         <t t-call="{{ layout }}">
-            <t t-set="title">Appointments</t>
+            <t t-set="additional_title">Appointments</t>
+            <t t-if="framed or not website" t-set="title" t-value="additional_title" />
             <div id="wrap" class="o_pan_appointments container py-4 py-lg-5">
                 <h1 class="h2 mb-4">Book an Appointment</h1>
                 <p t-if="not kinds" class="text-muted">There is nothing to book at the moment.</p>
                 <div class="row g-3">
                     <div t-foreach="kinds" t-as="kind" class="col-12 col-md-6 col-lg-4">
-                        <a t-attf-href="/appointments/#{kind.id}#{carry}" class="card h-100 text-decoration-none">
-                            <img t-if="kind.image_512" t-attf-src="/appointments/#{kind.id}/image/type/#{kind.id}#{carry}" class="card-img-top o_pan_type_image" alt="" loading="lazy" />
-                            <div class="card-body">
-                                <h2 class="h5 card-title" t-out="kind.name" />
-                                <t t-call="pan_appointments.type_facts">
-                                    <t t-set="location" t-value="kind._get_location()" />
-                                </t>
-                            </div>
-                        </a>
+                        <t t-call="pan_appointments.type_card" />
                     </div>
                 </div>
             </div>
         </t>
+    </template>
+
+    <template id="type_card" name="Appointment: Card">
+        <a t-attf-href="/appointments/#{kind.id}#{carry}" class="card h-100 text-decoration-none">
+            <img t-if="kind.image_512" t-attf-src="/appointments/#{kind.id}/image/type/#{kind.id}#{carry}" class="card-img-top o_pan_type_image" alt="" loading="lazy" />
+            <div class="card-body">
+                <h2 class="h5 card-title" t-out="kind.name" />
+                <t t-call="pan_appointments.type_facts">
+                    <t t-set="location" t-value="kind._get_location()" />
+                </t>
+            </div>
+        </a>
     </template>
 
     <template id="type_facts" name="Appointment: Facts">
@@ -53,7 +58,8 @@
 
     <template id="pick_page" name="Appointment: Pick a Time">
         <t t-call="{{ layout }}">
-            <t t-set="title" t-value="kind.name" />
+            <t t-set="additional_title" t-value="kind.name" />
+            <t t-if="framed or not website" t-set="title" t-value="additional_title" />
             <div id="wrap" class="o_pan_appointments o_pan_pick container py-4 py-lg-5"
                  t-att-data-type="kind.id" t-att-data-details="url_for('/appointments/%s/details' % kind.id)" t-att-data-embed="1 if framed else None" t-att-data-invite="invite" t-att-data-assign="kind.assign"
                  t-att-data-token="booking.token if booking else ''" t-att-data-chosen="chosen or ''"
@@ -87,7 +93,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-12 col-lg-8">
+                    <div class="col-12 col-lg-8 o_not_editable">
                         <noscript><p class="alert alert-warning">Switch on JavaScript to choose a time.</p></noscript>
                         <div class="row g-4">
                             <div class="col-12 col-md-7">

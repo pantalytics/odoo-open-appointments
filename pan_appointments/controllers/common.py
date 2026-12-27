@@ -8,7 +8,7 @@ from odoo.tools import consteq, email_normalize
 
 from ..models.question import CHOICES
 from ..tools import valid_tz
-from .embed import Pages
+from .embed import Pages, clean
 
 MAX_TEXT = 2000
 MAX_GUESTS = 10
@@ -28,11 +28,6 @@ def to_moment(value):
     except (TypeError, ValueError):
         return None
     return moment if 1970 < moment.year < 9000 else None
-
-
-def clean(value, length=200):
-    text = value if isinstance(value, str) else ""
-    return text.replace("\x00", "").strip()[:length]
 
 
 class Access(Pages):
