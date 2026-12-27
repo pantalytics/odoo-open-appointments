@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 07:49+0000\n"
-"PO-Revision-Date: 2026-12-27 07:49+0000\n"
+"POT-Creation-Date: 2026-12-27 08:50+0000\n"
+"PO-Revision-Date: 2026-12-27 08:50+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -19,6 +19,18 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_appointments_payment/models/appointment_type.py:0
 msgid "%s belongs to another company."
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "%s is reserved and no longer needed."
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "%s is reserved, not received."
 msgstr ""
 
 #. module: pan_appointments_payment
@@ -117,6 +129,19 @@ msgid "A customer may still pay for this."
 msgstr ""
 
 #. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking_office.py:0
+msgid ""
+"A payment for %s people came in or is on its way. Make another appointment "
+"for who comes extra."
+msgstr ""
+
+#. module: pan_appointments_payment
+#: model:ir.model,name:pan_appointments_payment.model_mail_activity
+msgid "Activity"
+msgstr ""
+
+#. module: pan_appointments_payment
 #: model:ir.model.fields,help:pan_appointments_payment.field_pan_appointment_type__has_payment
 msgid "An appointment is booked once it is paid."
 msgstr ""
@@ -165,6 +190,18 @@ msgid "Cancelled, was paid"
 msgstr ""
 
 #. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Capture or void the payment"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Capture the payment"
+msgstr ""
+
+#. module: pan_appointments_payment
 #: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
 msgid "Choose Another Time"
 msgstr ""
@@ -198,6 +235,7 @@ msgid "Currency"
 msgstr ""
 
 #. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_mail_activity__display_name
 #: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__display_name
 #: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__display_name
 #: model:ir.model.fields,field_description:pan_appointments_payment.field_payment_transaction__display_name
@@ -238,6 +276,7 @@ msgid ""
 msgstr ""
 
 #. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_mail_activity__id
 #: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__id
 #: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__id
 #: model:ir.model.fields,field_description:pan_appointments_payment.field_payment_transaction__id
@@ -317,6 +356,12 @@ msgstr ""
 #. module: pan_appointments_payment
 #. odoo-python
 #: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Paid too much"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
 msgid "Paid twice"
 msgstr ""
 
@@ -354,6 +399,11 @@ msgid "Payment"
 msgstr ""
 
 #. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_mail_activity__pan_payment
+msgid "Payment News"
+msgstr ""
+
+#. module: pan_appointments_payment
 #: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_form
 msgid "Payment Received"
 msgstr ""
@@ -361,6 +411,12 @@ msgstr ""
 #. module: pan_appointments_payment
 #: model:ir.model,name:pan_appointments_payment.model_payment_transaction
 msgid "Payment Transaction"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Payment on its way"
 msgstr ""
 
 #. module: pan_appointments_payment
@@ -434,6 +490,12 @@ msgstr ""
 
 #. module: pan_appointments_payment
 #. odoo-python
+#: code:addons/pan_appointments_payment/controllers/pay.py:0
+msgid "The price has changed. Reload the page."
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
 #: code:addons/pan_appointments_payment/models/booking_pay.py:0
 msgid "This appointment is paid or cancelled."
 msgstr ""
@@ -495,6 +557,12 @@ msgstr ""
 #. module: pan_appointments_payment
 #: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__has_payment
 msgid "Up-front Payment"
+msgstr ""
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Void the payment"
 msgstr ""
 
 #. module: pan_appointments_payment
