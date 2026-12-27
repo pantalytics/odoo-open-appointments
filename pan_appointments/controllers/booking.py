@@ -258,6 +258,20 @@ class BookingController(Access, http.Controller):
             )
         )
 
+    @http.route(
+        "/calendar/view/<string:token>",
+        type="http",
+        auth="public",
+        website=True,
+        sitemap=False,
+        methods=["GET"],
+    )
+    def link_from_before(self, token, **kwargs):
+        """The link in a mail that Enterprise sent. Migrate gave the booking the token of its meeting, and that is the
+        only one that opens it: the meeting of a booking made here has one that guests and colleagues can read."""
+        booking = self._get_booking(token)
+        return self._private(request.redirect(f"/appointments/booking/{booking.token}"))
+
     def _private(self, response):
         response.headers["Cache-Control"] = "no-store"
         response.headers["Referrer-Policy"] = "same-origin"

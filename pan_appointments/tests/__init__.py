@@ -7,8 +7,10 @@ from . import test_customer
 from . import test_dutch
 from . import test_concurrent
 from . import test_mail
+from . import test_old_link
 from . import test_online
 from . import test_people
+
 from . import test_resources
 from . import test_rights
 from . import test_times
