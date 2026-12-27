@@ -2492,3 +2492,64 @@ msgstr "te bevestigen"
 #: model_terms:ir.ui.view,arch_db:pan_appointments.type_kanban
 msgid "upcoming"
 msgstr "komend"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/controllers/booking.py:0
+msgid "The check against robots did not work. Try again."
+msgstr "De controle tegen robots is niet gelukt. Probeer het opnieuw."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+msgid "Move or Cancel"
+msgstr "Verzetten of annuleren"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__embed_html
+msgid "HTML"
+msgstr "HTML"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__embed_sites
+msgid "Websites"
+msgstr "Websites"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_invite__embed_sites
+msgid "Only these websites can show it, e.g. www.example.com. Empty: none."
+msgstr "Alleen deze websites kunnen het tonen, bijv. www.example.com. Leeg: geen."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/invite_embed.py:0
+msgid "\"%s\" is not a website, like www.example.com."
+msgstr "\"%s\" is geen website, zoals www.example.com."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/invite_embed.py:0
+msgid "Fill in %s websites at most."
+msgstr "Vul hoogstens %s websites in."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_embed
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share_embed
+msgid "On Another Website"
+msgstr "Op een andere website"
+
+#. module: pan_appointments
+#: model:ir.ui.view,name:pan_appointments.frame_layout
+msgid "Appointments in a Frame"
+msgstr "Afspraken in een kader"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_embed
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share_embed
+msgid "www.example.com"
+msgstr "www.example.com"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_embed
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share_embed
+msgid "Get HTML"
+msgstr "HTML ophalen"

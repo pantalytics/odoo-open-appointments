@@ -41,6 +41,12 @@
         grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
         max-height: 420px;
         overflow-y: auto;
+
+        .btn {
+            padding-left: 0.25rem;
+            padding-right: 0.25rem;
+            white-space: nowrap;
+        }
     }
 
     .o_pan_type_image {
@@ -67,5 +73,21 @@
     .o_pan_extra {
         position: absolute;
         left: -9999px;
+    }
+}
+
+// As high as what is on it: the page around the frame is told how much that is
+.o_pan_framed {
+    height: auto;
+    background: transparent;
+
+    #wrapwrap {
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .o_pan_times {
+        max-height: none;
     }
 }

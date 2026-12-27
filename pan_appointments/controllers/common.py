@@ -8,6 +8,7 @@ from odoo.tools import consteq, email_normalize
 
 from ..models.question import CHOICES
 from ..tools import valid_tz
+from .embed import Pages
 
 MAX_TEXT = 2000
 MAX_GUESTS = 10
@@ -34,7 +35,7 @@ def clean(value, length=200):
     return text.replace("\x00", "").strip()[:length]
 
 
-class Access:
+class Access(Pages):
     """What a visitor may see. Everything else is simply not there."""
 
     def _get_type(self, type_id, invite=None):
@@ -42,10 +43,11 @@ class Access:
         kind = request.env["pan.appointment.type"].sudo().browse(type_id).exists()
         link = request.env["pan.appointment.invite"].sudo()._get_by_token(clean(invite))
         link = link if link and link.active and kind in link.type_ids else link.browse()
+        self._open_frame(link)
         staff = request.env.user._is_internal() and kind.with_user(
             request.env.user
         ).has_access("read")
-        if not kind or not kind.active or not (link or kind.is_published or staff):
+        if not kind or not kind.active or not (link or kind._is_on_page() or staff):
             raise request.not_found()
         return self._in_context(kind), link
 

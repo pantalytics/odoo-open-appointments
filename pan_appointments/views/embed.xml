@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <template id="frame_layout" name="Appointments in a Frame">
+        <t t-set="html_data" t-value="{'lang': request.env.lang.replace('_', '-'), 'dir': request.env['res.lang']._get_data(code=request.env.lang).direction}" />
+        <t t-set="body_classname" t-value="'o_pan_framed'" />
+        <t t-set="head">
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <t t-call-assets="web.assets_frontend" t-js="false" />
+            <script type="text/javascript">
+                odoo.__session_info__ = <t t-out="json.dumps(request.env['ir.http'].get_frontend_session_info())" />;
+            </script>
+            <t t-call-assets="web.assets_frontend_minimal" t-css="false" defer_load="True" />
+            <t t-call-assets="web.assets_frontend_lazy" t-css="false" lazy_load="True" />
+        </t>
+        <t t-call="web.layout">
+            <main id="wrapwrap">
+                <t t-out="0" />
+            </main>
+        </t>
+    </template>
+
+    <record id="invite_form_embed" model="ir.ui.view">
+        <field name="name">pan.appointment.invite.form.embed</field>
+        <field name="model">pan.appointment.invite</field>
+        <field name="inherit_id" ref="invite_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='booking_count']" position="before">
+                <separator string="On Another Website" />
+                <field name="embed_sites" placeholder="www.example.com" />
+                <button name="action_get_html" type="object" string="Get HTML" class="btn-secondary" colspan="2" invisible="not embed_sites or embed_html" />
+                <field name="embed_html" widget="CopyClipboardChar" invisible="not embed_html" />
+            </xpath>
+        </field>
+    </record>
+    <record id="invite_form_share_embed" model="ir.ui.view">
+        <field name="name">pan.appointment.invite.form.share.embed</field>
+        <field name="model">pan.appointment.invite</field>
+        <field name="inherit_id" ref="invite_form_share" />
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="inside">
+                <separator string="On Another Website" />
+                <field name="embed_sites" placeholder="www.example.com" />
+                <button name="action_get_html" type="object" string="Get HTML" class="btn-secondary" colspan="2" invisible="not embed_sites or embed_html" context="{'pan_share': True}" />
+                <field name="embed_html" widget="CopyClipboardChar" invisible="not embed_html" />
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -25,6 +25,7 @@
         "views/menus.xml",
         "views/pages_pick.xml",
         "views/pages_booking.xml",
+        "views/embed.xml",
         "views/portal.xml",
     ],
     "demo": ["data/demo.xml"],
@@ -33,6 +34,7 @@
         "web.assets_frontend": [
             "pan_appointments/static/src/js/pick.js",
             "pan_appointments/static/src/js/details.js",
+            "pan_appointments/static/src/embed/frame.js",
             "pan_appointments/static/src/scss/appointments.scss",
         ],
     },

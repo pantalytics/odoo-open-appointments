@@ -2,6 +2,7 @@
 // License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import {Interaction} from "@web/public/interaction";
 import {registry} from "@web/core/registry";
+import {browser} from "@web/core/browser/browser";
 import {rpc} from "@web/core/network/rpc";
 
 /** The month, the times of a day, and with whom. The server decides what is free, also when booking. */
@@ -25,6 +26,7 @@ export class PanPickTime extends Interaction {
         // Their own clock, unless they or the type chose another one
         const tz = this.find("tz");
         const asked = new URLSearchParams(window.location.search).get("tz");
+        this.goBack();
         const own = Intl.DateTimeFormat().resolvedOptions().timeZone;
         const known = tz && [...tz.options].some((option) => option.value === own);
         // On a first visit only the browser knows it. Odoo puts it in a cookie for the next page
@@ -35,6 +37,15 @@ export class PanPickTime extends Interaction {
 
     start() {
         this.load();
+    }
+
+    /** Back in a frame after booking: the time that is taken is their own. Elsewhere the server knows. */
+    goBack() {
+        const query = new URLSearchParams(window.location.search);
+        const booked = JSON.parse(browser.sessionStorage.getItem("pan_booked") || "{}");
+        if (this.el.dataset.embed && query.get("taken") && booked.start === query.get("start")) {
+            window.location.replace(booked.url);
+        }
     }
 
     find(name) {
@@ -55,7 +66,7 @@ export class PanPickTime extends Interaction {
 
     async load(month) {
         const asked = ++this.asked;
-        const {type, invite, token, assign} = this.el.dataset;
+        const {type, invite, token, assign, embed} = this.el.dataset;
         this.el.querySelector(".o_pan_month").classList.add("o_pan_loading");
         this.show(".o_pan_failed", false);
         let result = null;
@@ -68,6 +79,8 @@ export class PanPickTime extends Interaction {
                     who: assign === "time_first" ? false : this.who,
                     places: this.find("places")?.value || 1,
                     tz: this.find("tz")?.value,
+                    lang: document.documentElement.lang.replace("-", "_"),
+                    embed,
                 })
             );
         } catch {
@@ -188,7 +201,7 @@ export class PanPickTime extends Interaction {
 
     /** On to the form, or for a move the button that does it. */
     go(who) {
-        const {type, invite, token} = this.el.dataset;
+        const {details, invite, token, embed} = this.el.dataset;
         const start = this.time.start;
         if (token) {
             const form = this.el.querySelector(".o_pan_move");
@@ -207,7 +220,10 @@ export class PanPickTime extends Interaction {
             places: this.find("places")?.value || 1,
             tz: this.month.tz,
         });
-        window.location.href = `/appointments/${type}/details?${query}`;
+        if (embed) {
+            query.set("embed", embed);
+        }
+        window.location.href = `${details}?${query}`;
     }
 }
 

@@ -112,6 +112,17 @@ class AppointmentInvite(models.Model):
         found = found.filtered(lambda i: i.type_ids == types)
         return found[:1] or self.create({"type_ids": [(6, 0, types.ids)]})
 
+    def _get_share_action(self):
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Share"),
+            "res_model": "pan.appointment.invite",
+            "res_id": self.id,
+            "view_mode": "form",
+            "views": [(self.env.ref("pan_appointments.invite_form_share").id, "form")],
+            "target": "new",
+        }
+
     def _get_by_token(self, token):
         invite = self.sudo().search([("token", "=", token)], limit=1) if token else self
         return invite if invite and consteq(invite.token, token) else self.browse()

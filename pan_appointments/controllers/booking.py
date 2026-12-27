@@ -6,7 +6,7 @@ from datetime import timedelta
 from psycopg2.errors import UniqueViolation
 
 from odoo import fields, http
-from odoo.exceptions import ConcurrencyError
+from odoo.exceptions import ConcurrencyError, UserError
 from odoo.http import request
 
 from ..models.booking_places import SlotTaken
@@ -38,9 +38,7 @@ class BookingController(Access, http.Controller):
         kind, link = self._get_type(type_id, invite)
         moment = to_moment(start)
         if not moment or self._is_abroad(kind):
-            return request.redirect(
-                f"/appointments/{type_id}?invite={link.token or ''}"
-            )
+            return self._go(f"/appointments/{type_id}", link)
         user = request.env.user
         filled = {}
         if not user._is_public():
@@ -86,15 +84,18 @@ class BookingController(Access, http.Controller):
             # Back in the browser after booking: it is their own appointment that is in the way
             return request.redirect(f"/appointments/booking/{booked['token']}")
         if not stop and not taken:
-            return request.redirect(
-                f"/appointments/{kind.id}?invite={link.token or ''}&tz={tz}&taken=1"
+            return self._go(
+                f"/appointments/{kind.id}",
+                link,
+                tz=tz,
+                taken=1,
+                start=start.strftime("%Y-%m-%dT%H:%M"),
             )
-        response = request.render(
+        return self._render(
             "pan_appointments.details_page",
             {
                 "kind": kind,
                 "company": kind._get_company(),
-                "invite": link.token or "",
                 "start": start.strftime("%Y-%m-%dT%H:%M"),
                 "when": stop and self._format(kind, start, stop, tz),
                 "tz": tz,
@@ -114,9 +115,8 @@ class BookingController(Access, http.Controller):
                 "taken": taken,
                 "others": others,
             },
+            link,
         )
-        response.headers["Cache-Control"] = "no-store"
-        return response
 
     def _format(self, kind, start, stop, tz):
         booking = kind.env["pan.appointment.booking"].new(
@@ -131,24 +131,59 @@ class BookingController(Access, http.Controller):
         methods=["POST"],
         website=True,
         sitemap=False,
-        captcha="pan_appointment",
     )
     def book(self, type_id, start=None, invite=None, key=None, **post):
         kind, link = self._get_type(type_id, invite)
+        return self._book(kind, link, start, key, post)
+
+    @http.route(
+        "/appointments/<int:type_id>/book/embed",
+        type="http",
+        auth="public",
+        methods=["POST"],
+        website=True,
+        sitemap=False,
+        csrf=False,
+    )
+    def book_embed(self, type_id, start=None, invite=None, key=None, **post):
+        """From a frame on another website, where there is no session for a token to belong to. There is nothing to
+        abuse either: who is signed in is not looked at, so it does no more than anybody can from anywhere."""
+        request.params["embed"] = "1"
+        kind, link = self._get_type(type_id, invite)
+        if not self._is_framed():
+            raise request.not_found()
+        return self._book(kind, link, start, key, post)
+
+    def _is_human(self):
+        """reCAPTCHA or Turnstile, when the company has it. Not on the route itself: that answers with an error page and
+        everything typed is gone. An answer of theirs counts once, and Odoo runs this again after a conflict."""
+        if not getattr(request, "pan_human", False):
+            try:
+                request.env["ir.http"]._verify_request_recaptcha_token(
+                    "pan_appointment"
+                )
+            except UserError:
+                return False
+            request.pan_human = True
+        return True
+
+    def _book(self, kind, link, start, key, post):
         moment = to_moment(start)
         Booking = kind.env["pan.appointment.booking"].sudo()
         key = clean(key, 64)
         done = Booking.search([("key", "=", key)], limit=1) if key else Booking
         if done:
             # Pressed twice, or sent again after a bad connection
-            return request.redirect(f"/appointments/booking/{done.token}?new=1")
+            return self._go_booked(done)
         if not moment or not key or self._is_abroad(kind) or post.get("website"):
             # The last one is a field nobody sees: only a robot fills it in
-            return request.redirect(
-                f"/appointments/{type_id}?invite={link.token or ''}"
-            )
+            return self._go(f"/appointments/{kind.id}", link)
         post["key"] = key
         values, guests, answers, errors = self._read_form(kind, post)
+        if not errors and not self._is_human():
+            errors["captcha"] = request.env._(
+                "The check against robots did not work. Try again."
+            )
         if errors:
             return self._render_details(kind, link, moment, post, post, errors)
         tz = self._get_tz(kind, post.get("tz"))
@@ -196,7 +231,10 @@ class BookingController(Access, http.Controller):
             "time": [kind.id, str(moment)],
             "token": booking.token,
         }
-        return request.redirect(f"/appointments/booking/{booking.token}?new=1")
+        return self._go_booked(booking)
+
+    def _go_booked(self, booking):
+        return self._go(f"/appointments/booking/{booking.token}", new=1)
 
     def _check_limits(self, kind, partner, emails):
         Booking = kind.env["pan.appointment.booking"].sudo()
@@ -241,8 +279,9 @@ class BookingController(Access, http.Controller):
     )
     def booking(self, token, new=None, late=None, **kwargs):
         booking = self._get_booking(token)
+        self._open_frame(booking.invite_id)
         return self._private(
-            request.render(
+            self._render(
                 "pan_appointments.booking_page",
                 {
                     "booking": booking,
@@ -255,6 +294,7 @@ class BookingController(Access, http.Controller):
                     "new": new,
                     "late": late,
                 },
+                booking.invite_id,
             )
         )
 

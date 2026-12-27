@@ -380,6 +380,17 @@ class AppointmentType(models.Model):
             sender = kind._get_company().sudo().email or any(people.mapped("email"))
             kind.no_sender = not sender
 
+    def _get_page_domain(self):
+        """The types on the page with all appointments."""
+        return [
+            ("is_published", "=", True),
+            ("company_id", "in", [False, self.env.company.id]),
+        ]
+
+    def _is_on_page(self):
+        """Published, and here."""
+        return self.is_published
+
     def _has_intro(self):
         return not is_html_empty(self.message_intro)
 
@@ -388,15 +399,7 @@ class AppointmentType(models.Model):
     def action_share(self):
         """A new link to these types, or the one that is there with the same choices."""
         invite = self.env["pan.appointment.invite"]._get_or_create(self)
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.env._("Share"),
-            "res_model": "pan.appointment.invite",
-            "res_id": invite.id,
-            "view_mode": "form",
-            "views": [(self.env.ref("pan_appointments.invite_form_share").id, "form")],
-            "target": "new",
-        }
+        return invite._get_share_action()
 
     def action_preview(self):
         self.ensure_one()
