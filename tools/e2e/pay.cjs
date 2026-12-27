@@ -143,7 +143,7 @@ const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth 
             await held;
             await route.continue();
         });
-        const asked = other.waitForResponse((r) => r.url().endsWith("/transaction"));
+        const asked = other.waitForResponse((r) => new URL(r.url()).pathname.endsWith("/transaction"));
         await pay(other, "done");
         await asked;
         await pay(u.page, "done");
