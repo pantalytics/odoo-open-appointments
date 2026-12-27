@@ -151,7 +151,7 @@ class AppointmentPayment(BookingController):
                 currency=booking.currency_id,
                 partner_id=booking.partner_id.id,
                 reference_prefix=self._get_reference(booking),
-                transaction_route=f"/appointments/booking/{booking.token}/transaction",
+                transaction_route=f"/appointments/booking/{booking.token}/transaction?price={booking.amount_total}",
                 landing_route=f"/appointments/booking/{booking.token}?new=1",
                 access_token="",
             )
@@ -182,6 +182,12 @@ class AppointmentPayment(BookingController):
         """The amount, currency and customer the browser sends along are not looked at."""
         booking = self._get_booking(token)
         booking._start_payment()
+        # Not to trust, only to see whether the page is old: the office may have changed the number of people
+        seen = request.httprequest.args.get("price")
+        if seen and seen != str(booking.amount_total):
+            raise ValidationError(
+                request.env._("The price has changed. Reload the page.")
+            )
         options = self._get_payment_options(booking)
         own = self._is_own(booking)
         known = (

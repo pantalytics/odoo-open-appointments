@@ -620,3 +620,67 @@ msgstr "Is betaald"
 #: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__is_pending
 msgid "Is Pending"
 msgstr "Is onderweg"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Paid too much"
+msgstr "Te veel betaald"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Capture the payment"
+msgstr "Int de betaling"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "%s is reserved, not received."
+msgstr "%s is gereserveerd, nog niet ontvangen."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Void the payment"
+msgstr "Geef de reservering vrij"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "%s is reserved and no longer needed."
+msgstr "%s is gereserveerd en niet meer nodig."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Capture or void the payment"
+msgstr "Int de betaling of geef de reservering vrij"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Payment on its way"
+msgstr "Betaling onderweg"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking_office.py:0
+msgid "A payment for %s people came in or is on its way. Make another appointment for who comes extra."
+msgstr "Er is een betaling voor %s personen binnen of onderweg. Maak een nieuwe afspraak voor wie er extra komt."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/controllers/pay.py:0
+msgid "The price has changed. Reload the page."
+msgstr "De prijs is veranderd. Laad de pagina opnieuw."
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_mail_activity__pan_payment
+msgid "Payment News"
+msgstr "Betaalnieuws"
+
+#. module: pan_appointments_payment
+#: model:ir.model,name:pan_appointments_payment.model_mail_activity
+msgid "Activity"
+msgstr "Activiteit"

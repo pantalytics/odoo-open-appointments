@@ -75,20 +75,28 @@ class AppointmentBooking(models.Model):
     def _keep_until(self, until):
         self.write({"state": "unpaid", "pay_until": until})
 
+    def _get_wait_until(self, state):
+        now = fields.Datetime.now()
+        if state == "authorized":
+            # The money is reserved, and the office decides: until the start, also after a move
+            return max(now, self.start) + timedelta(days=365)
+        days = 4 if state == "done" else self.type_id.pending_days
+        return now + timedelta(days=days)
+
     def _payment_changed(self, state):
         """The news of the provider, before Odoo handles the payment: until then nobody else gets the time."""
         for booking in self.sudo():
+            if state in ("done", "cancel", "error"):
+                booking._follow_reserved()
             if not booking._is_kept():
                 continue
-            now = fields.Datetime.now()
             if state in ("cancel", "error"):
                 if not booking.is_waiting:
                     booking.pay_until = min(
                         booking.pay_until, booking._get_pay_until(booking.type_id)
                     )
                 continue
-            days = 4 if state == "done" else booking.type_id.pending_days
-            booking.pay_until = max(booking.pay_until, now + timedelta(days=days))
+            booking.pay_until = max(booking.pay_until, booking._get_wait_until(state))
 
     # After
 
@@ -99,13 +107,14 @@ class AppointmentBooking(models.Model):
         if not self._is_to_pay():
             return
         if not self._is_kept():
-            days = timedelta(days=self.type_id.pending_days)
             try:
                 with self.env.cr.savepoint():
                     self._find_own_time()
-                    self._keep_until(fields.Datetime.now() + days)
+                    self._keep_until(self._get_wait_until(transaction.state))
             except UserError:
                 # The page says so. What comes in anyway is given back
+                if transaction.state == "authorized":
+                    self._give_up(transaction)
                 return
         others = self.transaction_ids - transaction
         if transaction.state == "pending" and not any(
@@ -121,23 +130,40 @@ class AppointmentBooking(models.Model):
             self._refund("twice", transaction)
             return
         if self._is_to_pay():
-            _ = self.with_context(lang=self._get_lang()).env._
-            reason = False
-            if self.start <= transaction.last_state_change:
-                # When it was paid counts, not when we get to it
-                reason = _("Your payment came in after the appointment had started.")
-            else:
+            # When it was paid counts, not when we get to it
+            late = self.start <= transaction.last_state_change
+            if not late:
                 try:
                     with self.env.cr.savepoint():
                         self._book_paid()
                 except UserError:
-                    reason = _("This time was taken before your payment came in.")
-            if reason:
-                self.write({"state": "cancelled", "cancel_reason": reason})
+                    late = True
+            if late:
+                self._give_up(transaction)
         if self.state == "cancelled":
             self._refund("late", transaction)
             return
+        self._set_paid(transaction, transaction._pan_get_received())
+
+    def _give_up(self, transaction):
+        """Too late, and the customer reads why."""
+        _ = self.with_context(lang=self._get_lang()).env._
+        if self.start <= transaction.last_state_change:
+            reason = _("Your payment came in after the appointment had started.")
+        else:
+            reason = _("This time was taken before your payment came in.")
+        known = self.state == "cancelled"
+        self.write({"state": "cancelled", "cancel_reason": reason})
+        if known and transaction.state == "authorized":
+            # Of money that came in the mail about the refund tells it
+            self._mail_customers("cancelled", self.partner_id)
+
+    def _set_paid(self, transaction, received):
+        """With its invoice, once: every next payment is one too many."""
         self.is_paid = True
+        extra = received - self.amount_total
+        if self.currency_id.compare_amounts(extra, 0) > 0:
+            self._tell_office("more", extra)
         try:
             with self.env.cr.savepoint():
                 self._make_invoice(transaction)
@@ -186,8 +212,10 @@ class AppointmentBooking(models.Model):
         invoice.action_post()
         self.invoice_id = invoice
         transaction.invoice_ids = [Command.set(invoice.ids)]
-        # Captured by hand: Odoo may have put the payment in the books before there was an invoice
-        payments = transaction._pan_get_captured().payment_id
+        # Captured by hand, or came in too late: the payment may be in the books already
+        payments = (transaction | transaction._pan_get_captured()).payment_id
+        if payments:
+            payments.invoice_ids = [Command.link(invoice.id)]
         lines = (payments.move_id | invoice).line_ids
         lines.filtered(
             lambda line: (

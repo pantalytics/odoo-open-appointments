@@ -210,6 +210,7 @@ const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth 
             await pay(u.page, "done");
             await u.page.waitForSelector("text=We have your payment", {timeout: 40000});
             const before = await booked(mail);
+            const told = await summaries(before);
             const form = await open("admin");
             await form.go(`odoo/pan.appointment.booking/${before.id}`);
             await form.page.waitForSelector("button[name=action_open_payments]");
@@ -224,13 +225,61 @@ const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth 
             await admin.call("ir.cron", "method_direct_trigger", [[cron]]);
             const b = await booked(mail);
             const left = b.invoice_id && (await admin.get("account.move", b.invoice_id[0], "amount_residual"));
-            const got = [before.state, received, b.state, left, b.amount_paid === b.amount_total];
-            return JSON.stringify(got) === JSON.stringify(["unpaid", 0, "booked", 0, true]) || got;
+            const got = [before.state, told, received, b.state, left, b.amount_paid === b.amount_total, await summaries(b)];
+            return JSON.stringify(got) === JSON.stringify(["unpaid", ["Capture the payment"], 0, "booked", 0, true, []]) || got;
         } finally {
             await u.close();
             await admin.call("payment.provider", "write", [[demo], {capture_manually: false}]);
         }
     });
+
+    for (const phone of [false, true]) {
+        const width = phone ? 390 : 1440;
+        await check("P38", `a transfer comes in after another time was chosen, and the office opens the appointment again, ${width} wide`, async () => {
+            const mail = `after-${width}-${RUN}@example.com`;
+            const u = await open(null);
+            await start(u, mail);
+            await pay(u.page, "pending");
+            await u.page.waitForTimeout(6000);
+            const b = await booked(mail);
+            await u.page.goto(b.url);
+            await u.page.click("button:has-text('Choose Another Time')");
+            await u.page.waitForSelector(".o_pan_times .btn");
+            const form = await open("admin", {phone});
+            const {page} = form;
+            const button = page.locator("button[name=action_payment_received]:visible");
+            const look = async () => {
+                await form.go(`odoo/pan.appointment.booking/${b.id}`);
+                await page.waitForSelector("[name=amount_paid]");
+                await form.settle();
+                const more = page.locator(".o_statusbar_buttons .dropdown-toggle:visible, .o_statusbar_buttons button:has(.oi-ellipsis-v):visible");
+                if (!(await button.count()) && (await more.count())) {
+                    await more.first().click();
+                    await page.waitForTimeout(500);
+                }
+            };
+            await look();
+            const seen = await button.count();
+            await shot(page, "pay-12-received-late");
+            await button.click();
+            await form.settle();
+            const late = await booked(mail);
+            const told = await summaries(late);
+            await admin.call(BOOKING, "action_book_again", [[b.id]]);
+            const again = await booked(mail);
+            const left = again.invoice_id && (await admin.get("account.move", again.invoice_id[0], "amount_residual"));
+            await look();
+            const gone = await button.count();
+            await shot(page, "pay-13-open-again");
+            await u.page.goto(b.url);
+            await u.page.waitForSelector("h1:has-text('Booked')");
+            const back = await u.page.locator("text=You get").count();
+            const got = [seen, late.state, told, again.state, left, await summaries(again), gone, back, form.errors.length];
+            await form.close();
+            await u.close();
+            return JSON.stringify(got) === JSON.stringify([1, "cancelled", ["Paid too late"], "booked", 0, [], 0, 0, 0]) || got;
+        });
+    }
 
     await check("P12", "the customer cancels, and the office hears that it was paid", async () => {
         const mail = `pay-1440-${RUN}@example.com`;

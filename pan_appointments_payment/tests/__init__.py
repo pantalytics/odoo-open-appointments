@@ -5,6 +5,7 @@ from . import (
     test_dutch,
     test_late,
     test_money,
+    test_office,
     test_pay,
     test_pay_online,
     test_price,

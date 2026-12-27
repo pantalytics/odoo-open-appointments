@@ -8,7 +8,7 @@
         <field name="inherit_id" ref="pan_appointments.booking_form" />
         <field name="arch" type="xml">
             <button name="action_cancel" position="before">
-                <button name="action_payment_received" type="object" string="Payment Received" class="btn-primary" invisible="state != 'unpaid' or not is_pending" groups="account.group_account_invoice" />
+                <button name="action_payment_received" type="object" string="Payment Received" class="btn-primary" invisible="not is_pending" groups="account.group_account_invoice" />
                 <button name="action_book_unpaid" type="object" string="Book Without Payment" invisible="state != 'unpaid' or not can_handle" />
             </button>
             <button name="action_cancel" position="attributes">

@@ -17,5 +17,6 @@
         "views/pages.xml",
     ],
     "auto_install": True,
+    "uninstall_hook": "uninstall_hook",
     "installable": True,
 }

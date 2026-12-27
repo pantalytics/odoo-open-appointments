@@ -1,5 +1,6 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+import re
 from datetime import timedelta
 
 from odoo.addons.pan_appointments.tests.online import OnlineCase
@@ -64,6 +65,32 @@ class TestPayOnline(PayMixin, OnlineCase):
         self.assertIn("181.50", page)
         self._book(self.paid, places=3)
         self.assertEqual(self._bookings(self.paid).amount_total, 181.5)
+
+    def test_an_old_page_with_another_price(self):
+        self.paid.write(
+            {"manage_capacity": True, "user_capacity": 5, "price_per": "place"}
+        )
+        self._book(self.paid)
+        booking = self._bookings(self.paid)
+        page = self._page(booking).text
+        route = re.search(r'data-transaction-route="([^"]*)"', page).group(1)
+        params = {
+            "provider_id": self.provider.id,
+            "payment_method_id": self.method.id,
+            "flow": "direct",
+        }
+        booking.places = 2
+        with (
+            mute_logger("odoo.http"),
+            self.assertRaisesRegex(JsonRpcException, "ValidationError"),
+        ):
+            self.make_jsonrpc_request(route, params)
+        self.assertFalse(booking.transaction_ids)
+        page = self._page(booking).text
+        self.assertIn("121.00", page)
+        route = re.search(r'data-transaction-route="([^"]*)"', page).group(1)
+        self.make_jsonrpc_request(route, params)
+        self.assertEqual(booking.transaction_ids.amount, 121)
 
     def test_book_and_pay(self):
         page = self._book(self.paid)

@@ -38,6 +38,14 @@ class PaymentTransaction(models.Model):
         captured = self._pan_get_captured()
         return sum(captured.mapped("amount")) if captured else self.amount
 
+    def _pan_get_kept(self):
+        """The same without what the customer got back."""
+        paid = self | self._pan_get_captured()
+        refunds = paid.child_transaction_ids.filtered(
+            lambda t: t.operation == "refund" and t.state == "done"
+        )
+        return self._pan_get_received() + sum(refunds.mapped("amount"))
+
     def _post_process(self):
         """The booking first, so that Odoo finds the invoice to reconcile the payment with."""
         ours = self.filtered("pan_booking_id")
@@ -51,6 +59,8 @@ class PaymentTransaction(models.Model):
                 booking._payment_pending(transaction)
             elif transaction.state == "done":
                 booking._payment_done(transaction)
+            if not transaction.is_post_processed:
+                booking._follow_reserved()
             try:
                 with self.env.cr.savepoint():
                     super(PaymentTransaction, transaction)._post_process()

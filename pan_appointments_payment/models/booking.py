@@ -84,12 +84,16 @@ class AppointmentBooking(models.Model):
         "transaction_ids.state",
         "transaction_ids.amount",
         "transaction_ids.child_transaction_ids.state",
+        "transaction_ids.child_transaction_ids.child_transaction_ids.state",
     )
     def _compute_amount_paid(self):
         """What the customer paid online, without what they got back."""
         for booking in self:
             transactions = booking.transaction_ids
-            done = (transactions | transactions.child_transaction_ids).filtered(
+            # A payment that was captured by hand is given back one level deeper
+            children = transactions.child_transaction_ids
+            children |= children.child_transaction_ids
+            done = (transactions | children).filtered(
                 lambda t: (
                     t.state == "done"
                     # A payment in parts is counted by its parts
@@ -135,7 +139,10 @@ class AppointmentBooking(models.Model):
             open_ones = self.sudo().filtered("pay_until")
             if open_ones:
                 open_ones.with_context(pan_raw=RAW).write({"pay_until": False})
-        return super().write(vals)
+        repriced = self._get_repriced(vals)
+        result = super().write(vals)
+        repriced._reprice()
+        return result
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_paying(self):
@@ -217,7 +224,9 @@ class AppointmentBooking(models.Model):
         )
         for booking in late:
             if any(
-                t.state == "done" and not t.is_post_processed
+                # Reserved money is not late: the office decides, and has an activity for it
+                t.state == "authorized"
+                or (t.state == "done" and not t.is_post_processed)
                 for t in booking.transaction_ids
             ):
                 continue
@@ -230,6 +239,8 @@ class AppointmentBooking(models.Model):
     # Who is told
 
     def _tell_change(self, before):
+        if before["state"] != self.state:
+            self._follow_reserved()
         if before["state"] == "unpaid" and self.state == "cancelled":
             # Only who was told how to pay has heard of it
             if self.sudo().is_waiting:
@@ -242,6 +253,11 @@ class AppointmentBooking(models.Model):
         if self.state == "cancelled" and before["state"] != "cancelled":
             # By whatever door: the page, the form, the calendar
             self._tell_paid_and_cancelled()
+        elif before["state"] == "cancelled" and self.state not in (
+            "cancelled",
+            "unpaid",
+        ):
+            self._pay_with_received()
 
     def _tell_waiting(self, before):
         """Changed while the money is on its way."""
@@ -269,7 +285,7 @@ class AppointmentBooking(models.Model):
             )
         return super()._get_template(news)
 
-    def _tell_office(self, news, amount, reason=""):
+    def _tell_office(self, news, amount, reason="", on=None):
         """Something a person has to do, in their language. Never an error: the money is here already."""
         self.ensure_one()
         managers = self.env.ref("pan_appointments.group_manager").all_user_ids
@@ -282,6 +298,17 @@ class AppointmentBooking(models.Model):
         summary, note = {
             "late": (_("Paid too late"), back),
             "twice": (_("Paid twice"), back),
+            "more": (_("Paid too much"), back),
+            "capture": (
+                _("Capture the payment"),
+                _("%s is reserved, not received.", amount),
+            ),
+            "void": (
+                _("Void the payment"),
+                _("%s is reserved and no longer needed.", amount),
+            ),
+            "reserved": (_("Capture or void the payment"), f"{amount}. {reason}"),
+            "coming": (_("Payment on its way"), f"{amount}. {reason}"),
             "cancelled": (
                 _("Cancelled, was paid"),
                 _("%s was paid. Decide about a refund.", amount),
@@ -289,11 +316,16 @@ class AppointmentBooking(models.Model):
             "no_invoice": (_("Paid, without an invoice"), f"{amount}. {reason}"),
             "no_payment": (_("Paid, not in the books"), f"{amount}. {reason}"),
         }[news]
+        place = (on or booking).with_env(booking.env)
         if not user:
-            booking.message_post(body=f"{summary}. {note}")
+            place.message_post(body=f"{summary}. {note}")
             return
-        booking.activity_schedule(
-            "mail.mail_activity_data_todo", user_id=user.id, summary=summary, note=note
+        place.activity_schedule(
+            "mail.mail_activity_data_todo",
+            user_id=user.id,
+            summary=summary,
+            note=note,
+            pan_payment=news,
         )
 
     # Buttons

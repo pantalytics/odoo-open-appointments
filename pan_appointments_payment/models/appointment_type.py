@@ -98,22 +98,9 @@ class AppointmentType(models.Model):
         )
         taxes = position.map_tax(product.taxes_id._filter_taxes_by_company(company))
         quantity = places if kind.price_per == "place" else 1
-        Tax = kind.env["account.tax"]
-        line = Tax._prepare_base_line_for_taxes_computation(
-            {},
-            product_id=product,
-            partner_id=partner or kind.env["res.partner"],
-            currency_id=currency,
-            tax_ids=taxes,
-            price_unit=price_unit,
-            quantity=quantity,
-            rate=1.0,
+        total, tax = kind._count_price(
+            company, currency, partner, product, price_unit, taxes, quantity
         )
-        Tax._add_tax_details_in_base_lines([line], company)
-        Tax._round_base_lines_tax_details([line], company)
-        totals = Tax._get_tax_totals_summary([line], currency, company)
-        total = currency.round(totals["total_amount_currency"])
-        tax = currency.round(totals["tax_amount_currency"])
         if currency.compare_amounts(total, 0) <= 0:
             return None
         return {
@@ -131,6 +118,29 @@ class AppointmentType(models.Model):
                 "amount_tax": tax,
             },
         }
+
+    def _count_price(
+        self, company, currency, partner, product, price_unit, taxes, quantity
+    ):
+        """``(total, tax)`` to the cent, the way an invoice counts them."""
+        Tax = self.env["account.tax"]
+        line = Tax._prepare_base_line_for_taxes_computation(
+            {},
+            product_id=product,
+            partner_id=partner or self.env["res.partner"],
+            currency_id=currency,
+            tax_ids=taxes,
+            price_unit=price_unit,
+            quantity=quantity,
+            rate=1.0,
+        )
+        Tax._add_tax_details_in_base_lines([line], company)
+        Tax._round_base_lines_tax_details([line], company)
+        totals = Tax._get_tax_totals_summary([line], currency, company)
+        return (
+            currency.round(totals["total_amount_currency"]),
+            currency.round(totals["tax_amount_currency"]),
+        )
 
     def _get_shown_price(self, places=1):
         """For who looks at the page. Of a visitor we know nothing yet."""

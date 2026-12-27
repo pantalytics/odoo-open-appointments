@@ -215,6 +215,11 @@ With `pan_appointments_payment`. `P01` in How is the check with that number in t
 | P35 | Customer | Waits on a transfer, and the office moves it or corrects the address | Told the new time, or gets the new link with how to pay | must | unit |
 | P36 | Accountant | Looks at the salesperson on the invoice | Who the appointment is with, else who is responsible for the type, else nobody | | unit |
 | P37 | Administrator | Closes a room that somebody is paying for | In the list of who had booked | | unit |
+| P38 | Accountant | Gets a transfer after the booking was cancelled, or after the customer paid in another way or chose another time | Payment Received is there as long as the transfer is open; booked when the time is still theirs, else an activity to give it back | must | P38, unit |
+| P39 | Receptionist | Opens a cancelled appointment again, with money that came in too late | Paid with that money: one invoice, no activity to give it back, the page promises nothing. What went back does not count. Cancelled again gives an activity again | must | P38, unit |
+| P40 | Company | Has a payment that is reserved and not captured | An activity to capture it. The time is kept until the start, no job cancels it and the customer is not told it did not come in. Cancelled, or paid in another way: an activity to void it | must | P31, unit |
+| P41 | Administrator | Uninstalls with payments that are done, on their way or reserved | What is done is booked with its invoice; an activity on the customer for the others, which stays; types with a price are off the page and out of the shared links | must | hand, unit |
+| P42 | Receptionist | Changes the number of people, with a price per person | Before a payment the price follows, and a page that was open asks to reload. With a payment on its way or in: refused | must | http, unit |
 
 ## On the website, and on other websites
 

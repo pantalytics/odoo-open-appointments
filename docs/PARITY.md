@@ -50,7 +50,10 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | After the start | A payment that comes in after the start is too late, also when the time was free: nobody can come any more. What counts is when it was paid, not when Odoo handled it |
 | A transfer for an appointment soon | Still offered, as Odoo does not say how fast a way to pay is. The time is kept until the start, and the customer reads until when. A company that wants none sets the pre-booking time |
 | What is paid | Decided by the payment, not by the invoice: a closed month does not make it unpaid |
-| Payment by card that the company captures | Booked once captured, on the payment itself. Payment Received is for transfers |
+| Payment by card that the company captures | Booked once captured, on the payment itself. Payment Received is for transfers. Until then the office has an activity, and no job cancels it: the money is reserved, so the company decides. The time is kept until the start |
+| Paid too late, and opened again | Paid with the money that came in, unless Odoo knows it went back. A refund outside Odoo it does not know: register that one on the payment first |
+| The number of people, with a price per person | The price follows until there is a payment, at the price per person of the booking. After that it is refused: the invoice is made. A payment that was started before and comes in after counts for what it is, and too much gives an activity |
+| Uninstalling payments | Types with a price go off the page and out of the links, as they would be free. What is on its way or reserved becomes an activity on the customer, as the appointments may go too |
 | Left the payment page | With a limit on open bookings, another time in the same browser takes the place of the first one, unless a payment was started |
 | Salesperson on the invoice | The person of the appointment, else the responsible of the type, else nobody |
 | A type of another company | Has a page on the websites of its own company only. A shared link opens it everywhere |
