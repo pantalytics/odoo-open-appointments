@@ -118,9 +118,8 @@ class AppointmentBooking(models.Model):
         """Booked, or somebody has to give the money back. Raises nothing a retry does not solve."""
         self.ensure_one()
         self._lock_payment()
-        amount = transaction.currency_id.format(transaction.amount)
         if self.invoice_id:
-            self._refund(self.env._("Paid twice"), amount)
+            self._refund("twice", transaction)
             return
         if self._is_to_pay():
             try:
@@ -137,15 +136,13 @@ class AppointmentBooking(models.Model):
                     }
                 )
         if self.state == "cancelled":
-            self._refund(self.env._("Paid too late"), amount)
+            self._refund("late", transaction)
             return
         try:
             with self.env.cr.savepoint():
                 self._make_invoice(transaction)
         except UserError as error:
-            self._tell_office(
-                self.env._("Paid, without an invoice"), f"{amount}. {error}"
-            )
+            self._tell_office("no_invoice", transaction.amount, error)
             return
         self._mail_customers("paid", self.partner_id)
 
@@ -156,8 +153,8 @@ class AppointmentBooking(models.Model):
             raise SlotTaken(self.env._("This time is not free any more."))
         self.write({"state": self.paid_state or "booked", "pay_until": False})
 
-    def _refund(self, summary, amount):
-        self._tell_office(summary, self.env._("Give %s back to the customer.", amount))
+    def _refund(self, news, transaction):
+        self._tell_office(news, transaction.amount)
         self._mail_customers("refund", self.partner_id)
 
     def _make_invoice(self, transaction):

@@ -112,12 +112,13 @@ class AppointmentType(models.Model):
         Tax._add_tax_details_in_base_lines([line], company)
         Tax._round_base_lines_tax_details([line], company)
         totals = Tax._get_tax_totals_summary([line], currency, company)
-        total = totals["total_amount_currency"]
+        total = currency.round(totals["total_amount_currency"])
+        tax = currency.round(totals["tax_amount_currency"])
         if currency.compare_amounts(total, 0) <= 0:
             return None
         return {
             "total": total,
-            "tax": totals["tax_amount_currency"],
+            "tax": tax,
             "currency": currency,
             "values": {
                 "product_id": product.id,
@@ -127,7 +128,7 @@ class AppointmentType(models.Model):
                 "fiscal_position_id": position.id,
                 "currency_id": currency.id,
                 "amount_total": total,
-                "amount_tax": totals["tax_amount_currency"],
+                "amount_tax": tax,
             },
         }
 

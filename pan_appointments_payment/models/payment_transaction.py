@@ -43,7 +43,4 @@ class PaymentTransaction(models.Model):
             except UserError as error:
                 # Of the books only, a closed month for one. The appointment is not lost over it
                 transaction.is_post_processed = True
-                booking._tell_office(
-                    booking.env._("Paid, not in the books"),
-                    f"{transaction.reference}. {error}",
-                )
+                booking._tell_office("no_payment", transaction.amount, error)

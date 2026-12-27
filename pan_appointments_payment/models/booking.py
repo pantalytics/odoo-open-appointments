@@ -129,7 +129,7 @@ class AppointmentBooking(models.Model):
         since = fields.Datetime.now() - timedelta(days=30)
         if any(
             t.state in ("pending", "authorized")
-            or (t.state == "draft" and t.create_date > since)
+            or (t.state == "draft" and t.last_state_change > since)
             or (t.state == "done" and not t.is_post_processed)
             for t in self.sudo().transaction_ids
         ):
@@ -191,7 +191,7 @@ class AppointmentBooking(models.Model):
             if booking.is_waiting:
                 _ = booking.with_context(lang=booking._get_lang()).env._
                 vals["cancel_reason"] = _("Your payment did not come in on time.")
-            booking.with_context(pan_online=True).write(vals)
+            booking.write(vals)
 
     # Who is told
 
@@ -210,21 +210,31 @@ class AppointmentBooking(models.Model):
             )
         return super()._get_template(news)
 
-    def _tell_office(self, summary, note):
-        """Something a person has to do. Never an error: the money is here already."""
+    def _tell_office(self, news, amount, reason=""):
+        """Something a person has to do, in their language. Never an error: the money is here already."""
         self.ensure_one()
         managers = self.env.ref("pan_appointments.group_manager").all_user_ids
         candidates = self.type_id.user_id | self.user_id | managers.sorted("id")
         user = candidates.filtered(lambda u: u.active and self._is_seen_by(u))[:1]
+        booking = self.with_context(lang=user.lang or self.company_id.partner_id.lang)
+        _ = booking.env._
+        amount = self.currency_id.format(amount)
+        back = _("Give %s back to the customer.", amount)
+        summary, note = {
+            "late": (_("Paid too late"), back),
+            "twice": (_("Paid twice"), back),
+            "cancelled": (
+                _("Cancelled, was paid"),
+                _("%s was paid. Decide about a refund.", amount),
+            ),
+            "no_invoice": (_("Paid, without an invoice"), f"{amount}. {reason}"),
+            "no_payment": (_("Paid, not in the books"), f"{amount}. {reason}"),
+        }[news]
         if not user:
-            self.message_post(body=f"{summary}: {note}")
+            booking.message_post(body=f"{summary}. {note}")
             return
-        lang = user.lang or self.env.lang
-        self.with_context(lang=lang).activity_schedule(
-            "mail.mail_activity_data_todo",
-            user_id=user.id,
-            summary=summary,
-            note=note,
+        booking.activity_schedule(
+            "mail.mail_activity_data_todo", user_id=user.id, summary=summary, note=note
         )
 
     # Buttons
@@ -239,18 +249,8 @@ class AppointmentBooking(models.Model):
         result = super()._cancel(reason)
         for booking in paid.sudo():
             if booking.currency_id.compare_amounts(booking.amount_paid, 0) > 0:
-                booking._tell_office(
-                    booking.env._("Cancelled, was paid"),
-                    booking.env._(
-                        "%(amount)s was paid with invoice %(invoice)s. Decide about a refund.",
-                        amount=booking._format_amount(booking.amount_paid),
-                        invoice=booking.invoice_id.name,
-                    ),
-                )
+                booking._tell_office("cancelled", booking.amount_paid)
         return result
-
-    def _format_amount(self, amount):
-        return self.currency_id.format(amount)
 
     def action_book_unpaid(self):
         """The customer pays in another way."""
