@@ -15,3 +15,6 @@ from . import test_resources
 from . import test_rights
 from . import test_times
 from . import test_update
+from . import test_copies
+from . import test_report
+from . import test_share

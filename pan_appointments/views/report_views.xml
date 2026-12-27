@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="report_graph" model="ir.ui.view">
+        <field name="name">pan.appointment.report.graph</field>
+        <field name="model">pan.appointment.report</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="start" interval="month" />
+                <field name="type_id" />
+                <field name="count" type="measure" />
+            </graph>
+        </field>
+    </record>
+    <record id="report_pivot" model="ir.ui.view">
+        <field name="name">pan.appointment.report.pivot</field>
+        <field name="model">pan.appointment.report</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="type_id" type="row" />
+                <field name="count" type="measure" />
+                <field name="hours" type="measure" widget="float_time" />
+                <field name="places" type="measure" />
+                <field name="no_show" type="measure" />
+                <field name="cancelled" type="measure" />
+                <field name="days_ahead" type="measure" />
+            </pivot>
+        </field>
+    </record>
+    <record id="report_list" model="ir.ui.view">
+        <field name="name">pan.appointment.report.list</field>
+        <field name="model">pan.appointment.report</field>
+        <field name="arch" type="xml">
+            <list action="action_open_booking" type="object" create="0" edit="0" delete="0">
+                <field name="start" />
+                <field name="partner_id" />
+                <field name="type_id" />
+                <field name="user_id" widget="many2one_avatar_user" optional="show" />
+                <field name="resource_ids" widget="many2many_tags" optional="show" />
+                <field name="weekday" optional="hide" />
+                <field name="hours" widget="float_time" sum="Hours" optional="show" />
+                <field name="places" sum="People" optional="show" />
+                <field name="days_ahead" avg="Booked Days Ahead" optional="hide" />
+                <field name="company_id" groups="base.group_multi_company" optional="hide" />
+                <field name="state" />
+            </list>
+        </field>
+    </record>
+    <record id="report_search" model="ir.ui.view">
+        <field name="name">pan.appointment.report.search</field>
+        <field name="model">pan.appointment.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="type_id" />
+                <field name="user_id" />
+                <field name="resource_ids" />
+                <field name="partner_id" operator="child_of" />
+                <filter name="mine" string="My Appointments" domain="[('user_id', '=', uid)]" />
+                <separator />
+                <filter name="not_cancelled" string="Not Cancelled" domain="[('state', '!=', 'cancelled')]" />
+                <filter name="no_show" string="No Show" domain="[('state', '=', 'no_show')]" />
+                <separator />
+                <filter name="start" string="Date" date="start" />
+                <group>
+                    <filter name="group_type" string="Type" context="{'group_by': 'type_id'}" />
+                    <filter name="group_user" string="With" context="{'group_by': 'user_id'}" />
+                    <filter name="group_resource" string="Resources" context="{'group_by': 'resource_ids'}" />
+                    <filter name="group_weekday" string="Day" context="{'group_by': 'weekday'}" />
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}" />
+                    <filter name="group_start" string="Date" context="{'group_by': 'start:month'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="report_action" model="ir.actions.act_window">
+        <field name="name">Appointments Analysis</field>
+        <field name="res_model">pan.appointment.report</field>
+        <field name="path">appointments-analysis</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_empty_folder">No appointments yet</p></field>
+    </record>
+
+    <record id="answer_report_graph" model="ir.ui.view">
+        <field name="name">pan.appointment.answer.input.graph.report</field>
+        <field name="model">pan.appointment.answer.input</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="question_id" />
+                <field name="value_answer_id" />
+            </graph>
+        </field>
+    </record>
+    <record id="answer_report_pivot" model="ir.ui.view">
+        <field name="name">pan.appointment.answer.input.pivot.report</field>
+        <field name="model">pan.appointment.answer.input</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="question_id" type="row" />
+                <field name="value_answer_id" type="row" />
+            </pivot>
+        </field>
+    </record>
+    <record id="answer_report_search" model="ir.ui.view">
+        <field name="name">pan.appointment.answer.input.search</field>
+        <field name="model">pan.appointment.answer.input</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="question_id" />
+                <field name="value_answer_id" />
+                <field name="type_id" />
+                <filter name="not_cancelled" string="Not Cancelled" domain="[('booking_id.state', '!=', 'cancelled')]" />
+                <group>
+                    <filter name="group_question" string="Question" context="{'group_by': 'question_id'}" />
+                    <filter name="group_choice" string="Choice" context="{'group_by': 'value_answer_id'}" />
+                    <filter name="group_type" string="Type" context="{'group_by': 'type_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="answer_report_action" model="ir.actions.act_window">
+        <field name="name">Answers Analysis</field>
+        <field name="res_model">pan.appointment.answer.input</field>
+        <field name="path">appointments-answers</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="domain">[('question_id.question_type', 'in', ('select', 'radio', 'checkbox'))]</field>
+        <field name="context">{'search_default_not_cancelled': 1}</field>
+        <field name="view_ids" eval="[Command.clear(), Command.create({'view_mode': 'graph', 'view_id': ref('answer_report_graph')}), Command.create({'view_mode': 'pivot', 'view_id': ref('answer_report_pivot')}), Command.create({'view_mode': 'list', 'view_id': ref('answer_input_list')})]" />
+        <field name="help" type="html"><p class="o_view_nocontent_empty_folder">No answers yet</p></field>
+    </record>
+
+    <menuitem id="menu_reporting" parent="menu_root" name="Reporting" sequence="40" />
+    <menuitem id="menu_report_bookings" parent="menu_reporting" action="report_action" name="Appointments" sequence="10" />
+    <menuitem id="menu_report_answers" parent="menu_reporting" action="answer_report_action" name="Answers" sequence="20" />
+</odoo>

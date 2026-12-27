@@ -2492,3 +2492,129 @@ msgstr "te bevestigen"
 #: model_terms:ir.ui.view,arch_db:pan_appointments.type_kanban
 msgid "upcoming"
 msgstr "komend"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/share.py:0
+msgid "Another customer"
+msgstr "Een andere klant"
+
+#. module: pan_appointments
+#: model:ir.actions.act_window,name:pan_appointments.answer_report_action
+msgid "Answers Analysis"
+msgstr "Analyse van antwoorden"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__days_ahead
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_list
+msgid "Booked Days Ahead"
+msgstr "Dagen vooraf geboekt"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
+msgid "Choose at least one time."
+msgstr "Kies minstens één tijd."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
+msgid "Choose times that are still to come."
+msgstr "Kies tijden die nog moeten komen."
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_share_time
+msgid "Chosen Time"
+msgstr "Gekozen tijd"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_share__what__times
+msgid "Chosen Times"
+msgstr "Gekozen tijden"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__cc_partner_ids
+msgid "Copy To"
+msgstr "Kopie aan"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
+msgid "Fill in the title, the people and how long."
+msgstr "Vul de titel, de personen en de duur in."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.share_form
+msgid "Get Link"
+msgstr "Link maken"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__cc_partner_ids
+msgid "Get an email about every booking, move and cancellation, also when they are not there."
+msgstr "Krijgen een mail bij elke boeking, verplaatsing en annulering, ook als ze er niet bij zijn."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__hours
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_list
+msgid "Hours"
+msgstr "Uren"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/share.py:0
+msgid "Moved"
+msgstr "Verplaatst"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__no_show
+msgid "No Shows"
+msgstr "Niet gekomen"
+
+#. module: pan_appointments
+#: model_terms:ir.actions.act_window,help:pan_appointments.answer_report_action
+msgid "No answers yet"
+msgstr "Nog geen antwoorden"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_report__weekday
+msgid "On the clock of the type."
+msgstr "Op de klok van het type."
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_share
+msgid "Share Appointment Times"
+msgstr "Tijden voor een afspraak delen"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0 model_terms:ir.ui.view,arch_db:pan_appointments.share_form
+msgid "Share Times"
+msgstr "Tijden delen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__time_ids
+msgid "Times"
+msgstr "Tijden"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__name
+msgid "Title"
+msgstr "Titel"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/share.py:0
+msgid "What an appointment is about comes from its link."
+msgstr "Waar een afspraak over gaat, komt van de link."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/share.py:0
+msgid "With somebody else"
+msgstr "Met iemand anders"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_report__hours
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_report__places
+msgid "Without what is cancelled."
+msgstr "Zonder wat geannuleerd is."

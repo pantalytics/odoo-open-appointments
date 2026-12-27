@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="type_form_copies" model="ir.ui.view">
+        <field name="name">pan.appointment.type.form.copies</field>
+        <field name="model">pan.appointment.type</field>
+        <field name="inherit_id" ref="type_form" />
+        <field name="arch" type="xml">
+            <field name="cancelled_template_id" position="after">
+                <field name="cc_partner_ids" widget="many2many_tags_email" />
+            </field>
+        </field>
+    </record>
+
+    <!-- On what a booking is about: an opportunity, an applicant -->
+    <template id="subject_message">
+        <div>
+            <div><b t-out="title" />: <t t-out="booking._get_html_link()" /></div>
+            <div><t t-out="when" /> (<t t-out="tz" />)</div>
+            <div t-if="booking.user_id">With <t t-out="booking.user_id.name" /></div>
+            <div t-if="booking.cancel_reason and booking.state == 'cancelled'">Reason<t t-out="': ' + booking.cancel_reason" /></div>
+        </div>
+    </template>
+</odoo>

@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import secrets
+from zlib import crc32
 
 from odoo import fields, models
 from odoo.exceptions import AccessError, UserError
@@ -48,14 +49,16 @@ class AppointmentBooking(models.Model):
         # Of the type only: which company it becomes without one depends on who is free
         companies = kind.sudo().company_id.parent_ids
         Partner = self.env["res.partner"]
-        found = email and Partner.search(
-            [
-                ("email_normalized", "=", email),
-                ("company_id", "in", [False, *companies.ids]),
-            ],
-            limit=1,
-            order="id",
-        )
+        domain = [
+            ("email_normalized", "=", email),
+            ("company_id", "in", [False, *companies.ids]),
+        ]
+        found = email and Partner.search(domain, limit=1, order="id")
+        if email and not found:
+            # Two bookings of somebody new at the same moment: the second starts again and finds the contact. A number
+            # and not the address, that would stay behind
+            number = crc32(email.encode()) % 1000
+            self.env["pan.appointment.lock"].sudo()._take([f"customer-{number}"])
         return found or Partner.sudo().create(
             {
                 "name": values.get("contact_name") or email.split("@")[0],

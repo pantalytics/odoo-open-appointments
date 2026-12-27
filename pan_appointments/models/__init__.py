@@ -15,3 +15,6 @@ from . import booking_mail
 from . import booking_reminder
 from . import booking_event
 from . import calendar_event
+from . import share
+from . import copies
+from . import report

@@ -387,16 +387,9 @@ class AppointmentType(models.Model):
 
     def action_share(self):
         """A new link to these types, or the one that is there with the same choices."""
-        invite = self.env["pan.appointment.invite"]._get_or_create(self)
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.env._("Share"),
-            "res_model": "pan.appointment.invite",
-            "res_id": invite.id,
-            "view_mode": "form",
-            "views": [(self.env.ref("pan_appointments.invite_form_share").id, "form")],
-            "target": "new",
-        }
+        return (
+            self.env["pan.appointment.invite"]._get_or_create(self)._get_share_action()
+        )
 
     def action_preview(self):
         self.ensure_one()

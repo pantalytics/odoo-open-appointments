@@ -13,6 +13,7 @@
         "security/appointments_groups.xml",
         "security/ir.model.access.csv",
         "security/appointments_rules.xml",
+        "security/report_rules.xml",
         "data/mail_templates.xml",
         "wizard/cancel_views.xml",
         "wizard/close_views.xml",
@@ -26,6 +27,9 @@
         "views/pages_pick.xml",
         "views/pages_booking.xml",
         "views/portal.xml",
+        "views/copies_views.xml",
+        "views/report_views.xml",
+        "wizard/share_views.xml",
     ],
     "demo": ["data/demo.xml"],
     "assets": {
