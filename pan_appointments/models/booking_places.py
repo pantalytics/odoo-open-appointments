@@ -58,6 +58,11 @@ class AppointmentBooking(models.Model):
         """Which bookings count as taken. A module with one more state that keeps the time for a while adds it here."""
         return Domain("state", "in", states)
 
+    def _holds_time(self):
+        """The same for one booking."""
+        self.ensure_one()
+        return self.state in HOLDING
+
     def _get_holding(self, start, stop, booking, domain):
         """The bookings that keep their time between start and stop, but for ``booking``."""
         return self.search(
@@ -106,7 +111,7 @@ class AppointmentBooking(models.Model):
         """Somebody or something for a booking made without."""
         self.ensure_one()
         kind = self.type_id
-        if self.state not in HOLDING:
+        if not self._holds_time():
             return
         if kind.based_on == "users" and not self.user_id:
             people = kind._get_people()

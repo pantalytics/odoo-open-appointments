@@ -7,7 +7,7 @@ from odoo import fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import email_normalize
 
-from .booking import HOLDING, OPEN, RAW
+from .booking import OPEN, RAW
 
 
 class AppointmentBooking(models.Model):
@@ -74,6 +74,7 @@ class AppointmentBooking(models.Model):
         return {
             "moment": (self.start, self.stop),
             "state": self.state,
+            "holds": self._holds_time(),
             "person": self.user_id,
             "customer": self._get_customer_key(self.partner_id, self.email),
             "guests": self.guest_ids,
@@ -170,8 +171,8 @@ class AppointmentBooking(models.Model):
         if "resource_ids" in vals or "user_id" in vals:
             # Emptied by hand: it still happens somewhere
             self.with_context(pan_raw=RAW)._complete()
-        if self.state in HOLDING and (
-            before["state"] not in HOLDING or before["takes"] != self._get_takes()
+        if self._holds_time() and (
+            not before["holds"] or before["takes"] != self._get_takes()
         ):
             self._check_free()
         self._sync_event(before["partners"])

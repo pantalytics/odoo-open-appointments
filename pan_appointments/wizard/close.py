@@ -4,7 +4,9 @@ from datetime import timedelta
 
 from odoo import fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 
+from ..models.booking import OPEN
 from ..tools import day_start, to_local
 
 
@@ -54,13 +56,12 @@ class AppointmentClose(models.TransientModel):
                 for resource in self.resource_ids
             ]
         )
-        booked = self.env["pan.appointment.booking"].search(
-            [
-                ("line_ids.resource_id", "in", self.resource_ids.ids),
-                ("state", "in", ("request", "booked")),
-                ("start", "<", self.stop),
-                ("stop", ">", self.start),
-            ]
+        Booking = self.env["pan.appointment.booking"]
+        booked = Booking.search(
+            Booking._get_holding_domain(OPEN)
+            & Domain("line_ids.resource_id", "in", self.resource_ids.ids)
+            & Domain("start", "<", self.stop)
+            & Domain("stop", ">", self.start)
         )
         if not booked:
             return {"type": "ir.actions.act_window_close"}
