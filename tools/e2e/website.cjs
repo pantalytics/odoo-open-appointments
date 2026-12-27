@@ -68,6 +68,7 @@ const TYPE = "pan.appointment.type";
         await shot(page, "block-edit");
         const choose = async (name) => {
             await page.locator("[data-label=Types] .o-hb-selectMany2X-toggle").click();
+            await page.locator(".o-hb-selectMany2X-dropdown input").fill(`${name} ${RUN}`);
             await page.locator(`.o-hb-selectMany2X-dropdown .o_select_menu_item:has-text("${name} ${RUN}")`).click();
             await u.settle(1000);
         };
