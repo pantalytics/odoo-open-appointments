@@ -3,7 +3,7 @@
 {
     "name": "Open Appointments",
     "summary": "Customers book a time online with a person, a room or a table, and move or cancel it themselves",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Services/Appointment",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-appointments",
