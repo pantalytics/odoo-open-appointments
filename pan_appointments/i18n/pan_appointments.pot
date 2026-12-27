@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261223\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 06:55+0000\n"
-"PO-Revision-Date: 2026-12-27 06:55+0000\n"
+"POT-Creation-Date: 2026-12-27 07:19+0000\n"
+"PO-Revision-Date: 2026-12-27 07:19+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -19,6 +19,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_appointments/models/invite.py:0
 msgid "\"%s\" has none of the people or resources chosen here."
+msgstr ""
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/invite_embed.py:0
+msgid "\"%s\" is not a website, like www.example.com."
 msgstr ""
 
 #. module: pan_appointments
@@ -488,6 +494,8 @@ msgid "Appointment: Requested"
 msgstr ""
 
 #. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/invite_embed.py:0
 #: model:ir.actions.act_window,name:pan_appointments.booking_action
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__count
 #: model:ir.ui.menu,name:pan_appointments.menu_bookings
@@ -1067,6 +1075,12 @@ msgstr ""
 
 #. module: pan_appointments
 #. odoo-python
+#: code:addons/pan_appointments/models/invite_embed.py:0
+msgid "Fill in %s websites at most."
+msgstr ""
+
+#. module: pan_appointments
+#. odoo-python
 #: code:addons/pan_appointments/controllers/common.py:0
 msgid "Fill in a valid email address."
 msgstr ""
@@ -1149,6 +1163,12 @@ msgid "From"
 msgstr ""
 
 #. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_embed
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share_embed
+msgid "Get HTML"
+msgstr ""
+
+#. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.share_form
 msgid "Get Link"
 msgstr ""
@@ -1163,6 +1183,11 @@ msgstr ""
 #. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__guest_ids
 msgid "Guests"
+msgstr ""
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__embed_html
+msgid "HTML"
 msgstr ""
 
 #. module: pan_appointments
@@ -1436,6 +1461,11 @@ msgid "Move"
 msgstr ""
 
 #. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+msgid "Move or Cancel"
+msgstr ""
+
+#. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__min_cancellation_hours
 msgid "Move or Cancel Until"
 msgstr ""
@@ -1653,6 +1683,12 @@ msgid "Offered when adding a question to a type."
 msgstr ""
 
 #. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_embed
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share_embed
+msgid "On Another Website"
+msgstr ""
+
+#. module: pan_appointments
 #: model:ir.model.fields,field_description:pan_appointments.field_calendar_alarm__pan_default_reminder
 msgid "On New Appointment Types"
 msgstr ""
@@ -1724,6 +1760,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_appointments/models/appointment_type.py:0
 msgid "Only an administrator can publish."
+msgstr ""
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_invite__embed_sites
+msgid "Only these websites can show it, e.g. www.example.com. Empty: none."
 msgstr ""
 
 #. module: pan_appointments
@@ -2109,6 +2150,12 @@ msgid "The capacity has to be 1 or more."
 msgstr ""
 
 #. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/controllers/booking.py:0
+msgid "The check against robots did not work. Try again."
+msgstr ""
+
+#. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
 msgid "The company has no email address: customers get no email."
 msgstr ""
@@ -2430,6 +2477,11 @@ msgid "Website communication history"
 msgstr ""
 
 #. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__embed_sites
+msgid "Websites"
+msgstr ""
+
+#. module: pan_appointments
 #: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_slot__weekday__3
 msgid "Wednesday"
 msgstr ""
@@ -2582,4 +2634,10 @@ msgstr ""
 #. module: pan_appointments
 #: model_terms:ir.ui.view,arch_db:pan_appointments.type_kanban
 msgid "upcoming"
+msgstr ""
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_embed
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share_embed
+msgid "www.example.com"
 msgstr ""

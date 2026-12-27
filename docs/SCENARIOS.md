@@ -225,6 +225,7 @@ With `pan_appointments_payment`. `P01` in How is the check with that number in t
 | S12 | Customer | Books from the block | Works | must | `website.cjs` |
 | S13 | Administrator | Unpublishes or deletes a type that is in a block | It leaves the block. With none left there is no block, never all types | must | `website.cjs`, http |
 | S14 | Company | Updates from 19.0.1.1.0 with types, links and bookings | All of it is still there and works | must | update |
+| S15 | Customer | Books a type with a price in a frame | Pays in a window of its own; back in the frame it says how it went | must | http; ✗ in a browser |
 | S20 | Customer in a hurry | Presses Book three times | One appointment | must | `hasty.cjs` |
 | S21 | Customer in a hurry | Types nonsense | Told at the field, the rest stays | must | `hasty.cjs` |
 | S22 | Two customers at one screen | Have the same time open in two tabs | One gets it, the other chooses another time without typing again | must | `hasty.cjs`, http |

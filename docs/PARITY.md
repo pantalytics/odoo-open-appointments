@@ -49,3 +49,6 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | Paid too late | Booked when still free. If not, the customer is told they get it back and the office gets an activity |
 | Refunds | By hand: whether money goes back is the company's choice |
 | The price | Sales price of the product in the currency of the company. No pricelists |
+| Who may show the frame | Set per link, nobody at first. In a frame everybody is a visitor, so another website cannot book in the name of who is signed in |
+| Paying, moving and cancelling from a frame | In a window of its own: banks do not let their pages be framed |
+| A block without types that are left | Goes away. It never falls back to all types |

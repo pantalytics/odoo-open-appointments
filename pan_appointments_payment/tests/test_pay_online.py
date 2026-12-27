@@ -91,6 +91,45 @@ class TestPayOnline(PayMixin, OnlineCase):
         self.assertNotIn("/my/invoices", page.text)
         self.assertTrue(self._page(booking).url.endswith(f"{booking.token}"))
 
+    def test_paying_from_a_frame_on_another_website(self):
+        link = self.env["pan.appointment.invite"].create(
+            {
+                "type_ids": self.paid.ids,
+                "short_code": "paid",
+                "embed_sites": "shop.example.com",
+            }
+        )
+        data = {
+            "name": "Carla",
+            "email": "carla@example.com",
+            "start": self.text,
+            "key": "0123456789",
+            "invite": link.token,
+        }
+        url = f"/appointments/{self.paid.id}"
+        framed = self.url_open(f"{url}/book/embed", data=data)
+        booking = self._bookings(self.paid)
+        self.assertIn("shop.example.com", framed.headers["Content-Security-Policy"])
+        self.assertIn("60.50", framed.text)
+        self.assertRegex(framed.text, rf'target="_blank"[^>]*{booking.token}/pay"')
+        self.assertNotIn("o_payment_form", framed.text)
+        self.assertNotIn("/release", framed.text)
+        # The page to pay on is in nobody's frame
+        page = self._page(booking)
+        self.assertIn("o_payment_form", page.text)
+        self.assertEqual(
+            page.headers["Content-Security-Policy"], "frame-ancestors 'self'"
+        )
+        booking.pay_until = "2020-01-01"
+        self._book(self.kind, email="other@example.com")
+        again = self.url_open(framed.url).text
+        self.assertIn("no longer free", again)
+        self.assertRegex(again, rf'href="{url}\?[^"]*embed=1[^"]*">Choose Another Time')
+        booking.pay_until = "2100-01-01"
+        self._pay(booking)
+        booking.transaction_ids._set_done()
+        self.assertIn("We have your payment", self.url_open(framed.url).text)
+
     def test_getting_the_page_changes_nothing(self):
         self._book(self.paid)
         booking = self._bookings(self.paid)

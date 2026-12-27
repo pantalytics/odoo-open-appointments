@@ -11,6 +11,14 @@ export class PanFrame extends Interaction {
         if (window.parent === window || !document.body.classList.contains("o_pan_framed")) {
             return;
         }
+        if (this.el.classList.contains("o_pan_elsewhere")) {
+            // Something is done in a window of its own: back here, show how it went
+            this.addListener(document, "visibilitychange", () => {
+                if (!document.hidden) {
+                    window.location.reload();
+                }
+            });
+        }
         const observer = new ResizeObserver(() => this.tell());
         observer.observe(this.el);
         this.registerCleanup(() => observer.disconnect());

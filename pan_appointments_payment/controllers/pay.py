@@ -17,6 +17,10 @@ class AppointmentPayment(BookingController):
     def booking(self, token, new=None, late=None, **kwargs):
         booking = self._get_booking(token)
         if booking._is_to_pay():
+            self._open_frame(booking.invite_id)
+            if self._is_framed():
+                # Banks do not let their pages be framed: paying is in a window of its own
+                return self._render_pay(self._in_context(self._again(booking)))
             return self._private(
                 request.redirect(f"/appointments/booking/{booking.token}/pay")
             )
@@ -82,6 +86,9 @@ class AppointmentPayment(BookingController):
             return self._private(
                 request.redirect(f"/appointments/booking/{booking.token}")
             )
+        return self._render_pay(booking, other)
+
+    def _render_pay(self, booking, other=None):
         transactions = booking.transaction_ids.sorted("id")
         waiting = transactions.filtered(lambda t: t.state in WAITING)[-1:]
         free = booking._can_be_paid()
@@ -99,7 +106,7 @@ class AppointmentPayment(BookingController):
                 request.env, booking.pay_until, tz=booking.tz, time_format="short"
             ),
         }
-        if values["free"] and not values["waiting"]:
+        if values["free"] and not values["waiting"] and not self._is_framed():
             values.update(
                 self._get_payment_options(booking),
                 amount=booking.amount_total,
@@ -111,7 +118,7 @@ class AppointmentPayment(BookingController):
                 access_token="",
             )
         return self._private(
-            request.render("pan_appointments_payment.pay_page", values)
+            self._render("pan_appointments_payment.pay_page", values, booking.invite_id)
         )
 
     def _get_reference(self, booking):

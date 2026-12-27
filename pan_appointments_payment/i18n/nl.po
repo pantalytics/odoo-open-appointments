@@ -321,6 +321,11 @@ msgstr "Deze tijd is voor jou tot"
 
 #. module: pan_appointments_payment
 #: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "Pay"
+msgstr "Betalen"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
 msgid "Pay Another Way"
 msgstr "Anders betalen"
 
