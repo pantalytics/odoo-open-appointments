@@ -1,0 +1,119 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_appointments_timeline
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261223\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 05:52+0000\n"
+"PO-Revision-Date: 2026-12-27 05:52+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_appointments_timeline
+#. odoo-python
+#: code:addons/pan_appointments_timeline/models/booking.py:0
+msgid "%(used)s of %(capacity)s people"
+msgstr "%(used)s van %(capacity)s personen"
+
+#. module: pan_appointments_timeline
+#: model_terms:ir.actions.act_window,help:pan_appointments_timeline.timeline_resources_action
+msgid "Add a room, a table or anything else to book"
+msgstr "Voeg een ruimte, een tafel of iets anders toe om te boeken"
+
+#. module: pan_appointments_timeline
+#: model_terms:ir.actions.act_window,help:pan_appointments_timeline.timeline_people_action
+msgid "Add people to an appointment type"
+msgstr "Voeg personen toe aan een afspraaktype"
+
+#. module: pan_appointments_timeline
+#: model:ir.model,name:pan_appointments_timeline.model_pan_appointment_booking
+msgid "Appointment"
+msgstr "Afspraak"
+
+#. module: pan_appointments_timeline
+#: model:ir.model,name:pan_appointments_timeline.model_pan_appointment_type
+msgid "Appointment Type"
+msgstr "Soort afspraak"
+
+#. module: pan_appointments_timeline
+#: model_terms:ir.ui.view,arch_db:pan_appointments_timeline.booking_timeline_people
+msgid "Appointments"
+msgstr "Afspraken"
+
+#. module: pan_appointments_timeline
+#. odoo-python
+#: code:addons/pan_appointments_timeline/models/booking.py:0
+msgid "Busy"
+msgstr "Bezet"
+
+#. module: pan_appointments_timeline
+#. odoo-javascript
+#: code:addons/pan_appointments_timeline/static/src/timeline.js:0
+msgid "Close Resource"
+msgstr "Resource sluiten"
+
+#. module: pan_appointments_timeline
+#: model_terms:ir.ui.view,arch_db:pan_appointments_timeline.booking_timeline_resources
+msgid "Close Resources"
+msgstr "Resources sluiten"
+
+#. module: pan_appointments_timeline
+#. odoo-python
+#: code:addons/pan_appointments_timeline/models/booking.py:0
+msgid "Closed"
+msgstr "Gesloten"
+
+#. module: pan_appointments_timeline
+#: model:ir.model.fields,field_description:pan_appointments_timeline.field_pan_appointment_booking__display_name
+#: model:ir.model.fields,field_description:pan_appointments_timeline.field_pan_appointment_type__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_appointments_timeline
+#: model:ir.model.fields,field_description:pan_appointments_timeline.field_pan_appointment_booking__id
+#: model:ir.model.fields,field_description:pan_appointments_timeline.field_pan_appointment_type__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_appointments_timeline
+#. odoo-javascript
+#: code:addons/pan_appointments_timeline/static/src/timeline.js:0
+msgid "New Appointment"
+msgstr "Nieuwe afspraak"
+
+#. module: pan_appointments_timeline
+#: model:ir.actions.act_window,name:pan_appointments_timeline.timeline_people_action
+#: model:ir.ui.menu,name:pan_appointments_timeline.menu_timeline_people
+msgid "People"
+msgstr "Personen"
+
+#. module: pan_appointments_timeline
+#: model:ir.actions.act_window,name:pan_appointments_timeline.timeline_resources_action
+#: model:ir.ui.menu,name:pan_appointments_timeline.menu_timeline_resources
+#: model_terms:ir.ui.view,arch_db:pan_appointments_timeline.booking_timeline_people
+msgid "Resources"
+msgstr "Resources"
+
+#. module: pan_appointments_timeline
+#. odoo-python
+#: code:addons/pan_appointments_timeline/models/booking.py:0
+msgid "Somebody closed or cancelled this appointment meanwhile."
+msgstr "Iemand heeft deze afspraak intussen afgesloten of geannuleerd."
+
+#. module: pan_appointments_timeline
+#. odoo-python
+#: code:addons/pan_appointments_timeline/models/booking.py:0
+msgid "Time Off"
+msgstr "Afwezig"
+
+#. module: pan_appointments_timeline
+#: model:ir.ui.menu,name:pan_appointments_timeline.menu_timeline
+msgid "Timeline"
+msgstr "Tijdlijn"
