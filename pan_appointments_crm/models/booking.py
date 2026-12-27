@@ -47,8 +47,9 @@ class AppointmentBooking(models.Model):
         if (
             self.state not in MADE
             or not self.type_id.create_opportunity
-            or self.opportunity_id
             or self.had_opportunity
+            # It is about an opportunity already, or an applicant: that is no customer
+            or any(self[name] for name in self._get_subjects())
         ):
             return False
         Lead = self.env["crm.lead"].with_company(self.company_id)

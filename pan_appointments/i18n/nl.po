@@ -2618,3 +2618,13 @@ msgstr "Met iemand anders"
 #: model:ir.model.fields,help:pan_appointments.field_pan_appointment_report__places
 msgid "Without what is cancelled."
 msgstr "Zonder wat geannuleerd is."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
+msgid ""
+"Nobody is free at:\n"
+"%s"
+msgstr ""
+"Niemand is vrij op:\n"
+"%s"

@@ -5,6 +5,7 @@ from datetime import timedelta
 from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.fields import Command
+from odoo.tools import format_datetime
 
 
 class AppointmentShare(models.TransientModel):
@@ -69,7 +70,7 @@ class AppointmentShare(models.TransientModel):
             raise UserError(self.env._("Choose times that are still to come."))
         if not (self.name or "").strip() or not self.user_ids or not length:
             raise UserError(self.env._("Fill in the title, the people and how long."))
-        return self.env["pan.appointment.type"].create(
+        kind = self.env["pan.appointment.type"].create(
             {
                 "name": self.name,
                 "category": "custom",
@@ -77,6 +78,8 @@ class AppointmentShare(models.TransientModel):
                 "assign": "auto",
                 "duration": self.duration,
                 "min_schedule_hours": 0,
+                # Somebody chose these on purpose, also on a Saturday
+                "respect_working_hours": False,
                 "customer_limit": 1,
                 "user_id": self.env.user.id,
                 "user_ids": [Command.set(self.user_ids.ids)],
@@ -92,6 +95,12 @@ class AppointmentShare(models.TransientModel):
                 ],
             }
         )
+        # As superuser, like the page itself: only whether somebody is free
+        free = kind.sudo()._get_free(starts[0], starts[-1] + length)
+        if taken := [s for s in starts if s not in {moment[0] for moment in free}]:
+            times = "\n".join(format_datetime(self.env, start) for start in taken)
+            raise UserError(self.env._("Nobody is free at:\n%s", times))
+        return kind
 
 
 class AppointmentShareTime(models.TransientModel):

@@ -43,6 +43,14 @@ class TestShare(AppointmentCase):
         self.assertEqual(free, [(at(2, 8), at(2, 8, 30)), (at(3, 13), at(3, 13, 30))])
         self.assertEqual(share.action_share()["res_id"], invite.id)
 
+    def test_on_saturday_or_taken(self):
+        """What somebody chose on purpose is offered, or they hear why not."""
+        self._times(at(6, 8)).action_share()
+        self._book(start=at(2, 8), user_id=self.ann.id)
+        people = [Command.set(self.ann.ids)]
+        with self.assertRaisesRegex(UserError, "Nobody is free at"):
+            self._times(at(2, 8), at(3, 8), user_ids=people).action_share()
+
     def test_wrong(self):
         for share in (
             self._times(),
