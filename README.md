@@ -44,7 +44,8 @@ layout.
 1. Get this repository on the server, branch `19.0` once there is a release, `main` until then.
 2. Put its folder on `addons_path`, next to Odoo's own.
 3. Restart Odoo, choose Update Apps List, and install Open Appointments.
-   The parts for CRM and Recruitment come along when those apps are there. After an update, install them by hand.
+   The parts for CRM, Recruitment, Website and payments come along when those apps are there. When both were there before
+   an update brought the part, install it by hand in Apps.
 4. Give who handles appointments the right User, and who sets it up Administrator. Employees need nothing: they see
    their own appointments.
 5. Make a type and publish it. It is on `/appointments`.
