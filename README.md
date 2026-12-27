@@ -30,6 +30,10 @@ proven, so do not count on it.
 - **Up-front payment** with `pan_appointments_payment`, on Odoo's own payment providers. The price is a service product,
   the time is held while the customer pays, and the invoice is made once it is paid. It installs itself where Odoo's
   invoicing and online payments are, and does nothing until a type asks for it. Refunds are by hand.
+- **On another website**: a link has a piece of HTML that shows the booking pages in a frame there. Only the websites you
+  fill in can show it. It works without cookies.
+- **On your website**: with Odoo's Website installed, Open Appointments on the Website comes along. A type is on all your
+  websites or on one, there is a switch to publish on its page, a menu item, and a block for the website builder.
 - **Reminders** by email. **Dutch** is included.
 
 ## Installing

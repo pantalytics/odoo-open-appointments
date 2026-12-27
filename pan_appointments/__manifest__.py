@@ -26,6 +26,7 @@
         "views/menus.xml",
         "views/pages_pick.xml",
         "views/pages_booking.xml",
+        "views/embed.xml",
         "views/portal.xml",
         "views/copies_views.xml",
         "views/report_views.xml",
@@ -37,6 +38,7 @@
         "web.assets_frontend": [
             "pan_appointments/static/src/js/pick.js",
             "pan_appointments/static/src/js/details.js",
+            "pan_appointments/static/src/embed/frame.js",
             "pan_appointments/static/src/scss/appointments.scss",
         ],
     },

@@ -12,7 +12,7 @@ from odoo.tools import format_date, format_time
 from odoo.tools.misc import babel_locale_parse, get_lang
 
 from ..tools import day_start, to_local
-from .common import Access, clean, to_int
+from .common import Access, clean, to_int, to_moment
 
 
 class AppointmentController(Access, http.Controller):
@@ -20,43 +20,52 @@ class AppointmentController(Access, http.Controller):
 
     @http.route("/appointments", type="http", auth="public", website=True, sitemap=True)
     def types(self, **kwargs):
-        kinds = (
-            request.env["pan.appointment.type"]
-            .sudo()
-            .search(
-                [
-                    ("is_published", "=", True),
-                    ("company_id", "in", [False, request.env.company.id]),
-                ]
-            )
-        )
+        Kind = request.env["pan.appointment.type"].sudo()
+        kinds = Kind.search(Kind._get_page_domain())
         return self._render_types(kinds)
 
     def _render_types(self, kinds, link=None):
         kinds = kinds.filtered(lambda k: k.active and not self._is_abroad(k))
-        return request.render(
+        return self._render(
             "pan_appointments.types_page",
-            {
-                "kinds": kinds,
-                "invite": link.token if link else "",
-                "no_footer": bool(link),
-            },
+            {"kinds": kinds, "no_footer": bool(link)},
+            link,
         )
 
     @http.route(
         "/book/<string:code>", type="http", auth="public", website=True, sitemap=False
     )
     def invite(self, code, **kwargs):
-        link = (
-            request.env["pan.appointment.invite"]
-            .sudo()
-            .search([("short_code", "=", clean(code))], limit=1)
-        )
+        link = self._get_link(code)
+        self._open_frame(link)
+        return self._open_link(self._again(link))
+
+    @http.route(
+        "/book/embed/<string:code>",
+        type="http",
+        auth="public",
+        website=True,
+        sitemap=False,
+    )
+    def embed(self, code, **kwargs):
+        """The same in a frame on another website."""
+        link = self._get_link(code)
+        request.params["embed"] = "1"
+        self._open_frame(link)
+        if not self._is_framed():
+            raise request.not_found()
+        return self._open_link(self._again(link))
+
+    def _get_link(self, code):
+        Invite = request.env["pan.appointment.invite"].sudo()
+        return Invite.search([("short_code", "=", clean(code))], limit=1)
+
+    def _open_link(self, link):
         kinds = link.type_ids.filtered("active")
         if not kinds:
             raise request.not_found()
         if len(kinds) == 1:
-            return request.redirect(f"/appointments/{kinds.id}?invite={link.token}")
+            return self._go(f"/appointments/{kinds.id}", link)
         return self._render_types(kinds, link)
 
     @http.route(
@@ -69,7 +78,7 @@ class AppointmentController(Access, http.Controller):
     def pick(self, type_id, invite=None, who=None, places=None, tz=None, **kwargs):
         kind, link = self._get_type(type_id, invite)
         if self._is_abroad(kind):
-            return request.render("pan_appointments.abroad_page", {"kind": kind})
+            return self._render("pan_appointments.abroad_page", {"kind": kind}, link)
         return self._render_pick(kind, link, who, places, tz)
 
     def _render_pick(self, kind, link, who=None, places=None, tz=None, booking=None):
@@ -78,28 +87,30 @@ class AppointmentController(Access, http.Controller):
         chosen = to_int(who)
         if len(people) == 1:
             chosen = people.id
-        response = request.render(
+        tz = self._get_tz(kind, tz)
+        # Back from the form: the calendar opens on the day they had
+        start = to_moment(request.params.get("start"))
+        return self._render(
             "pan_appointments.pick_page",
             {
                 "kind": kind,
                 "company": kind._get_company(),
-                "invite": link.token if link else "",
                 "booking": booking,
                 "people": people if kind.assign != "auto" else people.browse(),
                 "chosen": chosen if chosen in people.ids else 0,
                 "max_places": max_places,
                 "places": min(max(to_int(places, 1), 1), max_places),
-                "tz": self._get_tz(kind, tz),
+                "tz": tz,
+                "day": str(to_local(start, tz).date()) if start else None,
                 "timezones": request.env["pan.appointment.type"]
                 ._fields["tz"]
                 ._description_selection(request.env),
                 "location": kind._get_location(),
-                "preview": not (kind.is_published or link or booking),
+                "preview": not (kind._is_on_page() or link or booking),
                 "taken": request.params.get("taken"),
             },
+            link,
         )
-        response.headers["Cache-Control"] = "no-store"
-        return response
 
     @http.route(
         "/appointments/<int:type_id>/times",
@@ -110,9 +121,10 @@ class AppointmentController(Access, http.Controller):
     )
     def times(
         self, type_id, month=None, invite=None, who=None, places=1, tz=None,
-        token=None, **kwargs,
+        token=None, lang=None, **kwargs,
     ):  # fmt: skip
         """One month as the page draws it: weeks of days, each with its free times."""
+        self._use_lang(lang)
         booking = self._get_booking(token) if token else None
         if booking and booking.type_id.id == type_id:
             kind, link = self._in_context(booking.type_id), booking.invite_id

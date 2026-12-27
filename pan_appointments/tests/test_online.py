@@ -264,6 +264,27 @@ class TestOnline(OnlineCase):
         page = self.url_open(f"/appointments/{self.kind.id}/details?start={self.text}")
         self.assertIn(self._bookings().token, page.url)
 
+    def test_a_second_form_while_the_first_was_on_its_way(self):
+        """Another key, the same person: it is booked, and not taken by somebody."""
+        self._book()
+        own = self._bookings()
+        url = f"/appointments/{self.kind.id}/book"
+
+        def send(key, email):
+            return self._post(
+                url, start=self.text, key=key * 32, name="Carla", email=email
+            )
+
+        self.assertIn(own.token, send("b", "carla@example.com").url)
+        # For somebody else at the same screen it is taken
+        page = send("c", "olaf@example.com")
+        self.assertNotIn(own.token, page.url)
+        self.assertIn("not free any more", page.text)
+        # And an address alone opens nothing
+        self.opener.cookies.clear()
+        self.assertNotIn(own.token, send("d", "carla@example.com").url)
+        self.assertEqual(self._bookings(), own)
+
     def test_no_contact_without_a_booking(self):
         self._book()
         count = self.env["res.partner"].search_count([])

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo noupdate="1">
+    <!-- One per website, made once: somebody who deletes it does not get it back with an update -->
+    <record id="menu_appointments" model="website.menu" forcecreate="0">
+        <field name="name">Appointments</field>
+        <field name="url">/appointments</field>
+        <field name="parent_id" ref="website.main_menu" />
+        <field name="sequence" type="int">45</field>
+    </record>
+</odoo>

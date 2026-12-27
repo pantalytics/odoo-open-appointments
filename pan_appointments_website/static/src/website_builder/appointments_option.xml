@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<templates xml:space="preserve">
+    <t t-name="pan_appointments_website.PanAppointmentsOption">
+        <BuilderRow label.translate="Types" preview="false">
+            <BuilderMany2Many model="'pan.appointment.type'" action="'panAppointmentTypes'" domain="domain" limit="10" />
+        </BuilderRow>
+        <BuilderRow label.translate="Layout" preview="false">
+            <BuilderSelect dataAttributeAction="'layout'">
+                <BuilderSelectItem dataAttributeActionValue="'cards'">Cards</BuilderSelectItem>
+                <BuilderSelectItem dataAttributeActionValue="'list'">List</BuilderSelectItem>
+            </BuilderSelect>
+        </BuilderRow>
+    </t>
+</templates>

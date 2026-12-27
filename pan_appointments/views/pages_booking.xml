@@ -7,10 +7,11 @@
     </template>
 
     <template id="details_page" name="Appointment: Details">
-        <t t-call="portal.frontend_layout">
-            <t t-set="title" t-value="kind.name" />
-            <div id="wrap" class="o_pan_appointments o_pan_details container py-4 py-lg-5">
-                <t t-set="back" t-valuef="/appointments/#{kind.id}?invite=#{invite}&amp;tz=#{tz}&amp;places=#{places}&amp;who=#{who or ''}" />
+        <t t-call="{{ layout }}">
+            <t t-set="additional_title" t-value="kind.name" />
+            <t t-if="framed or not website" t-set="title" t-value="additional_title" />
+            <div id="wrap" class="o_pan_appointments o_pan_details o_not_editable container py-4 py-lg-5">
+                <t t-set="back" t-valuef="/appointments/#{kind.id}?invite=#{invite}&amp;tz=#{tz}&amp;places=#{places}&amp;who=#{who or ''}&amp;start=#{start}#{'&amp;embed=1' if framed else ''}" />
                 <div class="row g-4 g-lg-5">
                     <div class="col-12 col-lg-4">
                         <h1 class="h3" t-out="kind.name" />
@@ -22,8 +23,8 @@
                         <a t-att-href="back" class="d-inline-block mt-3">Change the time</a>
                     </div>
                     <div class="col-12 col-lg-8">
-                        <form method="post" t-attf-action="/appointments/#{kind.id}/book" data-captcha="pan_appointment" class="o_pan_form" novalidate="novalidate">
-                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                        <form method="post" t-attf-action="/appointments/#{kind.id}/book#{'/embed' if framed else ''}" data-captcha="pan_appointment" class="o_pan_form" novalidate="novalidate">
+                            <input t-if="not framed" type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
                             <input type="hidden" name="invite" t-att-value="invite" />
                             <input type="hidden" name="places" t-att-value="places" />
                             <input type="hidden" name="who" t-att-value="who or ''" />
@@ -40,7 +41,8 @@
                                 </div>
                                 <a t-else="" t-att-href="back" class="alert-link">Choose another time</a>
                             </div>
-                            <div t-if="errors" class="alert alert-danger" role="alert">Check the fields below.</div>
+                            <t t-set="default_error">Check the fields below.</t>
+                            <div t-if="errors" class="alert alert-danger" role="alert" t-out="errors.get('captcha') or default_error" />
                             <div class="mb-3">
                                 <label class="form-label" for="name">Name <span class="text-danger" aria-hidden="true">*</span></label>
                                 <input id="name" name="name" type="text" maxlength="100" autocomplete="name" required="required" t-attf-class="form-control #{'is-invalid' if errors.get('name') else ''}" t-att-value="filled.get('name')" t-att-aria-describedby="'error_name' if errors.get('name') else None" />
@@ -101,10 +103,11 @@
     </template>
 
     <template id="booking_page" name="Appointment: Booking">
-        <t t-call="portal.frontend_layout">
-            <t t-set="title" t-value="kind.name" />
+        <t t-call="{{ layout }}">
+            <t t-set="additional_title" t-value="kind.name" />
+            <t t-if="framed or not website" t-set="title" t-value="additional_title" />
             <div id="wrap" class="o_pan_appointments container py-4 py-lg-5">
-                <div class="o_pan_narrow o_pan_booked mx-auto">
+                <div class="o_pan_narrow o_pan_booked o_not_editable mx-auto" t-att-data-start="booking.start.strftime('%Y-%m-%dT%H:%M') if framed else None">
                     <div t-if="late" class="alert alert-warning" role="alert">This appointment can no longer be changed here.</div>
                     <h1 class="h2 mb-3">
                         <t t-if="booking.state == 'cancelled'"><i class="fa fa-times-circle text-danger me-2" role="img" aria-hidden="true" />Cancelled</t>
@@ -139,7 +142,7 @@
                         </t>
                         <t t-if="booking.state == 'booked' and booking.event_id.videocall_location">
                             <dt class="col-4 col-sm-3">Video Call</dt>
-                            <dd class="col-8 col-sm-9 text-break"><a t-att-href="booking.event_id.videocall_location" t-out="booking.event_id.videocall_location" /></dd>
+                            <dd class="col-8 col-sm-9 text-break"><a t-att-href="booking.event_id.videocall_location" t-att-target="'_blank' if framed else None" t-out="booking.event_id.videocall_location" /></dd>
                         </t>
                         <t t-if="booking.email">
                             <dt class="col-4 col-sm-3">Email</dt>
@@ -155,9 +158,10 @@
                     <div t-if="booking.state == 'booked' and not is_html_empty(kind.message_confirmation)" class="mb-3" t-field="kind.message_confirmation" />
                     <div class="d-flex flex-wrap gap-2" t-if="booking.state in ('request', 'booked')">
                         <a t-if="booking.event_id and booking.state == 'booked'" class="btn btn-primary" t-attf-href="/appointments/booking/#{booking.token}/appointment.ics"><i class="fa fa-calendar-plus-o me-1" aria-hidden="true" />Add to Calendar</a>
-                        <a t-if="can_change and kind.active" class="btn btn-outline-primary" t-attf-href="/appointments/booking/#{booking.token}/move">Move</a>
+                        <a t-if="can_change and framed" class="btn btn-outline-primary" t-attf-href="/appointments/booking/#{booking.token}" target="_blank" rel="noopener">Move or Cancel</a>
+                        <a t-elif="can_change and kind.active" class="btn btn-outline-primary" t-attf-href="/appointments/booking/#{booking.token}/move">Move</a>
                     </div>
-                    <details t-if="can_change" class="mt-3">
+                    <details t-if="can_change and not framed" class="mt-3">
                         <summary class="text-danger">Cancel Appointment</summary>
                         <form method="post" t-attf-action="/appointments/booking/#{booking.token}/cancel" class="mt-2">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
@@ -166,10 +170,10 @@
                             <button type="submit" class="btn btn-danger">Cancel Appointment</button>
                         </form>
                     </details>
-                    <p t-elif="booking.state in ('request', 'booked') and contact.partner_id.email" class="mt-3 text-muted">
+                    <p t-elif="not can_change and booking.state in ('request', 'booked') and contact.partner_id.email" class="mt-3 text-muted">
                         To change this appointment, contact <a t-attf-href="mailto:#{contact.partner_id.email}" t-out="contact.name" />.
                     </p>
-                    <a t-if="booking.state == 'cancelled' and kind.active and (kind.is_published or booking.invite_id)" class="btn btn-primary mt-2" t-attf-href="/appointments/#{kind.id}#{'?invite=' + booking.invite_id.token if booking.invite_id else ''}">Book Again</a>
+                    <a t-if="booking.state == 'cancelled' and kind.active and (kind._is_on_page() or booking.invite_id)" class="btn btn-primary mt-2" t-attf-href="/appointments/#{kind.id}#{carry}">Book Again</a>
                 </div>
             </div>
         </t>

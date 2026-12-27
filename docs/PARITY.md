@@ -29,8 +29,8 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | A timeline of people and resources | there | `pan_appointments_timeline`, on the Gantt view of Open Planning |
 | Report on bookings and on answers | there | |
 | Contacts who hear of every booking (carbon copy) | there | Copy To on the type |
-| Visible on one of several websites, a menu item, a building block | missing | To build: `pan_appointments_website` |
-| Embedded on another website | missing | To build |
+| Visible on one of several websites, a menu item, a building block | there | `pan_appointments_website`, installs itself with Website |
+| Embedded on another website | there | A frame, for the websites a link names |
 | Google Reserve | not doing | Only partners of Google can connect to it |
 
 ## Decisions
