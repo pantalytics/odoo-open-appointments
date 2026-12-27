@@ -85,7 +85,7 @@ Its idea to subtract meetings and leaves from the working hours is the same as o
 | Paying in advance | Needs a payment flow and refunds. Later, as a module of its own |
 | A lead in CRM for every booking | The same; the booking has the contact |
 | Google Reserve | A contract between Google and Odoo S.A. |
-| A timeline of resources | `pan_web_gantt` is in Open Planning. The calendar view shows them until that is shared |
+| A timeline without Open Planning | It is `pan_appointments_timeline`, on the Gantt view of Open Planning, and installs itself where that view is. Without it the calendar view shows them |
 | Blocks for the website builder | The link works in any button |
 | A lock on ordinary meetings | A colleague who plans a meeting in the same second as a customer books gets both; the form shows it |
 

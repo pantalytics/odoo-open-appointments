@@ -1,0 +1,15 @@
+// Copyright 2026 Pantalytics B.V.
+// License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+.o_pan_appointment_swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--o-pan-gantt-hue);
+}
+
+// A row is as high as two lines: on a phone the people at a table are the second one, and the hours are for a desk.
+@include media-breakpoint-down(md) {
+    .o_pan_appointment_timeline .o_pan_gantt_name:has(small) ~ .o_pan_gantt_amount {
+        display: none;
+    }
+}

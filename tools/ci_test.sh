@@ -12,6 +12,9 @@
 # ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python: a local Odoo instead,
 #   against the Postgres in DB_HOST/DB_USER/DB_PASSWORD (default localhost,
 #   odoo, odoo). Needs google-chrome and the Python package websocket-client.
+# OPEN_PLANNING=/path/to/odoo-open-planning: the checkout with the Gantt view that
+#   pan_appointments_timeline is on. Without it the branch of this series is
+#   cloned, and when there is none the module is left out and the run says so.
 # MODULES="a b": only these. DEMO=1: with demo data.
 # ODOO_IMAGE / PG_IMAGE override the images (e.g. a registry mirror).
 # CI_NAME: the name its containers and network start with.
@@ -45,7 +48,43 @@ for module in "${modules[@]}"; do
   echo "$module $version"
 done
 
+# A module on top of one that is not here nor in Odoo needs Open Planning.
 work="$(mktemp -d)"
+planning="${OPEN_PLANNING:-}"
+[[ -z "$planning" ]] || planning="$(cd "$planning" && pwd)" || { echo "OPEN_PLANNING is not a folder."; exit 1; }
+not_run=()
+found=()
+for module in "${modules[@]}"; do
+  missing=()
+  for needed in $(python3 -c "import ast,sys;print(*ast.literal_eval(open(sys.argv[1]).read())['depends'])" "$here/$module/__manifest__.py"); do
+    [[ "$needed" == pan_* && ! -d "$here/$needed" ]] && missing+=("$needed")
+  done
+  if (( ${#missing[@]} )) && [[ -z "$planning" ]]; then
+    planning="$work/open-planning"
+    GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 --branch "$series" \
+      "https://github.com/pantalytics/odoo-open-planning" "$planning" || mkdir -p "$planning"
+  fi
+  for needed in ${missing[@]+"${missing[@]}"}; do
+    [[ -f "$planning/$needed/__manifest__.py" ]] && continue
+    if [[ -n "${OPEN_PLANNING:-}" || -n "${MODULES:-}" ]]; then
+      echo "FAILED: $module needs $needed, which is not in ${OPEN_PLANNING:-the branch $series of odoo-open-planning}."
+      rm -rf "$work"
+      exit 1
+    fi
+    not_run+=("$module")
+    break
+  done
+  [[ " ${not_run[*]-} " == *" $module "* ]] || found+=("$module")
+done
+modules=("${found[@]}")
+[[ -z "$planning" || -n "$(ls "$planning")" ]] || planning=""
+tell_not_run() {
+  for module in ${not_run[@]+"${not_run[@]}"}; do
+    echo "::warning::$module DID NOT RUN: there is no branch $series of odoo-open-planning with what it needs. Give a checkout in OPEN_PLANNING."
+  done
+}
+tell_not_run
+
 log="$work/odoo.log"
 net="${CI_NAME:-open-appointments-ci}-$$"
 cleanup() {
@@ -101,7 +140,7 @@ if [[ -n "${ODOO_SRC:-}" ]]; then
   db="appointments_ci_$$"
   "${ODOO_PYTHON:-python3}" "$ODOO_SRC/odoo-bin" -d "$db" \
     --db_host="${DB_HOST:-localhost}" --db_user="${DB_USER:-odoo}" --db_password="${DB_PASSWORD:-odoo}" \
-    --addons-path="$ODOO_SRC/addons,$here" --http-port="${HTTP_PORT:-18531}" \
+    --addons-path="$ODOO_SRC/addons,$here${planning:+,$planning}" --http-port="${HTTP_PORT:-18531}" \
     "${odoo_args[@]}" 2>&1 | tee "$log" || code=$?
   PGPASSWORD="${DB_PASSWORD:-odoo}" dropdb -h "${DB_HOST:-localhost}" -U "${DB_USER:-odoo}" --if-exists "$db" || true
 else
@@ -113,8 +152,9 @@ else
   for _ in $(seq 1 30); do docker exec "$net-db" pg_isready -U odoo >/dev/null 2>&1 && break; sleep 1; done
   # The image's entrypoint takes the database from HOST / USER / PASSWORD and waits for it.
   docker run --rm --name "$net-odoo" --network "$net" -v "$here:/mnt/extra-addons:ro" \
+    ${planning:+-v "$planning:/mnt/open-planning:ro"} \
     -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo "$image" \
-    odoo -d ci --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
+    odoo -d ci --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons${planning:+,/mnt/open-planning} \
     "${odoo_args[@]}" 2>&1 | tee "$log" || code=$?
 fi
 
@@ -135,3 +175,4 @@ for module in "${modules[@]}"; do
     echo "$module JavaScript: $ran"
   fi
 done
+tell_not_run

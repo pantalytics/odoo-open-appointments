@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_appointments_timeline.Controller" t-inherit="pan_web_gantt.Controller" t-inherit-mode="primary">
+        <xpath expr="//div[@t-ref='root']" position="attributes">
+            <attribute name="t-att-class">`${props.className} o_pan_appointment_timeline`</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o_pan_gantt_bar_top')]" position="inside">
+            <div class="o_pan_appointment_legend d-none d-lg-flex gap-3 ms-auto text-muted small" aria-hidden="true">
+                <span t-foreach="legend" t-as="state" t-key="state.color" class="d-flex align-items-center gap-1">
+                    <i class="o_pan_appointment_swatch" t-attf-class="o_pan_gantt_color_{{state.color}}" />
+                    <t t-esc="state.name" />
+                </span>
+            </div>
+        </xpath>
+    </t>
+</templates>

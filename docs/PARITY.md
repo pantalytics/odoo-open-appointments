@@ -22,13 +22,26 @@ public pages only. `there`, `partly`, `missing`, `not doing`. Every `there` has 
 | Close a resource | there | |
 | Warned when booking who or what is unavailable | there | |
 | Google and Outlook calendars, Google Meet | there | By Odoo's own synchronization |
-| An opportunity in CRM for every booking, with the answers | missing | To build: `pan_appointments_crm` |
-| The salesperson of a known customer gets the booking | missing | To build, with CRM |
-| Share times from a lead or an applicant | missing | To build, with CRM; an applicant has the general link |
+| An opportunity in CRM for every booking, with the answers | there | `pan_appointments_crm` |
+| The salesperson of a known customer gets the booking | there | `pan_appointments_crm`, a choice on the type |
+| Share times from a lead or an applicant | there | `pan_appointments_crm` and `pan_appointments_hr_recruitment` |
 | Payment before the booking is confirmed | missing | To build: `pan_appointments_payment` |
-| A timeline of people and resources | missing | To build: `pan_appointments_timeline`, on the Gantt view of Open Planning |
-| Report on bookings and on answers | missing | To build |
-| Contacts who hear of every booking (carbon copy) | missing | To build |
+| A timeline of people and resources | there | `pan_appointments_timeline`, on the Gantt view of Open Planning |
+| Report on bookings and on answers | there | |
+| Contacts who hear of every booking (carbon copy) | there | Copy To on the type |
 | Visible on one of several websites, a menu item, a building block | missing | To build: `pan_appointments_website` |
 | Embedded on another website | missing | To build |
 | Google Reserve | not doing | Only partners of Google can connect to it |
+
+## Decisions
+
+| About | Choice, and why |
+|---|---|
+| When there is an opportunity | When the booking is booked or confirmed. A request that is refused makes none, and one somebody deleted is not made again |
+| A known contact | Never changed by what a visitor types: another name or phone goes in the notes |
+| Own Salesperson First | Does not change which times are offered, so a visitor learns nothing from it |
+| An applicant | Gets no opportunity |
+| Chosen times on a share | Ignore working hours, as a colleague chose them; time off and other bookings count |
+| A copy | One mail per contact per event, not to who hears of it already, without the link to cancel |
+| Hours in the report | Without what was cancelled. An employee sees only their own |
+| The timeline | Two menus, people and resources: how full a row is means something else. Dragging never cancels, and never mails for a copy |

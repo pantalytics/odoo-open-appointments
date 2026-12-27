@@ -10,6 +10,7 @@ One of the open apps, next to Helpdesk, Planning and others.
 | `pan_appointments/models/appointment_type_slots.py` | Which times are free |
 | `pan_appointments/models/booking_places.py` | Locking, and the one check every booking and move ends in |
 | `pan_appointments/controllers/` | The pages for customers |
+| `pan_appointments_timeline/` | The timeline, on the Gantt view of Open Planning; `pan_appointments` never needs it |
 | `docs/SCENARIOS.md` | One line per expectation, with how it was run |
 | `tools/` | The checks below |
 
@@ -18,12 +19,14 @@ One of the open apps, next to Helpdesk, Planning and others.
 ```bash
 tools/ci_test.sh                          # Docker: official odoo:19.0 image, with Chrome added; DEMO=1 for demo data
 ODOO_SRC=/path/to/odoo ODOO_PYTHON=/path/to/python tools/ci_test.sh   # no Docker
+OPEN_PLANNING=/path/to/odoo-open-planning tools/ci_test.sh             # the timeline too; else it says that it did not run
 BASE_REF=origin/main tools/ci_version_bump.sh
 ruff check . && ruff format --check .     # the version in .github/workflows/ci.yml
 BASE=http://127.0.0.1:8069 DB=appointments node tools/e2e/run.cjs   # a running Odoo with demo data, admin/admin
+BASE=http://127.0.0.1:8069 DB=appointments node tools/e2e/timeline.cjs   # the same for the timeline
 ```
 
-CI does not run the e2e script: run it by hand.
+CI does not run the e2e scripts: run them by hand.
 
 ## Rules
 
