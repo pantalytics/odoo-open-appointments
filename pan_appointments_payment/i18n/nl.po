@@ -1,0 +1,686 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_appointments_payment
+#: model:ir.actions.server,name:pan_appointments_payment.cron_release_unpaid_ir_actions_server
+msgid "Appointments: cancel what was not paid"
+msgstr "Afspraken: annuleren wat niet betaald is"
+
+#. module: pan_appointments_payment
+#: model:ir.model,name:pan_appointments_payment.model_pan_appointment_booking
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_payment_transaction__pan_booking_id
+#: model:ir.model.fields.selection,name:pan_appointments_payment.selection__pan_appointment_type__price_per__booking
+msgid "Appointment"
+msgstr "Afspraak"
+
+#. module: pan_appointments_payment
+#: model:ir.model,name:pan_appointments_payment.model_pan_appointment_type
+msgid "Appointment Type"
+msgstr "Soort afspraak"
+
+#. module: pan_appointments_payment
+#: model:ir.model,name:pan_appointments_payment.model_payment_transaction
+msgid "Payment Transaction"
+msgstr "Betalingstransactie"
+
+#. module: pan_appointments_payment
+#: model:ir.model.constraint,message:pan_appointments_payment.constraint_pan_appointment_type_payment_limits
+msgid "Give customers 5 minutes or more to pay."
+msgstr "Geef klanten minstens 5 minuten om te betalen."
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__amount_paid
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_page
+msgid "Paid"
+msgstr "Betaald"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__amount_tax
+msgid "Tax"
+msgstr "Btw"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__amount_total
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "Price"
+msgstr "Prijs"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__currency_id
+msgid "Currency"
+msgstr "Valuta"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__display_name
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__display_name
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_payment_transaction__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__fiscal_position_id
+msgid "Fiscal Position"
+msgstr "Fiscale positie"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__id
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__id
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_payment_transaction__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__invoice_id
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_page
+msgid "Invoice"
+msgstr "Factuur"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__is_waiting
+msgid "Is Waiting"
+msgstr "Wacht op betaling"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__paid_state
+msgid "Paid State"
+msgstr "Status na betaling"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__kept_until
+msgid "Kept Until"
+msgstr "Vastgehouden tot"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__price_unit
+msgid "Price Unit"
+msgstr "Prijs per stuk"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__product_id
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__product_id
+msgid "Product"
+msgstr "Product"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__quantity
+msgid "Quantity"
+msgstr "Aantal"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__state
+msgid "Status"
+msgstr "Status"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__tax_ids
+msgid "Taxes"
+msgstr "Btw"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__transaction_ids
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Payments"
+msgstr "Betalingen"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__has_payment
+msgid "Up-front Payment"
+msgstr "Vooraf betalen"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,help:pan_appointments_payment.field_pan_appointment_type__has_payment
+msgid "An appointment is booked once it is paid."
+msgstr "Een afspraak is pas geboekt als er betaald is."
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__hold_minutes
+msgid "Time to Pay"
+msgstr "Tijd om te betalen"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,help:pan_appointments_payment.field_pan_appointment_type__hold_minutes
+msgid "How long a time is kept for a customer who is paying."
+msgstr ""
+"Hoelang een tijd wordt vastgehouden voor een klant die aan het betalen is."
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__no_provider
+msgid "No Provider"
+msgstr "Geen betaalprovider"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__pending_days
+msgid "Wait for a Transfer"
+msgstr "Wachten op overschrijving"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,help:pan_appointments_payment.field_pan_appointment_type__pending_days
+msgid ""
+"How long a time is kept when the money is on its way, as with a bank "
+"transfer."
+msgstr ""
+"Hoelang een tijd wordt vastgehouden als het geld onderweg is, zoals bij een "
+"overschrijving."
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_type__price_per
+msgid "Price per"
+msgstr "Prijs per"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,help:pan_appointments_payment.field_pan_appointment_type__product_id
+msgid "Its sales price and taxes are what the customer pays."
+msgstr "De verkoopprijs en btw hiervan betaalt de klant."
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields.selection,name:pan_appointments_payment.selection__pan_appointment_booking__state__unpaid
+msgid "To Pay"
+msgstr "Te betalen"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields.selection,name:pan_appointments_payment.selection__pan_appointment_type__price_per__place
+msgid "Person"
+msgstr "Persoon"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_form
+msgid "Payment Received"
+msgstr "Betaling ontvangen"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_form
+msgid "Book Without Payment"
+msgstr "Boeken zonder betaling"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_form
+msgid "<span class=\"o_stat_text\">Invoice</span>"
+msgstr "<span class=\"o_stat_text\">Factuur</span>"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_form
+msgid "<span class=\"o_stat_text\">Payments</span>"
+msgstr "<span class=\"o_stat_text\">Betalingen</span>"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_page
+msgid "You get"
+msgstr "Je krijgt"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_page
+msgid "back."
+msgstr "terug."
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.booking_page
+msgid "For a refund, contact"
+msgstr "Wil je je geld terug, neem dan contact op met"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.details_page
+msgid "Total"
+msgstr "Totaal"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.details_page
+msgid "Continue to Payment"
+msgstr "Verder naar betalen"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid ""
+"<i class=\"fa fa-times-circle text-danger me-2\" role=\"img\" aria-"
+"hidden=\"true\"/>Not booked"
+msgstr ""
+"<i class=\"fa fa-times-circle text-danger me-2\" role=\"img\" aria-"
+"hidden=\"true\"/>Niet geboekt"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid ""
+"<i class=\"fa fa-hourglass-half text-warning me-2\" role=\"img\" aria-"
+"hidden=\"true\"/>Waiting for your payment"
+msgstr ""
+"<i class=\"fa fa-hourglass-half text-warning me-2\" role=\"img\" aria-"
+"hidden=\"true\"/>Wachten op je betaling"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.type_form
+msgid "Payment"
+msgstr "Betaling"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "This time is no longer free. Choose another one."
+msgstr "Deze tijd is niet meer vrij. Kies een andere."
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "The payment did not work. Try again."
+msgstr "De betaling is niet gelukt. Probeer het opnieuw."
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "What"
+msgstr "Wat"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "When"
+msgstr "Wanneer"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "People"
+msgstr "Personen"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "Including"
+msgstr "Inclusief"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "tax"
+msgstr "btw"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "Reference"
+msgstr "Kenmerk"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid ""
+"Your appointment is booked once your payment is in. You get an email then."
+msgstr ""
+"Je afspraak is geboekt zodra je betaling binnen is. Je krijgt dan een "
+"e-mail."
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid ""
+"We have your payment. You get an email once your appointment is booked."
+msgstr ""
+"We hebben je betaling. Je krijgt een e-mail zodra je afspraak geboekt is."
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "This time is yours until"
+msgstr "Deze tijd is voor jou tot"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "Pay"
+msgstr "Betalen"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "Pay Another Way"
+msgstr "Anders betalen"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.pay_page
+msgid "Choose Another Time"
+msgstr "Andere tijd kiezen"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.type_facts
+msgid ""
+"<i class=\"fa fa-fw fa-credit-card me-1\" role=\"img\" aria-label=\"Price\" "
+"title=\"Price\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-credit-card me-1\" role=\"img\" aria-label=\"Prijs\" "
+"title=\"Prijs\"/>"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.type_facts
+msgid "per person"
+msgstr "per persoon"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.type_form
+msgid ""
+"No payment provider is published for this company: customers cannot pay."
+msgstr ""
+"Voor dit bedrijf is geen betaalprovider gepubliceerd: klanten kunnen niet "
+"betalen."
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.type_form
+msgid "minutes"
+msgstr "minuten"
+
+#. module: pan_appointments_payment
+#: model_terms:ir.ui.view,arch_db:pan_appointments_payment.type_form
+msgid "days"
+msgstr "dagen"
+
+#. module: pan_appointments_payment
+#: model:mail.template,name:pan_appointments_payment.mail_paid
+msgid "Appointment: Paid"
+msgstr "Afspraak: betaald"
+
+#. module: pan_appointments_payment
+#: model:mail.template,subject:pan_appointments_payment.mail_paid
+msgid "Paid: {{ object.type_id.name }} {{ object.when }}"
+msgstr "Betaald: {{ object.type_id.name }} {{ object.when }}"
+
+#. module: pan_appointments_payment
+#: model:mail.template,body_html:pan_appointments_payment.mail_paid
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.contact_name or ''\">Ann Smith</t>,</p>\n"
+"    <p>We have received your payment of <b t-out=\"object.amount_total\" t-options=\"{'widget': 'monetary', 'display_currency': object.currency_id}\">60.50</b>.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <p style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object._get_invoice_url()\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">View Invoice</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"    <p>Hallo <t t-out=\"object.contact_name or ''\">Ann Smith</t>,</p>\n"
+"    <p>We hebben je betaling ontvangen van <b t-out=\"object.amount_total\" t-options=\"{'widget': 'monetary', 'display_currency': object.currency_id}\">60.50</b>.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <p style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object._get_invoice_url()\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">Factuur bekijken</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+
+#. module: pan_appointments_payment
+#: model:mail.template,name:pan_appointments_payment.mail_refund
+msgid "Appointment: Paid Too Late or Twice"
+msgstr "Afspraak: te laat of dubbel betaald"
+
+#. module: pan_appointments_payment
+#: model:mail.template,subject:pan_appointments_payment.mail_refund
+msgid "You get your money back: {{ object.type_id.name }} {{ object.when }}"
+msgstr "Je krijgt je geld terug: {{ object.type_id.name }} {{ object.when }}"
+
+#. module: pan_appointments_payment
+#: model:mail.template,body_html:pan_appointments_payment.mail_refund
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.contact_name or ''\">Ann Smith</t>,</p>\n"
+"    <p t-if=\"object.state == 'cancelled'\">Your payment came in when your appointment was cancelled or this time was taken. It is not booked.</p>\n"
+"    <p t-else=\"\">You paid twice for this appointment. It is booked.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <p>You get <b t-out=\"object._get_refund_due()\" t-options=\"{'widget': 'monetary', 'display_currency': object.currency_id}\">60.50</b> back.</p>\n"
+"    <p style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">View Appointment</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"    <p>Hallo <t t-out=\"object.contact_name or ''\">Ann Smith</t>,</p>\n"
+"    <p t-if=\"object.state == 'cancelled'\">Je betaling kwam binnen toen je afspraak geannuleerd was of deze tijd bezet was. De afspraak is niet geboekt.</p>\n"
+"    <p t-else=\"\">Je hebt twee keer betaald voor deze afspraak. De afspraak is geboekt.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <p>Je krijgt <b t-out=\"object._get_refund_due()\" t-options=\"{'widget': 'monetary', 'display_currency': object.currency_id}\">60.50</b> terug.</p>\n"
+"    <p style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">Afspraak bekijken</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+
+#. module: pan_appointments_payment
+#: model:mail.template,name:pan_appointments_payment.mail_to_pay
+msgid "Appointment: To Pay"
+msgstr "Afspraak: te betalen"
+
+#. module: pan_appointments_payment
+#: model:mail.template,subject:pan_appointments_payment.mail_to_pay
+msgid "To pay: {{ object.type_id.name }} {{ object.when }}"
+msgstr "Te betalen: {{ object.type_id.name }} {{ object.when }}"
+
+#. module: pan_appointments_payment
+#: model:mail.template,body_html:pan_appointments_payment.mail_to_pay
+msgid ""
+"<div>\n"
+"    <p>Hello <t t-out=\"object.contact_name or ''\">Ann Smith</t>,</p>\n"
+"    <p>Your appointment is booked once your payment is in.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <t t-set=\"payment\" t-value=\"object.transaction_ids.filtered(lambda t: t.state == 'pending')[-1:]\"/>\n"
+"    <p>Amount: <b t-out=\"object.amount_total\" t-options=\"{'widget': 'monetary', 'display_currency': object.currency_id}\">60.50</b></p>\n"
+"    <div t-if=\"not is_html_empty(payment.provider_id.pending_msg)\" t-out=\"payment.provider_id.pending_msg\"/>\n"
+"    <p t-if=\"object._is_kept()\">Pay before <b t-out=\"object._format_kept_until(object._get_lang())\">Tuesday 2 March, 9:00 AM</b>.</p>\n"
+"    <p t-if=\"payment\">Reference: <b t-out=\"payment.reference\">APT12</b></p>\n"
+"    <p style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">View Payment</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"    <p>Hallo <t t-out=\"object.contact_name or ''\">Ann Smith</t>,</p>\n"
+"    <p>Je afspraak is geboekt zodra je betaling binnen is.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <t t-set=\"payment\" t-value=\"object.transaction_ids.filtered(lambda t: t.state == 'pending')[-1:]\"/>\n"
+"    <p>Bedrag: <b t-out=\"object.amount_total\" t-options=\"{'widget': 'monetary', 'display_currency': object.currency_id}\">60.50</b></p>\n"
+"    <div t-if=\"not is_html_empty(payment.provider_id.pending_msg)\" t-out=\"payment.provider_id.pending_msg\"/>\n"
+"    <p t-if=\"object._is_kept()\">Betaal vóór <b t-out=\"object._format_kept_until(object._get_lang())\">dinsdag 2 maart 9:00</b>.</p>\n"
+"    <p t-if=\"payment\">Kenmerk: <b t-out=\"payment.reference\">APT12</b></p>\n"
+"    <p style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">Betaling bekijken</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/controllers/pay.py:0
+msgid "Choose another way to pay."
+msgstr "Kies een andere manier om te betalen."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/appointment_type.py:0
+msgid "Choose the product to pay for."
+msgstr "Kies het product dat betaald wordt."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/appointment_type.py:0
+msgid "Choose the company that gets the payment."
+msgstr "Kies het bedrijf dat de betaling krijgt."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/appointment_type.py:0
+msgid "%s belongs to another company."
+msgstr "%s hoort bij een ander bedrijf."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking_pay.py:0
+#: code:addons/pan_appointments_payment/models/booking_pay.py:0
+msgid "This time is not free any more."
+msgstr "Deze tijd is niet meer vrij."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking_pay.py:0
+msgid "This appointment is paid or cancelled."
+msgstr "Deze afspraak is betaald of geannuleerd."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking_pay.py:0
+msgid "Too many tries. Contact us to pay."
+msgstr "Te veel pogingen. Neem contact met ons op om te betalen."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking_pay.py:0
+msgid "This time was taken before your payment came in."
+msgstr "Deze tijd was al bezet voordat je betaling binnenkwam."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Only a payment changes this."
+msgstr "Alleen een betaling verandert dit."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "A customer may still pay for this."
+msgstr "Een klant kan hier nog voor betalen."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Your payment did not come in on time."
+msgstr "Je betaling is niet op tijd binnengekomen."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Give %s back to the customer."
+msgstr "Betaal %s terug aan de klant."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Paid too late"
+msgstr "Te laat betaald"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Paid twice"
+msgstr "Dubbel betaald"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Cancelled, was paid"
+msgstr "Geannuleerd, was betaald"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "%s was paid. Decide about a refund."
+msgstr "Er is %s betaald. Beslis over een terugbetaling."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Paid, without an invoice"
+msgstr "Betaald, zonder factuur"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Paid, not in the books"
+msgstr "Betaald, niet in de boekhouding"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "This is for who does the invoices."
+msgstr "Dit is voor wie de facturen doet."
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__pay_until
+msgid "Wait for Payment Until"
+msgstr "Wachten op betaling tot"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking_pay.py:0
+msgid "Your payment came in after the appointment had started."
+msgstr "Je betaling kwam binnen nadat de afspraak was begonnen."
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__is_paid
+msgid "Is Paid"
+msgstr "Is betaald"
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_pan_appointment_booking__is_pending
+msgid "Is Pending"
+msgstr "Is onderweg"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Paid too much"
+msgstr "Te veel betaald"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Capture the payment"
+msgstr "Int de betaling"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "%s is reserved, not received."
+msgstr "%s is gereserveerd, nog niet ontvangen."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Void the payment"
+msgstr "Geef de reservering vrij"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "%s is reserved and no longer needed."
+msgstr "%s is gereserveerd en niet meer nodig."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Capture or void the payment"
+msgstr "Int de betaling of geef de reservering vrij"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking.py:0
+msgid "Payment on its way"
+msgstr "Betaling onderweg"
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/models/booking_office.py:0
+msgid "A payment for %s people came in or is on its way. Make another appointment for who comes extra."
+msgstr "Er is een betaling voor %s personen binnen of onderweg. Maak een nieuwe afspraak voor wie er extra komt."
+
+#. module: pan_appointments_payment
+#. odoo-python
+#: code:addons/pan_appointments_payment/controllers/pay.py:0
+msgid "The price has changed. Reload the page."
+msgstr "De prijs is veranderd. Laad de pagina opnieuw."
+
+#. module: pan_appointments_payment
+#: model:ir.model.fields,field_description:pan_appointments_payment.field_mail_activity__pan_payment
+msgid "Payment News"
+msgstr "Betaalnieuws"
+
+#. module: pan_appointments_payment
+#: model:ir.model,name:pan_appointments_payment.model_mail_activity
+msgid "Activity"
+msgstr "Activiteit"

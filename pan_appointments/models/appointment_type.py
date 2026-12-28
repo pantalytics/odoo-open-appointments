@@ -1,0 +1,423 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo import api, fields, models
+from odoo.addons.base.models.res_partner import _tz_get
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools import is_html_empty
+
+
+class AppointmentType(models.Model):
+    _name = "pan.appointment.type"
+    _description = "Appointment Type"
+    _inherit = ["mail.thread", "mail.activity.mixin", "image.mixin"]
+    _order = "sequence, id"
+
+    name = fields.Char(required=True, translate=True, tracking=True)
+    active = fields.Boolean(default=True, tracking=True)
+    sequence = fields.Integer(default=10)
+    company_id = fields.Many2one(
+        "res.company", default=lambda self: self.env.company, index=True
+    )
+    is_published = fields.Boolean(
+        "Published",
+        copy=False,
+        tracking=True,
+        help="On the page with all appointments. Without it only who has a link can book.",
+    )
+    user_id = fields.Many2one(
+        "res.users",
+        "Responsible",
+        default=lambda self: self.env.user,
+        domain="[('share', '=', False)]",
+        help="Is told about bookings without a person, and is the contact for the customer.",
+    )
+
+    # When
+    category = fields.Selection(
+        [
+            ("recurring", "Every Week"),
+            ("punctual", "Every Week in a Period"),
+            ("custom", "Fixed Times"),
+            ("anytime", "Any Time"),
+        ],
+        "Availability",
+        default="recurring",
+        required=True,
+    )
+    slot_ids = fields.One2many(
+        "pan.appointment.slot", "type_id", "Opening Hours", copy=True
+    )
+    start_datetime = fields.Datetime("From")
+    end_datetime = fields.Datetime("Until")
+    tz = fields.Selection(
+        _tz_get,
+        "Time Zone",
+        required=True,
+        default=lambda self: self._get_default_tz(),
+    )
+    duration = fields.Float(default=1.0, required=True)
+    interval = fields.Float(
+        "Start Every",
+        default=0.5,
+        required=True,
+        help="The time between two moments that are offered.",
+    )
+    min_schedule_hours = fields.Float("Book Ahead", default=1.0)
+    max_schedule_days = fields.Integer("Up To", default=30)
+    min_cancellation_hours = fields.Float("Move or Cancel Until", default=1.0)
+
+    # Who or what
+    based_on = fields.Selection(
+        [("users", "People"), ("resources", "Resources")],
+        "Book",
+        default="users",
+        required=True,
+    )
+    user_ids = fields.Many2many(
+        "res.users",
+        "pan_appointment_type_user_rel",
+        string="People",
+        domain="[('share', '=', False)]",
+        default=lambda self: self.env.user,
+    )
+    resource_ids = fields.Many2many(
+        "pan.appointment.resource",
+        "pan_appointment_type_resource_rel",
+        string="Resources",
+    )
+    assign = fields.Selection(
+        [
+            ("auto", "Automatically"),
+            ("who_first", "Customer, before the time"),
+            ("time_first", "Customer, after the time"),
+        ],
+        "Assign",
+        default="auto",
+        required=True,
+    )
+    respect_working_hours = fields.Boolean(
+        "Within Working Hours",
+        default=True,
+        help="Only when the person works. Time off always counts.",
+    )
+    manage_capacity = fields.Boolean(
+        "Ask for How Many People", help="The customer says for how many it is."
+    )
+    user_capacity = fields.Integer(
+        "Places per Person",
+        default=1,
+        required=True,
+        help="Bookings of the same time with the same person, for a class or a tour.",
+    )
+    customer_limit = fields.Integer("Open Bookings per Customer", help="0 is no limit.")
+
+    # Booking
+    auto_confirm = fields.Boolean("Confirm Automatically", default=True)
+    manual_above = fields.Float(
+        "By Hand Above",
+        default=1.0,
+        help="Once more than this part of all resources is taken, somebody confirms by hand.",
+    )
+    allow_guests = fields.Boolean()
+    phone_required = fields.Boolean("Phone Number Required")
+    question_ids = fields.Many2many(
+        "pan.appointment.question",
+        "pan_appointment_type_question_rel",
+        string="Questions",
+        default=lambda self: self.env["pan.appointment.question"].search(
+            [("is_default", "=", True)]
+        ),
+    )
+    country_ids = fields.Many2many(
+        "res.country",
+        string="Countries",
+        help="Only visitors from here can book. Empty: everybody.",
+    )
+    location_id = fields.Many2one("res.partner", "Location")
+    videocall = fields.Selection([("discuss", "Odoo Discuss")], "Video Call")
+    reminder_ids = fields.Many2many(
+        "calendar.alarm",
+        string="Reminders",
+        default=lambda self: self.env["calendar.alarm"].search(
+            [("pan_default_reminder", "=", True)]
+        ),
+    )
+
+    # On the page
+    message_intro = fields.Html("Introduction", translate=True)
+    message_confirmation = fields.Html("After Booking", translate=True)
+    hide_duration = fields.Boolean()
+    hide_timezone = fields.Boolean()
+    show_avatars = fields.Boolean("Show Pictures")
+    no_sender = fields.Boolean(compute="_compute_no_sender")
+    booked_template_id = fields.Many2one(
+        "mail.template",
+        "Booked Email",
+        domain="[('model', '=', 'pan.appointment.booking')]",
+        help="Empty: the standard one.",
+    )
+    cancelled_template_id = fields.Many2one(
+        "mail.template",
+        "Cancelled Email",
+        domain="[('model', '=', 'pan.appointment.booking')]",
+        help="Empty: the standard one.",
+    )
+
+    invite_ids = fields.Many2many(
+        "pan.appointment.invite", "pan_appointment_invite_type_rel", string="Links"
+    )
+    booking_ids = fields.One2many("pan.appointment.booking", "type_id", "Bookings")
+    booking_count = fields.Integer(compute="_compute_booking_counts")
+    request_count = fields.Integer(compute="_compute_booking_counts")
+    url = fields.Char(compute="_compute_url")
+
+    _duration_positive = models.Constraint(
+        "CHECK(duration > 0)", "The duration has to be more than 0."
+    )
+    _interval_positive = models.Constraint(
+        "CHECK(interval >= 0.08)", "Start every 5 minutes or more."
+    )
+    _capacity_positive = models.Constraint(
+        "CHECK(user_capacity > 0)", "The places per person have to be 1 or more."
+    )
+    _hours_positive = models.Constraint(
+        """CHECK(min_schedule_hours >= 0 AND min_cancellation_hours >= 0
+                 AND max_schedule_days > 0 AND customer_limit >= 0)""",
+        "Hours cannot be below 0, and customers can book at least 1 day ahead.",
+    )
+    _manual_above_part = models.Constraint(
+        "CHECK(manual_above >= 0 AND manual_above <= 1)",
+        "The part of the capacity is between 0% and 100%.",
+    )
+
+    def _compute_booking_counts(self):
+        Booking = self.env["pan.appointment.booking"]
+        coming = [("type_id", "in", self.ids), ("stop", ">", fields.Datetime.now())]
+        counts = {
+            (kind.id, state): count
+            for kind, state, count in Booking._read_group(
+                coming, ["type_id", "state"], ["__count"]
+            )
+        }
+        for kind in self:
+            kind.request_count = counts.get((kind.id, "request"), 0)
+            kind.booking_count = kind.request_count + sum(
+                counts.get((kind.id, state), 0)
+                for state in ("booked", "attended", "no_show")
+            )
+
+    def _compute_url(self):
+        for kind in self:
+            kind.url = (
+                f"{kind.get_base_url()}/appointments/{kind.id}" if kind.id else False
+            )
+
+    @api.model
+    def _get_default_tz(self):
+        """The clock on the wall of the company. UTC is what somebody has who never chose one."""
+        company = self.env.company
+        zones = (
+            self.env.user.tz,
+            company.partner_id.tz,
+            company.resource_calendar_id.tz,
+        )
+        return next((tz for tz in zones if tz and tz != "UTC"), "UTC")
+
+    @api.constrains("booked_template_id", "cancelled_template_id")
+    def _check_templates(self):
+        """A template is filled in as superuser: one of another model would show what is in that."""
+        templates = self.sudo().booked_template_id | self.sudo().cancelled_template_id
+        if any(t.model != "pan.appointment.booking" for t in templates):
+            raise ValidationError(
+                self.env._("Choose an email template that is for appointments.")
+            )
+
+    @api.constrains("category", "duration", "slot_ids")
+    def _check_duration(self):
+        """45 for 45 minutes is 45 hours, and no time would ever be free."""
+        if self.env.context.get("pan_appointment_import"):
+            return
+        for kind in self.filtered(lambda t: t.category in ("recurring", "punctual")):
+            hours = [s.end_hour - s.start_hour for s in kind.slot_ids]
+            if hours and round(kind.duration - max(hours), 2) > 0:
+                raise ValidationError(
+                    self.env._("The duration is longer than the opening hours.")
+                )
+
+    @api.constrains("category", "start_datetime", "end_datetime")
+    def _check_period(self):
+        for kind in self.filtered(lambda t: t.category == "punctual"):
+            if not (kind.start_datetime and kind.end_datetime):
+                raise ValidationError(self.env._("Fill in from when and until when."))
+            if kind.start_datetime >= kind.end_datetime:
+                raise ValidationError(self.env._("The period ends before it starts."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if self.env.su and self.env.context.get("pan_appointment_import"):
+            # The hours, people and questions of a type come after it: no defaults in between
+            empty = dict.fromkeys(
+                ("slot_ids", "user_ids", "question_ids", "reminder_ids"), []
+            )
+            vals_list = [{**empty, **vals} for vals in vals_list]
+        else:
+            vals_list = [
+                {"slot_ids": [], **vals} if vals.get("category") == "custom" else vals
+                for vals in vals_list
+            ]
+        kinds = super().create(vals_list)
+        kinds._check_shown()
+        # Not what was sent: a default in the context publishes as well
+        self._check_publish([{"is_published": k.is_published} for k in kinds])
+        return kinds
+
+    def write(self, vals):
+        self._check_publish([vals])
+        before = {kind: kind._get_shown() for kind in self}
+        result = super().write(vals)
+        # Odoo looks before the change only: not into another company, nor another kind of type
+        self.check_access("write")
+        self._check_shown(before)
+        if "reminder_ids" in vals:
+            domain = [
+                ("type_id", "in", self.ids),
+                ("state", "=", "booked"),
+                ("start", ">", fields.Datetime.now()),
+            ]
+            self.env["pan.appointment.booking"].sudo().search(
+                domain
+            )._schedule_reminders()
+        return result
+
+    def _get_shown(self):
+        """Who and what the customer sees with it, as superuser: a field hides what the user may not read."""
+        kind = self.sudo().with_context(active_test=False)
+        return kind.location_id, kind.user_id | kind.user_ids, kind.resource_ids
+
+    def _check_shown(self, before=None):
+        """The page shows names and an address to everybody: nobody puts there what they cannot see."""
+        if self.env.su:
+            return
+        for kind in self:
+            shown = kind._get_shown()
+            known = before[kind] if before else [r.browse() for r in shown]
+            for records, old in zip(shown, known):
+                (records - old).sudo(False).check_access("read")
+
+    def _check_publish(self, vals_list):
+        """A user makes types of their own to share by link, only an administrator puts one on the page."""
+        if (
+            any(vals.get("is_published") for vals in vals_list)
+            and not self.env.su
+            and not self.env.user.has_group("pan_appointments.group_manager")
+        ):
+            raise UserError(self.env._("Only an administrator can publish."))
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_booked(self):
+        if (
+            self.env["pan.appointment.booking"]
+            .sudo()
+            .search_count([("type_id", "in", self.ids)], limit=1)
+        ):
+            raise UserError(self.env._("This type has bookings. Archive it instead."))
+
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default)
+        for kind, vals in zip(self, vals_list):
+            if "name" not in (default or {}):
+                vals["name"] = self.env._("%s (copy)", kind.name)
+        return vals_list
+
+    @api.model
+    def _get_default_slots(self):
+        """Monday to Friday, in the morning and in the afternoon."""
+        return [
+            {"weekday": str(day), "start_hour": start, "end_hour": end}
+            for day in range(1, 6)
+            for start, end in ((9.0, 12.0), (13.0, 17.0))
+        ]
+
+    @api.model
+    def default_get(self, fields_list):
+        values = super().default_get(fields_list)
+        if "slot_ids" in fields_list and values.get("category") != "custom":
+            values.setdefault(
+                "slot_ids",
+                [fields.Command.create(slot) for slot in self._get_default_slots()],
+            )
+        return values
+
+    @api.onchange("category")
+    def _onchange_category(self):
+        """Hours of a week mean nothing as fixed times, and the other way around."""
+        wanted = "unique" if self.category == "custom" else "recurring"
+        wrong = self.slot_ids.filtered(lambda s: s.slot_type != wanted)
+        self.slot_ids -= wrong
+        if wanted == "recurring" and self.category != "anytime" and not self.slot_ids:
+            self.slot_ids = [
+                fields.Command.create(slot) for slot in self._get_default_slots()
+            ]
+
+    def _get_location(self):
+        """The address in one line, as a customer can put it in a map."""
+        self.ensure_one()
+        partner = self.location_id.sudo()
+        if not partner:
+            return ""
+        address = partner._display_address(without_company=True)
+        parts = [partner.name or partner.parent_id.name, *address.split("\n")]
+        return ", ".join(part.strip() for part in parts if part and part.strip())
+
+    def _get_company(self):
+        return self.company_id or self.env.company
+
+    @api.depends("company_id.email", "user_id.email", "user_ids.email")
+    def _compute_no_sender(self):
+        """Nobody to send the mails: customers hear nothing."""
+        for kind in self:
+            people = (kind.user_id | kind.user_ids).sudo()
+            sender = kind._get_company().sudo().email or any(people.mapped("email"))
+            kind.no_sender = not sender
+
+    def _get_page_domain(self):
+        """The types on the page with all appointments."""
+        return [
+            ("is_published", "=", True),
+            ("company_id", "in", [False, self.env.company.id]),
+        ]
+
+    def _is_on_page(self):
+        """Published, and here."""
+        return self.is_published
+
+    def _has_intro(self):
+        return not is_html_empty(self.message_intro)
+
+    # Buttons
+
+    def action_share(self):
+        """A new link to these types, or the one that is there with the same choices."""
+        invite = self.env["pan.appointment.invite"]._get_or_create(self)
+        return invite._get_share_action()
+
+    def action_preview(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_url",
+            "url": f"/appointments/{self.id}",
+            "target": "new",
+        }
+
+    def action_bookings(self):
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id(
+            "pan_appointments.booking_action"
+        )
+        action["domain"] = [("type_id", "=", self.id)]
+        action["context"] = {"default_type_id": self.id}
+        return action
+
+    def action_toggle_published(self):
+        for kind in self:
+            kind.is_published = not kind.is_published

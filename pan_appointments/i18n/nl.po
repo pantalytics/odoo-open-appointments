@@ -1,0 +1,2693 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_appointments
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 04:49+0000\n"
+"PO-Revision-Date: 2026-12-26 14:31+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/invite.py:0
+msgid "\"%s\" has none of the people or resources chosen here."
+msgstr "\"%s\" heeft geen van de personen of resources die hier gekozen zijn."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "%(resource)s has room for %(count)s people."
+msgstr "%(resource)s heeft plaats voor %(count)s personen."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "%(type)s has %(count)s places left at that time."
+msgstr "%(type)s heeft nog %(count)s plaatsen op die tijd."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/appointment_type.py:0
+#: code:addons/pan_appointments/models/resource.py:0
+msgid "%s (copy)"
+msgstr "%s (kopie)"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_change.py:0
+msgid "%s belongs to another company."
+msgstr "%s hoort bij een ander bedrijf."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "%s has another appointment at that time."
+msgstr "%s heeft op dat moment een andere afspraak."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "%s has something else at this time."
+msgstr "%s heeft iets anders op deze tijd."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "%s is closed at this time."
+msgstr "%s is gesloten op deze tijd."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "%s is taken at that time."
+msgstr "%s is op dat moment bezet."
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__customer_limit
+msgid "0 is no limit."
+msgstr "0 is geen limiet."
+
+#. module: pan_appointments
+#: model:mail.template,body_html:pan_appointments.mail_reminder
+msgid ""
+"<div>\n"
+"    <p>Hello<t t-if=\"not ctx.get('pan_guest')\"> <t t-out=\"object.contact_name or ''\">Ann Smith</t></t>,</p>\n"
+"    <p>This is a reminder of your appointment.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <div t-if=\"not is_html_empty(object.type_id.message_confirmation)\" t-out=\"object.type_id.message_confirmation\"/>\n"
+"    <p t-if=\"not ctx.get('pan_guest')\" style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">Move or Cancel</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"    <p>Hallo<t t-if=\"not ctx.get('pan_guest')\"> <t t-out=\"object.contact_name or ''\">Ann Smith</t></t>,</p>\n"
+"    <p>Dit is een herinnering aan je afspraak.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <div t-if=\"not is_html_empty(object.type_id.message_confirmation)\" t-out=\"object.type_id.message_confirmation\"/>\n"
+"    <p t-if=\"not ctx.get('pan_guest')\" style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">Verplaatsen of annuleren</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+
+#. module: pan_appointments
+#: model:mail.template,body_html:pan_appointments.mail_request
+msgid ""
+"<div>\n"
+"    <p>Hello<t t-if=\"not ctx.get('pan_guest')\"> <t t-out=\"object.contact_name or ''\">Ann Smith</t></t>,</p>\n"
+"    <p>We have received your request. You get another email once it is confirmed.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <p t-if=\"not ctx.get('pan_guest')\" style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">View Appointment</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"    <p>Hallo<t t-if=\"not ctx.get('pan_guest')\"> <t t-out=\"object.contact_name or ''\">Ann Smith</t></t>,</p>\n"
+"    <p>We hebben je aanvraag ontvangen. Je krijgt nog een e-mail zodra die bevestigd is.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <p t-if=\"not ctx.get('pan_guest')\" style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">Afspraak bekijken</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+
+#. module: pan_appointments
+#: model:mail.template,body_html:pan_appointments.mail_moved
+msgid ""
+"<div>\n"
+"    <p>Hello<t t-if=\"not ctx.get('pan_guest')\"> <t t-out=\"object.contact_name or ''\">Ann Smith</t></t>,</p>\n"
+"    <p>Your appointment has a new time.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <p t-if=\"not ctx.get('pan_guest')\" style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">Move or Cancel</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"    <p>Hallo<t t-if=\"not ctx.get('pan_guest')\"> <t t-out=\"object.contact_name or ''\">Ann Smith</t></t>,</p>\n"
+"    <p>Je afspraak heeft een nieuwe tijd.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <p t-if=\"not ctx.get('pan_guest')\" style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">Verplaatsen of annuleren</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+
+#. module: pan_appointments
+#: model:mail.template,body_html:pan_appointments.mail_booked
+msgid ""
+"<div>\n"
+"    <p>Hello<t t-if=\"not ctx.get('pan_guest')\"> <t t-out=\"object.contact_name or ''\">Ann Smith</t></t>,</p>\n"
+"    <p>Your appointment is booked.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <div t-if=\"not is_html_empty(object.type_id.message_confirmation)\" t-out=\"object.type_id.message_confirmation\"/>\n"
+"    <p t-if=\"not ctx.get('pan_guest')\" style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">Move or Cancel</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"    <p>Hallo<t t-if=\"not ctx.get('pan_guest')\"> <t t-out=\"object.contact_name or ''\">Ann Smith</t></t>,</p>\n"
+"    <p>Je afspraak is geboekt.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <div t-if=\"not is_html_empty(object.type_id.message_confirmation)\" t-out=\"object.type_id.message_confirmation\"/>\n"
+"    <p t-if=\"not ctx.get('pan_guest')\" style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">Verplaatsen of annuleren</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+
+#. module: pan_appointments
+#: model:mail.template,body_html:pan_appointments.mail_cancelled
+msgid ""
+"<div>\n"
+"    <p>Hello<t t-if=\"not ctx.get('pan_guest')\"> <t t-out=\"object.contact_name or ''\">Ann Smith</t></t>,</p>\n"
+"    <p>Your appointment is cancelled.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <p t-if=\"object.cancel_reason and not ctx.get('pan_online')\" style=\"white-space: pre-line;\"><t t-out=\"object.cancel_reason\">We are closed that day.</t></p>\n"
+"    <p t-if=\"not ctx.get('pan_guest')\" style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">View Appointment</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+msgstr ""
+"<div>\n"
+"    <p>Hallo<t t-if=\"not ctx.get('pan_guest')\"> <t t-out=\"object.contact_name or ''\">Ann Smith</t></t>,</p>\n"
+"    <p>Je afspraak is geannuleerd.</p>\n"
+"    <t t-call=\"pan_appointments.mail_details\"/>\n"
+"    <p t-if=\"object.cancel_reason and not ctx.get('pan_online')\" style=\"white-space: pre-line;\"><t t-out=\"object.cancel_reason\">We zijn die dag gesloten.</t></p>\n"
+"    <p t-if=\"not ctx.get('pan_guest')\" style=\"margin: 16px 0;\">\n"
+"        <a t-att-href=\"object.url\" style=\"background-color: #714B67; color: #FFFFFF; padding: 8px 16px; text-decoration: none; border-radius: 4px;\">Afspraak bekijken</a>\n"
+"    </p>\n"
+"    <p><t t-out=\"object.company_id.name or ''\">My Company</t></p>\n"
+"</div>\n"
+"        "
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+msgid "<i class=\"fa fa-calendar-plus-o me-1\" aria-hidden=\"true\"/>Add to Calendar"
+msgstr ""
+"<i class=\"fa fa-calendar-plus-o me-1\" aria-hidden=\"true\"/>Aan agenda "
+"toevoegen"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+msgid ""
+"<i class=\"fa fa-check-circle text-success me-2\" role=\"img\" aria-"
+"hidden=\"true\"/>Booked"
+msgstr ""
+"<i class=\"fa fa-check-circle text-success me-2\" role=\"img\" aria-"
+"hidden=\"true\"/>Geboekt"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_facts
+msgid ""
+"<i class=\"fa fa-fw fa-clock-o me-1\" role=\"img\" aria-label=\"Duration\" "
+"title=\"Duration\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-clock-o me-1\" role=\"img\" aria-label=\"Duur\" "
+"title=\"Duur\"/>"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_facts
+msgid ""
+"<i class=\"fa fa-fw fa-map-marker me-1\" role=\"img\" aria-"
+"label=\"Location\" title=\"Location\"/>"
+msgstr ""
+"<i class=\"fa fa-fw fa-map-marker me-1\" role=\"img\" aria-label=\"Locatie\""
+" title=\"Locatie\"/>"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_facts
+msgid ""
+"<i class=\"fa fa-fw fa-video-camera me-1\" role=\"img\" aria-label=\"Video Call\" title=\"Video Call\"/>\n"
+"                <span>Video Call</span>"
+msgstr ""
+"<i class=\"fa fa-fw fa-video-camera me-1\" role=\"img\" aria-label=\"Videogesprek\" title=\"Videogesprek\"/>\n"
+"                <span>Videogesprek</span>"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+msgid ""
+"<i class=\"fa fa-hourglass-half text-warning me-2\" role=\"img\" aria-"
+"hidden=\"true\"/>Request sent"
+msgstr ""
+"<i class=\"fa fa-hourglass-half text-warning me-2\" role=\"img\" aria-"
+"hidden=\"true\"/>Aanvraag verstuurd"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+msgid ""
+"<i class=\"fa fa-times-circle text-danger me-2\" role=\"img\" aria-"
+"hidden=\"true\"/>Cancelled"
+msgstr ""
+"<i class=\"fa fa-times-circle text-danger me-2\" role=\"img\" aria-"
+"hidden=\"true\"/>Geannuleerd"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "<option value=\"\">No preference</option>"
+msgstr "<option value=\"\">Geen voorkeur</option>"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid ""
+"<span class=\"o_stat_text text-success\" invisible=\"not is_published\">Published</span>\n"
+"                            <span class=\"o_stat_text text-danger\" invisible=\"is_published\">Unpublished</span>"
+msgstr ""
+"<span class=\"o_stat_text text-success\" invisible=\"not is_published\">Gepubliceerd</span>\n"
+"                            <span class=\"o_stat_text text-danger\" invisible=\"is_published\">Niet gepubliceerd</span>"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.question_form
+msgid "<span class=\"o_stat_text\">Answers</span>"
+msgstr "<span class=\"o_stat_text\">Antwoorden</span>"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.calendar_event_form
+msgid "<span class=\"o_stat_text\">Appointment</span>"
+msgstr "<span class=\"o_stat_text\">Afspraak</span>"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+msgid "<span class=\"o_stat_text\">Meeting</span>"
+msgstr "<span class=\"o_stat_text\">Meeting</span>"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/invite.py:0
+msgid "A code has 3 or more letters, digits, dashes or underscores."
+msgstr ""
+"Een code heeft 3 of meer letters, cijfers, streepjes of lage streepjes."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/question.py:0
+msgid "A customer has chosen this. It can be renamed, not deleted."
+msgstr ""
+"Een klant heeft dit gekozen. De naam kan anders, verwijderen kan niet."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "Above the calendar"
+msgstr "Boven de kalender"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__message_needaction
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__message_needaction
+msgid "Action Needed"
+msgstr "Actie nodig"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__active
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__active
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__active
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__active
+msgid "Active"
+msgstr "Actief"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__activity_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__activity_ids
+msgid "Activities"
+msgstr "Activiteiten"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__activity_exception_decoration
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Activiteit uitzondering decoratie"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__activity_state
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__activity_state
+msgid "Activity State"
+msgstr "Activiteitsstatus"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__activity_type_icon
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Activiteitensoort icoon"
+
+#. module: pan_appointments
+#: model_terms:ir.actions.act_window,help:pan_appointments.question_action
+msgid "Add a question"
+msgstr "Voeg een vraag toe"
+
+#. module: pan_appointments
+#: model_terms:ir.actions.act_window,help:pan_appointments.resource_action
+msgid "Add a room, a table or anything else to book"
+msgstr "Voeg een ruimte, een tafel of iets anders toe om te boeken"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/question.py:0
+msgid "Add choices to the question \"%s\"."
+msgstr "Voeg keuzes toe aan de vraag \"%s\"."
+
+#. module: pan_appointments
+#: model:res.groups,name:pan_appointments.group_manager
+msgid "Administrator"
+msgstr "Beheerder"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__message_confirmation
+msgid "After Booking"
+msgstr "Na het boeken"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "After booking and in the email"
+msgstr "Na het boeken en in de e-mail"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__allday
+msgid "All Day"
+msgstr "Hele dag"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "All countries"
+msgstr "Alle landen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_booking_line__capacity_used
+msgid "All of them when the resource is not shared."
+msgstr "Alle plaatsen als de resource niet gedeeld wordt."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__allow_guests
+msgid "Allow Guests"
+msgstr "Gasten toestaan"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.resource_form
+msgid "Always available"
+msgstr "Altijd beschikbaar"
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_booking_places_positive
+msgid "An appointment is for 1 person or more."
+msgstr "Een afspraak is voor 1 persoon of meer."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking.py:0
+msgid "An appointment needs a start."
+msgstr "Een afspraak heeft een begin nodig."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/calendar_event.py:0
+msgid "An appointment with a customer cannot repeat."
+msgstr "Een afspraak met een klant kan zich niet herhalen."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/calendar_event.py:0
+msgid "An appointment with a customer has a start and an end time."
+msgstr "Een afspraak met een klant heeft een begintijd en een eindtijd."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
+msgid "Another time on this day"
+msgstr "Een andere tijd op deze dag"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__value
+msgid "Answer"
+msgstr "Antwoord"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/controllers/common.py:0
+msgid "Answer this question."
+msgstr "Beantwoord deze vraag."
+
+#. module: pan_appointments
+#: model:ir.actions.act_window,name:pan_appointments.answer_input_action
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__answer_ids
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+msgid "Answers"
+msgstr "Antwoorden"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__category__anytime
+msgid "Any Time"
+msgstr "Elk moment"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_booking
+#: model:ir.model.fields,field_description:pan_appointments.field_calendar_event__pan_booking_ids
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+msgid "Appointment"
+msgstr "Afspraak"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_answer_input
+msgid "Appointment Answer"
+msgstr "Antwoord bij afspraak"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_invite
+msgid "Appointment Link"
+msgstr "Afspraaklink"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_lock
+msgid "Appointment Lock"
+msgstr "Vergrendeling van afspraken"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_slot
+msgid "Appointment Opening Hours"
+msgstr "Openingstijden van afspraak"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_question
+msgid "Appointment Question"
+msgstr "Vraag bij afspraak"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_answer
+msgid "Appointment Question Choice"
+msgstr "Keuze bij vraag"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_resource
+msgid "Appointment Resource"
+msgstr "Resource voor afspraken"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_booking_line
+msgid "Appointment Resource Use"
+msgstr "Gebruik van resource"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_type
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "Appointment Type"
+msgstr "Soort afspraak"
+
+#. module: pan_appointments
+#: model:ir.actions.act_window,name:pan_appointments.type_action
+#: model:ir.ui.menu,name:pan_appointments.menu_types
+msgid "Appointment Types"
+msgstr "Soorten afspraken"
+
+#. module: pan_appointments
+#: model:mail.template,name:pan_appointments.mail_booked
+msgid "Appointment: Booked"
+msgstr "Afspraak: geboekt"
+
+#. module: pan_appointments
+#: model:mail.template,name:pan_appointments.mail_cancelled
+msgid "Appointment: Cancelled"
+msgstr "Afspraak: geannuleerd"
+
+#. module: pan_appointments
+#: model:mail.template,name:pan_appointments.mail_moved
+msgid "Appointment: Moved"
+msgstr "Afspraak: verplaatst"
+
+#. module: pan_appointments
+#: model:mail.template,name:pan_appointments.mail_reminder
+msgid "Appointment: Reminder"
+msgstr "Afspraak: herinnering"
+
+#. module: pan_appointments
+#: model:mail.template,name:pan_appointments.mail_request
+msgid "Appointment: Requested"
+msgstr "Afspraak: aangevraagd"
+
+#. module: pan_appointments
+#: model:ir.actions.act_window,name:pan_appointments.booking_action
+#: model:ir.ui.menu,name:pan_appointments.menu_bookings
+#: model:ir.ui.menu,name:pan_appointments.menu_root
+#: model:res.groups.privilege,name:pan_appointments.privilege_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.portal_breadcrumbs
+#: model_terms:ir.ui.view,arch_db:pan_appointments.types_page
+msgid "Appointments"
+msgstr "Afspraken"
+
+#. module: pan_appointments
+#: model:ir.actions.act_window,name:pan_appointments.booking_action_report
+msgid "Appointments Analysis"
+msgstr "Analyse van afspraken"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.question_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.question_search
+#: model_terms:ir.ui.view,arch_db:pan_appointments.resource_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.resource_search
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_search
+msgid "Archived"
+msgstr "Gearchiveerd"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__manage_capacity
+msgid "Ask for How Many People"
+msgstr "Vraag met hoeveel personen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__assign
+msgid "Assign"
+msgstr "Toewijzen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__message_attachment_count
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__message_attachment_count
+msgid "Attachment Count"
+msgstr "Aantal bijlagen"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_booking__state__attended
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+msgid "Attended"
+msgstr "Gekomen"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__assign__auto
+msgid "Automatically"
+msgstr "Automatisch"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__category
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__category
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "Availability"
+msgstr "Beschikbaarheid"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__based_on
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__based_on
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__based_on
+#: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
+msgid "Book"
+msgstr "Boeken"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+msgid "Book Again"
+msgstr "Opnieuw boeken"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__min_schedule_hours
+msgid "Book Ahead"
+msgstr "Vooruit boeken"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.types_page
+msgid "Book an Appointment"
+msgstr "Maak een afspraak"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_booking__state__booked
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+msgid "Booked"
+msgstr "Geboekt"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__booked_template_id
+msgid "Booked Email"
+msgstr "E-mail bij boeken"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/close.py:0
+msgid "Booked While Closed"
+msgstr "Geboekt tijdens sluiting"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_resource__linked_resource_ids
+msgid "Booked together when one alone is too small."
+msgstr "Worden samen geboekt als één alleen te klein is."
+
+#. module: pan_appointments
+#: model:mail.template,subject:pan_appointments.mail_booked
+msgid "Booked: {{ object.type_id.name }} {{ object.when }}"
+msgstr "Geboekt: {{ object.type_id.name }} {{ object.when }}"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__booking_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__booking_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_cancel__booking_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__booking_ids
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "Booking"
+msgstr "Boeking"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__booking_count
+msgid "Booking Count"
+msgstr "Aantal boekingen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__booking_count
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__booking_ids
+msgid "Bookings"
+msgstr "Boekingen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__user_capacity
+msgid "Bookings of the same time with the same person, for a class or a tour."
+msgstr ""
+"Boekingen van dezelfde tijd met dezelfde persoon, voor een les of een "
+"rondleiding."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__manual_above
+msgid "By Hand Above"
+msgstr "Handmatig boven"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_calendar_attendee
+msgid "Calendar Attendee Information"
+msgstr "Informatie deelnemer agenda"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_calendar_event
+msgid "Calendar Event"
+msgstr "Agenda-afspraak"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__can_handle
+msgid "Can Handle"
+msgstr "Kan behandelen"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_list
+msgid "Cancel"
+msgstr "Annuleren"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking.py:0
+#: model:ir.model,name:pan_appointments.model_pan_appointment_cancel
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments.cancel_form
+msgid "Cancel Appointment"
+msgstr "Afspraak annuleren"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking.py:0
+msgid "Cancel the appointment first, so that the customer is told."
+msgstr "Annuleer eerst de afspraak, zodat de klant het hoort."
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_booking__state__cancelled
+msgid "Cancelled"
+msgstr "Geannuleerd"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__cancelled_template_id
+msgid "Cancelled Email"
+msgstr "E-mail bij annuleren"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_mail.py:0
+msgid "Cancelled: %s"
+msgstr "Geannuleerd: %s"
+
+#. module: pan_appointments
+#: model:mail.template,subject:pan_appointments.mail_cancelled
+msgid "Cancelled: {{ object.type_id.name }} {{ object.when }}"
+msgstr "Geannuleerd: {{ object.type_id.name }} {{ object.when }}"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__capacity
+msgid "Capacity"
+msgstr "Capaciteit"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.resource_kanban
+msgid "Capacity:"
+msgstr "Capaciteit:"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
+msgid "Change the time"
+msgstr "Tijd wijzigen"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
+msgid "Check the fields below."
+msgstr "Controleer de velden hieronder."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer__name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__value_answer_id
+msgid "Choice"
+msgstr "Keuze"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__answer_ids
+#: model_terms:ir.ui.view,arch_db:pan_appointments.question_form
+msgid "Choices"
+msgstr "Keuzes"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/opening_hours.py:0
+msgid "Choose a day."
+msgstr "Kies een dag."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/appointment_type.py:0
+msgid "Choose an email template that is for appointments."
+msgstr "Kies een e-mailsjabloon dat voor afspraken is."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
+msgid "Choose another time"
+msgstr "Kies een andere tijd"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/invite.py:0
+msgid "Choose at least one type."
+msgstr "Kies minstens één soort."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share
+msgid "Close"
+msgstr "Sluiten"
+
+#. module: pan_appointments
+#: model:ir.actions.act_window,name:pan_appointments.close_action
+#: model:ir.model,name:pan_appointments.model_pan_appointment_close
+#: model_terms:ir.ui.view,arch_db:pan_appointments.close_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.leave_list
+msgid "Close Resources"
+msgstr "Resources sluiten"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/close.py:0
+#: model:ir.actions.act_window,name:pan_appointments.leave_action
+#: model:ir.ui.menu,name:pan_appointments.menu_closed
+#: model_terms:ir.ui.view,arch_db:pan_appointments.close_form
+msgid "Closed"
+msgstr "Gesloten"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__short_code
+msgid "Code"
+msgstr "Code"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__linked_resource_ids
+msgid "Combine With"
+msgstr "Combineren met"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__linked_from_ids
+msgid "Combined From"
+msgstr "Gecombineerd vanuit"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__company_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__company_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__company_id
+msgid "Company"
+msgstr "Bedrijf"
+
+#. module: pan_appointments
+#: model:ir.ui.menu,name:pan_appointments.menu_config
+msgid "Configuration"
+msgstr "Configuratie"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_list
+msgid "Confirm"
+msgstr "Bevestigen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__auto_confirm
+msgid "Confirm Automatically"
+msgstr "Automatisch bevestigen"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "Confirmation"
+msgstr "Bevestiging"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_lock__count
+msgid "Count"
+msgstr "Aantal"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__country_ids
+msgid "Countries"
+msgstr "Landen"
+
+#. module: pan_appointments
+#: model_terms:ir.actions.act_window,help:pan_appointments.type_action
+msgid "Create a first appointment type"
+msgstr "Maak een eerste soort afspraak"
+
+#. module: pan_appointments
+#: model_terms:ir.actions.act_window,help:pan_appointments.invite_action
+msgid "Create a link to share"
+msgstr "Maak een link om te delen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer__create_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__create_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__create_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__create_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_cancel__create_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_close__create_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__create_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__create_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__create_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__create_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__create_uid
+msgid "Created by"
+msgstr "Gemaakt door"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer__create_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__create_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__create_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__create_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_cancel__create_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_close__create_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__create_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__create_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__create_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__create_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__create_date
+msgid "Created on"
+msgstr "Gemaakt op"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__partner_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__partner_id
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+#: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
+msgid "Customer"
+msgstr "Klant"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__assign__time_first
+msgid "Customer, after the time"
+msgstr "Klant, na de tijd"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__assign__who_first
+msgid "Customer, before the time"
+msgstr "Klant, voor de tijd"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "Customers"
+msgstr "Klanten"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/question.py:0
+msgid "Customers have answered this question. Archive it instead."
+msgstr "Klanten hebben deze vraag beantwoord. Archiveer de vraag."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+msgid "Date"
+msgstr "Datum"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__weekday
+msgid "Day"
+msgstr "Dag"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__description
+#: model_terms:ir.ui.view,arch_db:pan_appointments.resource_form
+msgid "Description"
+msgstr "Omschrijving"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.cancel_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.close_form
+msgid "Discard"
+msgstr "Negeren"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_calendar_alarm__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_calendar_alarm_manager__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_calendar_attendee__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_calendar_event__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_cancel__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_close__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_lock__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__display_name
+#: model:ir.model.fields,field_description:pan_appointments.field_resource_resource__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_question__question_type__select
+msgid "Dropdown"
+msgstr "Keuzelijst"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__duration
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__duration
+msgid "Duration"
+msgstr "Duur"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_kanban
+msgid "Edit"
+msgstr "Bewerken"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__email
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
+msgid "Email"
+msgstr "E-mail"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
+msgid "Email <span class=\"text-danger\" aria-hidden=\"true\">*</span>"
+msgstr "E-mail <span class=\"text-danger\" aria-hidden=\"true\">*</span>"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
+msgid "Email of guests"
+msgstr "E-mail van gasten"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_resource__resource_calendar_id
+msgid "Empty: always available."
+msgstr "Leeg: altijd beschikbaar."
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__booked_template_id
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__cancelled_template_id
+msgid "Empty: the standard one."
+msgstr "Leeg: de standaardmail."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__stop
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__stop
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__end_datetime
+msgid "End"
+msgstr "Einde"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_calendar_alarm
+msgid "Event Alarm"
+msgstr "Herinnering"
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_calendar_alarm_manager
+msgid "Event Alarm Manager"
+msgstr "Beheer van herinneringen"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_slot__slot_type__recurring
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__category__recurring
+msgid "Every Week"
+msgstr "Elke week"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__category__punctual
+msgid "Every Week in a Period"
+msgstr "Elke week in een periode"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_invite__choice__all
+msgid "Everybody and Everything"
+msgstr "Iedereen en alles"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__extra_comment
+#: model_terms:ir.ui.view,arch_db:pan_appointments.question_form
+msgid "Explanation"
+msgstr "Toelichting"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/controllers/common.py:0
+msgid "Fill in a valid email address."
+msgstr "Vul een geldig e-mailadres in."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/controllers/common.py:0
+msgid "Fill in a valid phone number."
+msgstr "Vul een geldig telefoonnummer in."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/appointment_type.py:0
+msgid "Fill in from when and until when."
+msgstr "Vul in vanaf wanneer en tot wanneer."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/opening_hours.py:0
+msgid "Fill in the start and the end."
+msgstr "Vul het begin en het einde in."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/controllers/common.py:0
+msgid "Fill in valid email addresses."
+msgstr "Vul geldige e-mailadressen in."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/controllers/common.py:0
+msgid "Fill in your name."
+msgstr "Vul je naam in."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/controllers/common.py:0
+msgid "Fill in your phone number."
+msgstr "Vul je telefoonnummer in."
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__category__custom
+msgid "Fixed Times"
+msgstr "Vaste tijden"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__message_follower_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__message_follower_ids
+msgid "Followers"
+msgstr "Volgers"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__message_partner_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Volgers (contacten)"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_booking__activity_type_icon
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Font Awesome-icoon, bijv. fa-tasks"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_slot__weekday__5
+msgid "Friday"
+msgstr "Vrijdag"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_close__start
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__start_hour
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__start_datetime
+msgid "From"
+msgstr "Van"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__guest_ids
+msgid "Guests"
+msgstr "Gasten"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__has_message
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__has_message
+msgid "Has Message"
+msgstr "Heeft bericht"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__hide_duration
+msgid "Hide Duration"
+msgstr "Duur verbergen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__hide_timezone
+msgid "Hide Timezone"
+msgstr "Tijdzone verbergen"
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_type_hours_positive
+msgid "Hours cannot be below 0, and customers can book at least 1 day ahead."
+msgstr ""
+"Uren kunnen niet onder 0 zijn, en klanten moeten minstens 1 dag vooruit "
+"kunnen boeken."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_calendar_alarm__id
+#: model:ir.model.fields,field_description:pan_appointments.field_calendar_alarm_manager__id
+#: model:ir.model.fields,field_description:pan_appointments.field_calendar_attendee__id
+#: model:ir.model.fields,field_description:pan_appointments.field_calendar_event__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_cancel__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_close__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_lock__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__id
+#: model:ir.model.fields,field_description:pan_appointments.field_resource_resource__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__activity_exception_icon
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__activity_exception_icon
+msgid "Icon"
+msgstr "Icoon"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_booking__activity_exception_icon
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icoon om een uitzondering bij een activiteit aan te geven."
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_booking__message_needaction
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Indien aangevinkt vragen nieuwe berichten je aandacht."
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_booking__message_has_error
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_booking__message_has_sms_error
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__message_has_error
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Indien aangevinkt hebben sommige berichten een leveringsfout."
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_resource__active
+msgid ""
+"If the active field is set to False, it will allow you to hide the resource "
+"record without removing it."
+msgstr ""
+"Als het actief-veld uit staat, kun je de resource verbergen zonder deze te "
+"verwijderen."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__image_1920
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__image_1920
+msgid "Image"
+msgstr "Afbeelding"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__image_1024
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__image_1024
+msgid "Image 1024"
+msgstr "Afbeelding 1024"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__image_128
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__image_128
+msgid "Image 128"
+msgstr "Afbeelding 128"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__image_256
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__image_256
+msgid "Image 256"
+msgstr "Afbeelding 256"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__image_512
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__image_512
+msgid "Image 512"
+msgstr "Afbeelding 512"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__input_ids
+msgid "Input"
+msgstr "Invoer"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__note
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+msgid "Internal Note"
+msgstr "Interne notitie"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__message_intro
+#: model:pan.appointment.type,name:pan_appointments.demo_type_intro
+msgid "Introduction"
+msgstr "Introductie"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_calendar_event__pan_is_booking
+msgid "Is Appointment"
+msgstr "Is afspraak"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__message_is_follower
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__message_is_follower
+msgid "Is Follower"
+msgstr "Is volger"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__user_id
+msgid ""
+"Is told about bookings without a person, and is the contact for the "
+"customer."
+msgstr ""
+"Krijgt bericht over boekingen zonder persoon, en is het contact voor de "
+"klant."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/opening_hours.py:0
+#: code:addons/pan_appointments/wizard/close.py:0
+msgid "It ends before it starts."
+msgstr "Het eindigt voor het begint."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "Keep the current time"
+msgstr "Huidige tijd houden"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__key
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_lock__key
+msgid "Key"
+msgstr "Sleutel"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__lang
+msgid "Lang"
+msgstr "Taal"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer__write_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__write_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__write_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__write_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_cancel__write_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_close__write_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__write_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__write_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__write_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__write_uid
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__write_uid
+msgid "Last Updated by"
+msgstr "Laatst bijgewerkt door"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer__write_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__write_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__write_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__write_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_cancel__write_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_close__write_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__write_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__write_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__write_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__write_date
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__write_date
+msgid "Last Updated on"
+msgstr "Laatst bijgewerkt op"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__line_ids
+msgid "Line"
+msgstr "Regel"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__invite_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__url
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form
+msgid "Link"
+msgstr "Link"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__url
+msgid "Link for the Customer"
+msgstr "Link voor de klant"
+
+#. module: pan_appointments
+#: model:ir.actions.act_window,name:pan_appointments.invite_action
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__invite_ids
+#: model:ir.ui.menu,name:pan_appointments.menu_links
+msgid "Links"
+msgstr "Links"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__location_id
+msgid "Location"
+msgstr "Locatie"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking.py:0
+msgid "Make a new appointment for another type."
+msgstr "Maak een nieuwe afspraak voor een andere soort."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__event_id
+msgid "Meeting"
+msgstr "Meeting"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__message_has_error
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__message_has_error
+msgid "Message Delivery error"
+msgstr "Fout bij bezorgen van bericht"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__message_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__message_ids
+msgid "Messages"
+msgstr "Berichten"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_slot__weekday__1
+msgid "Monday"
+msgstr "Maandag"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+msgid "Move"
+msgstr "Verplaatsen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__min_cancellation_hours
+msgid "Move or Cancel Until"
+msgstr "Verplaatsen of annuleren tot"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.portal_home
+msgid "Move or cancel an appointment"
+msgstr "Afspraak verplaatsen of annuleren"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_mail.py:0
+msgid "Move or cancel: %s"
+msgstr "Verplaatsen of annuleren: %s"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "Move to <span class=\"o_pan_move_to\"/>"
+msgstr "Verplaatsen naar <span class=\"o_pan_move_to\"/>"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__move_count
+msgid "Moved by the Customer"
+msgstr "Verplaatst door de klant"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_mail.py:0
+msgid "Moved: %s"
+msgstr "Verplaatst: %s"
+
+#. module: pan_appointments
+#: model:mail.template,subject:pan_appointments.mail_moved
+msgid "Moved: {{ object.type_id.name }} {{ object.when }}"
+msgstr "Verplaatst: {{ object.type_id.name }} {{ object.when }}"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__my_activity_date_deadline
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Deadline van mijn activiteit"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+msgid "My Appointments"
+msgstr "Mijn afspraken"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_search
+msgid "My Types"
+msgstr "Mijn soorten"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__contact_name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__name
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__name
+msgid "Name"
+msgstr "Naam"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
+msgid "Name <span class=\"text-danger\" aria-hidden=\"true\">*</span>"
+msgstr "Naam <span class=\"text-danger\" aria-hidden=\"true\">*</span>"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_mail.py:0
+msgid "New appointment: %s"
+msgstr "Nieuwe afspraak: %s"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__activity_calendar_event_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Volgende activiteit in agenda"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__activity_date_deadline
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Deadline volgende activiteit"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__activity_summary
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__activity_summary
+msgid "Next Activity Summary"
+msgstr "Samenvatting volgende activiteit"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__activity_type_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__activity_type_id
+msgid "Next Activity Type"
+msgstr "Soort volgende activiteit"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "Next Month"
+msgstr "Volgende maand"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__no_sender
+msgid "No Sender"
+msgstr "Geen afzender"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_booking__state__no_show
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+msgid "No Show"
+msgstr "Niet verschenen"
+
+#. module: pan_appointments
+#: model_terms:ir.actions.act_window,help:pan_appointments.booking_action
+#: model_terms:ir.actions.act_window,help:pan_appointments.booking_action_report
+msgid "No appointments yet"
+msgstr "Nog geen afspraken"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "No free times in this month."
+msgstr "Geen vrije tijden in deze maand."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "Nobody is free at that time."
+msgstr "Op dat moment is niemand vrij."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+msgid "Not Cancelled"
+msgstr "Niet geannuleerd"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "Not published. Only colleagues see this page, customers need a link."
+msgstr ""
+"Niet gepubliceerd. Alleen collega's zien deze pagina, klanten hebben een "
+"link nodig."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+msgid "Not shown to the customer"
+msgstr "Niet zichtbaar voor de klant"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "Nothing is free at that time."
+msgstr "Op dat moment is niets vrij."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "Now:"
+msgstr "Nu:"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__message_needaction_counter
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Aantal acties"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__message_has_error_counter
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__message_has_error_counter
+msgid "Number of errors"
+msgstr "Aantal fouten"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_booking__message_needaction_counter
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Aantal berichten waarvoor actie nodig is"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_booking__message_has_error_counter
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Aantal berichten met een leveringsfout"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__videocall__discuss
+msgid "Odoo Discuss"
+msgstr "Odoo Chat"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_question__is_reusable
+msgid "Offered when adding a question to a type."
+msgstr "Wordt aangeboden bij het toevoegen van een vraag aan een soort."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_calendar_alarm__pan_default_reminder
+msgid "On New Appointment Types"
+msgstr "Bij nieuwe soorten afspraken"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__is_default
+msgid "On New Types"
+msgstr "Bij nieuwe soorten"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__is_published
+msgid ""
+"On the page with all appointments. Without it only who has a link can book."
+msgstr ""
+"Op de pagina met alle afspraken. Anders kan alleen boeken wie een link "
+"heeft."
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_slot__slot_type__unique
+msgid "Once"
+msgstr "Eenmalig"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__manual_above
+msgid ""
+"Once more than this part of all resources is taken, somebody confirms by "
+"hand."
+msgstr ""
+"Als meer dan dit deel van alle resources bezet is, bevestigt iemand het "
+"handmatig."
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_question__question_type__radio
+msgid "One Choice"
+msgstr "Eén keuze"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_question__question_type__char
+msgid "One Line"
+msgstr "Eén regel"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+msgid "Online"
+msgstr "Online"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "Online or by phone"
+msgstr "Online of telefonisch"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__resource_ids
+msgid "Only For"
+msgstr "Alleen voor"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_invite__choice__some
+msgid "Only These"
+msgstr "Alleen deze"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__user_ids
+msgid "Only With"
+msgstr "Alleen met"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/appointment_type.py:0
+msgid "Only an administrator can publish."
+msgstr "Alleen een beheerder kan publiceren."
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__country_ids
+msgid "Only visitors from here can book. Empty: everybody."
+msgstr "Alleen bezoekers hiervandaan kunnen boeken. Leeg: iedereen."
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__respect_working_hours
+msgid "Only when the person works. Time off always counts."
+msgstr "Alleen als de persoon werkt. Verlof telt altijd."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__customer_limit
+msgid "Open Bookings per Customer"
+msgstr "Open boekingen per klant"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__slot_ids
+msgid "Opening Hours"
+msgstr "Openingstijden"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/opening_hours.py:0
+msgid ""
+"Opening hours are between 0:00 and 24:00 and end later than they start."
+msgstr ""
+"Openingstijden liggen tussen 0:00 en 24:00 en eindigen later dan ze "
+"beginnen."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__own_reminders
+msgid "Other Reminders"
+msgstr "Andere herinneringen"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "Outside the opening hours."
+msgstr "Buiten de openingstijden."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "Page"
+msgstr "Pagina"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__places
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__capacity_reserved
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__user_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__user_ids
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__based_on__users
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_kanban
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_list
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
+#: model_terms:ir.ui.view,arch_db:pan_appointments.mail_details
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "People"
+msgstr "Personen"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "Period"
+msgstr "Periode"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__phone
+#: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
+#: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
+msgid "Phone"
+msgstr "Telefoon"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_question__question_type__phone
+msgid "Phone Number"
+msgstr "Telefoonnummer"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__phone_required
+msgid "Phone Number Required"
+msgstr "Telefoonnummer verplicht"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__placeholder
+msgid "Placeholder"
+msgstr "Voorbeeldtekst"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__line_ids
+msgid "Places"
+msgstr "Plaatsen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__capacity_used
+msgid "Places Taken"
+msgstr "Bezette plaatsen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__user_capacity
+msgid "Places per Person"
+msgstr "Plaatsen per persoon"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_kanban
+msgid "Preview"
+msgstr "Voorbeeld"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "Previous Month"
+msgstr "Vorige maand"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__is_published
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_kanban
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_search
+msgid "Published"
+msgstr "Gepubliceerd"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer__question_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__question_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__name
+#: model_terms:ir.ui.view,arch_db:pan_appointments.question_form
+msgid "Question"
+msgstr "Vraag"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__question_type
+msgid "Question Type"
+msgstr "Soort vraag"
+
+#. module: pan_appointments
+#: model:ir.actions.act_window,name:pan_appointments.question_action
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__question_ids
+#: model:ir.ui.menu,name:pan_appointments.menu_questions
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "Questions"
+msgstr "Vragen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__cancel_reason
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_cancel__reason
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_close__reason
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
+msgid "Reason"
+msgstr "Reden"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_reminder.py:0
+msgid "Reminder: %(what)s, %(when)s."
+msgstr "Herinnering: %(what)s, %(when)s."
+
+#. module: pan_appointments
+#: model:mail.template,subject:pan_appointments.mail_reminder
+msgid "Reminder: {{ object.type_id.name }} {{ object.when }}"
+msgstr "Herinnering: {{ object.type_id.name }} {{ object.when }}"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__reminder_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__reminder_ids
+msgid "Reminders"
+msgstr "Herinneringen"
+
+#. module: pan_appointments
+#: model:ir.ui.menu,name:pan_appointments.menu_report
+msgid "Reporting"
+msgstr "Rapportage"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__request_count
+msgid "Request Count"
+msgstr "Aantal aanvragen"
+
+#. module: pan_appointments
+#: model:mail.template,subject:pan_appointments.mail_request
+msgid "Request received: {{ object.type_id.name }} {{ object.when }}"
+msgstr "Aanvraag ontvangen: {{ object.type_id.name }} {{ object.when }}"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__question_required
+msgid "Required"
+msgstr "Verplicht"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__resource_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_close__resource_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__resource_id
+#: model_terms:ir.ui.view,arch_db:pan_appointments.resource_form
+msgid "Resource"
+msgstr "Resource"
+
+#. module: pan_appointments
+#: model:ir.actions.act_window,name:pan_appointments.resource_action
+#: model:ir.model,name:pan_appointments.model_resource_resource
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__resource_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__resource_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__resource_ids
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_type__based_on__resources
+#: model:ir.ui.menu,name:pan_appointments.menu_resources
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
+msgid "Resources"
+msgstr "Resources"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__user_id
+msgid "Responsible"
+msgstr "Verantwoordelijke"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__activity_user_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__activity_user_id
+msgid "Responsible User"
+msgstr "Verantwoordelijke gebruiker"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__is_reusable
+#: model_terms:ir.ui.view,arch_db:pan_appointments.question_search
+msgid "Reusable"
+msgstr "Herbruikbaar"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__message_has_sms_error
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Fout bij bezorgen van sms"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_slot__weekday__6
+msgid "Saturday"
+msgstr "Zaterdag"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share
+msgid "Save"
+msgstr "Opslaan"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
+msgid "Send Request"
+msgstr "Aanvraag versturen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer__sequence
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__sequence
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__sequence
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__sequence
+msgid "Sequence"
+msgstr "Volgorde"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_question__question_type__checkbox
+msgid "Several Choices"
+msgstr "Meerdere keuzes"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_question__question_type__text
+msgid "Several Lines"
+msgstr "Meerdere regels"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_resource__shareable
+msgid "Several bookings at the same time, up to the capacity."
+msgstr "Meerdere boekingen tegelijk, tot de capaciteit."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/appointment_type.py:0
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_kanban
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_list
+msgid "Share"
+msgstr "Delen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__shareable
+msgid "Shareable"
+msgstr "Deelbaar"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__show_avatars
+msgid "Show Pictures"
+msgstr "Foto's tonen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__slot_type
+msgid "Slot Type"
+msgstr "Soort tijdvak"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__start
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__start
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__start_datetime
+msgid "Start"
+msgstr "Begin"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__interval
+msgid "Start Every"
+msgstr "Begin elke"
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_type_interval_positive
+msgid "Start every 5 minutes or more."
+msgstr "Begin elke 5 minuten of meer."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__state
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__state
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+#: model_terms:ir.ui.view,arch_db:pan_appointments.my_appointments
+msgid "Status"
+msgstr "Status"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_booking__activity_state
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Status op basis van activiteiten\n"
+"Te laat: de einddatum is voorbij\n"
+"Vandaag: de activiteit is vandaag\n"
+"Gepland: toekomstige activiteiten."
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_slot__weekday__7
+msgid "Sunday"
+msgstr "Zondag"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "Switch on JavaScript to choose a time."
+msgstr "Zet JavaScript aan om een tijd te kiezen."
+
+#. module: pan_appointments
+#: model:pan.appointment.type,name:pan_appointments.demo_type_table
+msgid "Table for Lunch"
+msgstr "Tafel voor lunch"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__value_text
+msgid "Text"
+msgstr "Tekst"
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_booking_ends_later
+msgid "The appointment ends before it starts."
+msgstr "De afspraak eindigt voor het begin."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_change.py:0
+msgid "The appointment makes its own meeting."
+msgstr "De afspraak maakt zelf een meeting."
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_resource_capacity_positive
+msgid "The capacity has to be 1 or more."
+msgstr "De capaciteit moet 1 of meer zijn."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "The company has no email address: customers get no email."
+msgstr "Het bedrijf heeft geen e-mailadres: klanten krijgen geen e-mail."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.cancel_form
+msgid "The customer reads this"
+msgstr "De klant leest dit"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_cancel__reason
+msgid "The customer reads this."
+msgstr "De klant leest dit."
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__manage_capacity
+msgid "The customer says for how many it is."
+msgstr "De klant geeft aan voor hoeveel personen het is."
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_type_duration_positive
+msgid "The duration has to be more than 0."
+msgstr "De duur moet meer dan 0 zijn."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/appointment_type.py:0
+msgid "The duration is longer than the opening hours."
+msgstr "De duur is langer dan de openingstijden."
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_type_manual_above_part
+msgid "The part of the capacity is between 0% and 100%."
+msgstr "Het deel van de capaciteit ligt tussen 0% en 100%."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/appointment_type.py:0
+msgid "The period ends before it starts."
+msgstr "De periode eindigt voor het begin."
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_type_capacity_positive
+msgid "The places per person have to be 1 or more."
+msgstr "De plaatsen per persoon moeten 1 of meer zijn."
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__interval
+msgid "The time between two moments that are offered."
+msgstr "De tijd tussen twee momenten die worden aangeboden."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "The times could not be loaded."
+msgstr "De tijden konden niet worden geladen."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/controllers/booking.py:0
+msgid "There are too many bookings with this email address today."
+msgstr "Er zijn vandaag te veel boekingen met dit e-mailadres."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.types_page
+msgid "There is nothing to book at the moment."
+msgstr "Er is op dit moment niets te boeken."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "There is room for %s people."
+msgstr "Er is plaats voor %s personen."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+msgid "This appointment can no longer be changed here."
+msgstr "Deze afspraak kan hier niet meer gewijzigd worden."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking.py:0
+msgid "This appointment has not started yet."
+msgstr "Deze afspraak is nog niet begonnen."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking.py:0
+msgid "This appointment is cancelled."
+msgstr "Deze afspraak is geannuleerd."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking.py:0
+msgid "This appointment is not yours."
+msgstr "Deze afspraak is niet van jou."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.abroad_page
+msgid "This cannot be booked from your country."
+msgstr "Dit kan niet vanuit jouw land geboekt worden."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking.py:0
+msgid "This choice belongs to another question."
+msgstr "Deze keuze hoort bij een andere vraag."
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_invite_short_code_unique
+msgid "This code is in use for another link."
+msgstr "Deze code is al in gebruik voor een andere link."
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_resource__tz
+msgid ""
+"This field is used in order to define in which timezone the resources will "
+"work."
+msgstr "Dit veld bepaalt in welke tijdzone de resources werken."
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_lock_key_unique
+msgid "This is locked already."
+msgstr "Dit is al vergrendeld."
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_booking_event_unique
+msgid "This meeting belongs to another appointment."
+msgstr "Deze meeting hoort bij een andere afspraak."
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_booking_line_booking_resource_unique
+msgid "This resource is in the booking already."
+msgstr "Deze resource zit al in de boeking."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "This time is no longer free. Choose another one."
+msgstr "Deze tijd is niet meer vrij. Kies een andere."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_places.py:0
+msgid "This time is not free any more."
+msgstr "Deze tijd is niet meer vrij."
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_booking_token_unique
+msgid "This token is in use."
+msgstr "Dit token is al in gebruik."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/appointment_type.py:0
+msgid "This type has bookings. Archive it instead."
+msgstr "Deze soort heeft boekingen. Archiveer de soort."
+
+#. module: pan_appointments
+#: model:ir.model.constraint,message:pan_appointments.constraint_pan_appointment_booking_key_unique
+msgid "This was booked already."
+msgstr "Dit is al geboekt."
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_slot__weekday__4
+msgid "Thursday"
+msgstr "Donderdag"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__tz
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__tz
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "Time Zone"
+msgstr "Tijdzone"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__tz
+msgid "Timezone"
+msgstr "Tijdzone"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__end_hour
+msgid "To"
+msgstr "Tot"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_booking__state__request
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+msgid "To Confirm"
+msgstr "Te bevestigen"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+msgid "To change this appointment, contact"
+msgstr "Wil je deze afspraak wijzigen, neem contact op met"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_mail.py:0
+msgid "To confirm: %s"
+msgstr "Te bevestigen: %s"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+msgid "Today"
+msgstr "Vandaag"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__token
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__token
+msgid "Token"
+msgstr "Token"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.resource_list
+msgid "Total"
+msgstr "Totaal"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "Try again"
+msgstr "Opnieuw proberen"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_slot__weekday__2
+msgid "Tuesday"
+msgstr "Dinsdag"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_answer_input__type_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__type_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking_line__type_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__question_type
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_slot__type_id
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+msgid "Type"
+msgstr "Soort"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_booking__activity_exception_decoration
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Soort van de uitzonderingsactiviteit op het record."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__type_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_question__type_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__type_ids
+msgid "Types"
+msgstr "Soorten"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_close__stop
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__end_datetime
+msgid "Until"
+msgstr "Tot"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__max_schedule_days
+msgid "Up To"
+msgstr "Tot"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_list
+msgid "Upcoming"
+msgstr "Komend"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__url
+msgid "Url"
+msgstr "URL"
+
+#. module: pan_appointments
+#: model:res.groups,name:pan_appointments.group_user
+msgid "User"
+msgstr "Gebruiker"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__videocall
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments.mail_details
+msgid "Video Call"
+msgstr "Videogesprek"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__warning
+msgid "Warning"
+msgstr "Waarschuwing"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
+msgid "Website"
+msgstr "Website"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__website_message_ids
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__website_message_ids
+msgid "Website Messages"
+msgstr "Websiteberichten"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_booking__website_message_ids
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__website_message_ids
+msgid "Website communication history"
+msgstr "Communicatiegeschiedenis van de website"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_slot__weekday__3
+msgid "Wednesday"
+msgstr "Woensdag"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments.mail_details
+#: model_terms:ir.ui.view,arch_db:pan_appointments.my_appointments
+msgid "What"
+msgstr "Wat"
+
+#. module: pan_appointments
+#: model:pan.appointment.question,name:pan_appointments.demo_question_topic
+msgid "What is it about?"
+msgstr "Waar gaat het over?"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__when
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_form
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_list
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments.colleague_message
+#: model_terms:ir.ui.view,arch_db:pan_appointments.mail_details
+#: model_terms:ir.ui.view,arch_db:pan_appointments.my_appointments
+msgid "When"
+msgstr "Wanneer"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments.mail_details
+msgid "Where"
+msgstr "Waar"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_booking__user_id
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__choice
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_search
+#: model_terms:ir.ui.view,arch_db:pan_appointments.mail_details
+#: model_terms:ir.ui.view,arch_db:pan_appointments.pick_page
+msgid "With"
+msgstr "Met"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_mail.py:0
+msgid "With %s"
+msgstr "Met %s"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/booking_mail.py:0
+msgid "With somebody else: %s"
+msgstr "Met iemand anders: %s"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__respect_working_hours
+msgid "Within Working Hours"
+msgstr "Binnen werktijden"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_resource__resource_calendar_id
+#: model_terms:ir.ui.view,arch_db:pan_appointments.resource_form
+msgid "Working Hours"
+msgstr "Werktijden"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/controllers/common.py:0
+msgid "You can bring %s guests at most."
+msgstr "Je kunt maximaal %s gasten meenemen."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+msgid "You get an email once it is confirmed."
+msgstr "Je krijgt een e-mail zodra het bevestigd is."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/controllers/booking.py:0
+msgid "You have appointments already. Move or cancel one of them first."
+msgstr "Je hebt al afspraken. Verplaats of annuleer er eerst een."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.my_appointments
+msgid "You have no appointments."
+msgstr "Je hebt geen afspraken."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.portal_home
+msgid "Your Appointments"
+msgstr "Jouw afspraken"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "days ahead"
+msgstr "dagen vooruit"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "e.g. Introduction"
+msgstr "bijv. Kennismaking"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.resource_form
+msgid "e.g. Meeting Room 1"
+msgstr "bijv. Vergaderruimte 1"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.question_form
+msgid "e.g. What is it about?"
+msgstr "bijv. Waar gaat het over?"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "hours before"
+msgstr "uur ervoor"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_form
+msgid "hours or more"
+msgstr "uur of meer"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.details_page
+msgid "people"
+msgstr "personen"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_kanban
+msgid "to confirm"
+msgstr "te bevestigen"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.type_kanban
+msgid "upcoming"
+msgstr "komend"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/share.py:0
+msgid "Another customer"
+msgstr "Een andere klant"
+
+#. module: pan_appointments
+#: model:ir.actions.act_window,name:pan_appointments.answer_report_action
+msgid "Answers Analysis"
+msgstr "Analyse van antwoorden"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__days_ahead
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_list
+msgid "Booked Days Ahead"
+msgstr "Dagen vooraf geboekt"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
+msgid "Choose at least one time."
+msgstr "Kies minstens één tijd."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
+msgid "Choose times that are still to come."
+msgstr "Kies tijden die nog moeten komen."
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_share_time
+msgid "Chosen Time"
+msgstr "Gekozen tijd"
+
+#. module: pan_appointments
+#: model:ir.model.fields.selection,name:pan_appointments.selection__pan_appointment_share__what__times
+msgid "Chosen Times"
+msgstr "Gekozen tijden"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_type__cc_partner_ids
+msgid "Copy To"
+msgstr "Kopie aan"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
+msgid "Fill in the title, the people and how long."
+msgstr "Vul de titel, de personen en de duur in."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.share_form
+msgid "Get Link"
+msgstr "Link maken"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_type__cc_partner_ids
+msgid "Get an email about every booking, move and cancellation, also when they are not there."
+msgstr "Krijgen een mail bij elke boeking, verplaatsing en annulering, ook als ze er niet bij zijn."
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__hours
+#: model_terms:ir.ui.view,arch_db:pan_appointments.report_list
+msgid "Hours"
+msgstr "Uren"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/share.py:0
+msgid "Moved"
+msgstr "Verplaatst"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_report__no_show
+msgid "No Shows"
+msgstr "Niet gekomen"
+
+#. module: pan_appointments
+#: model_terms:ir.actions.act_window,help:pan_appointments.answer_report_action
+msgid "No answers yet"
+msgstr "Nog geen antwoorden"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_report__weekday
+msgid "On the clock of the type."
+msgstr "Op de klok van het type."
+
+#. module: pan_appointments
+#: model:ir.model,name:pan_appointments.model_pan_appointment_share
+msgid "Share Appointment Times"
+msgstr "Tijden voor een afspraak delen"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0 model_terms:ir.ui.view,arch_db:pan_appointments.share_form
+msgid "Share Times"
+msgstr "Tijden delen"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__time_ids
+msgid "Times"
+msgstr "Tijden"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_share__name
+msgid "Title"
+msgstr "Titel"
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/share.py:0
+msgid "What an appointment is about comes from its link."
+msgstr "Waar een afspraak over gaat, komt van de link."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/share.py:0
+msgid "With somebody else"
+msgstr "Met iemand anders"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_report__hours
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_report__places
+msgid "Without what is cancelled."
+msgstr "Zonder wat geannuleerd is."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/wizard/share.py:0
+msgid ""
+"Nobody is free at:\n"
+"%s"
+msgstr ""
+"Niemand is vrij op:\n"
+"%s"
+#: code:addons/pan_appointments/controllers/booking.py:0
+msgid "The check against robots did not work. Try again."
+msgstr "De controle tegen robots is niet gelukt. Probeer het opnieuw."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.booking_page
+msgid "Move or Cancel"
+msgstr "Verzetten of annuleren"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__embed_html
+msgid "HTML"
+msgstr "HTML"
+
+#. module: pan_appointments
+#: model:ir.model.fields,field_description:pan_appointments.field_pan_appointment_invite__embed_sites
+msgid "Websites"
+msgstr "Websites"
+
+#. module: pan_appointments
+#: model:ir.model.fields,help:pan_appointments.field_pan_appointment_invite__embed_sites
+msgid "Only these websites can show it, e.g. www.example.com. Empty: none."
+msgstr "Alleen deze websites kunnen het tonen, bijv. www.example.com. Leeg: geen."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/invite_embed.py:0
+msgid "\"%s\" is not a website, like www.example.com."
+msgstr "\"%s\" is geen website, zoals www.example.com."
+
+#. module: pan_appointments
+#. odoo-python
+#: code:addons/pan_appointments/models/invite_embed.py:0
+msgid "Fill in %s websites at most."
+msgstr "Vul hoogstens %s websites in."
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_embed
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share_embed
+msgid "On Another Website"
+msgstr "Op een andere website"
+
+#. module: pan_appointments
+#: model:ir.ui.view,name:pan_appointments.frame_layout
+msgid "Appointments in a Frame"
+msgstr "Afspraken in een kader"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_embed
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share_embed
+msgid "www.example.com"
+msgstr "www.example.com"
+
+#. module: pan_appointments
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_embed
+#: model_terms:ir.ui.view,arch_db:pan_appointments.invite_form_share_embed
+msgid "Get HTML"
+msgstr "HTML ophalen"
+
+#. module: pan_appointments
+#: model:ir.ui.view,name:pan_appointments.type_card
+msgid "Appointment: Card"
+msgstr "Afspraak: kaart"

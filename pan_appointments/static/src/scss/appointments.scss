@@ -1,0 +1,93 @@
+// Copyright 2026 Pantalytics B.V.
+// License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+.o_pan_appointments {
+    .o_pan_month {
+        table-layout: fixed;
+        border-collapse: separate;
+        border-spacing: 2px;
+        min-height: 280px;
+
+        &.o_pan_loading {
+            opacity: 0.5;
+        }
+
+        th {
+            font-weight: normal;
+        }
+    }
+
+    .o_pan_day,
+    .o_pan_full {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-width: 48px;
+        height: 44px;
+        margin: 0 auto;
+        padding: 0;
+    }
+
+    .o_pan_day:not(.btn-primary) {
+        background-color: rgba($primary, 0.1);
+        font-weight: bold;
+    }
+
+    .o_pan_full {
+        opacity: 0.6;
+    }
+
+    .o_pan_times {
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        max-height: 420px;
+        overflow-y: auto;
+
+        .btn {
+            padding-left: 0.25rem;
+            padding-right: 0.25rem;
+            white-space: nowrap;
+        }
+    }
+
+    .o_pan_type_image {
+        max-height: 200px;
+        object-fit: cover;
+    }
+
+    .o_pan_avatar {
+        width: 32px;
+        height: 32px;
+        object-fit: cover;
+    }
+
+    .o_pan_narrow {
+        max-width: 640px;
+    }
+
+    .o_pan_reason {
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    // Seen by nobody, filled in by robots
+    .o_pan_extra {
+        position: absolute;
+        left: -9999px;
+    }
+}
+
+// As high as what is on it: the page around the frame is told how much that is
+.o_pan_framed {
+    height: auto;
+    background: transparent;
+
+    #wrapwrap {
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+    }
+
+    .o_pan_times {
+        max-height: none;
+    }
+}

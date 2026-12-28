@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <menuitem id="menu_root" name="Appointments" web_icon="pan_appointments,static/description/icon.png" sequence="125" groups="base.group_user" />
+    <menuitem id="menu_bookings" parent="menu_root" action="booking_action" sequence="10" />
+    <menuitem id="menu_types" parent="menu_root" action="type_action" sequence="20" groups="group_user" />
+    <menuitem id="menu_links" parent="menu_root" action="invite_action" sequence="30" groups="group_user" />
+    <menuitem id="menu_config" parent="menu_root" name="Configuration" sequence="50" groups="group_manager" />
+    <menuitem id="menu_resources" parent="menu_config" action="resource_action" sequence="10" />
+    <menuitem id="menu_closed" parent="menu_config" action="leave_action" sequence="20" />
+    <menuitem id="menu_questions" parent="menu_config" action="question_action" sequence="30" />
+</odoo>

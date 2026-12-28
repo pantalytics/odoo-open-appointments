@@ -1,0 +1,128 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_appointments_crm
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 04:49+0000\n"
+"PO-Revision-Date: 2026-12-26 14:31+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_appointments_crm
+#: model:ir.model.fields,help:pan_appointments_crm.field_pan_appointment_type__same_salesperson
+msgid "A customer who has a salesperson gets that one, when they are free."
+msgstr "Een klant met een verkoper krijgt die verkoper, als die vrij is."
+
+#. module: pan_appointments_crm
+#: model:ir.model,name:pan_appointments_crm.model_pan_appointment_booking
+msgid "Appointment"
+msgstr "Afspraak"
+
+#. module: pan_appointments_crm
+#: model:ir.model,name:pan_appointments_crm.model_pan_appointment_invite
+msgid "Appointment Link"
+msgstr "Afspraaklink"
+
+#. module: pan_appointments_crm
+#: model:ir.model,name:pan_appointments_crm.model_pan_appointment_type
+msgid "Appointment Type"
+msgstr "Soort afspraak"
+
+#. module: pan_appointments_crm
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_crm_lead__pan_booking_ids
+#: model_terms:ir.ui.view,arch_db:pan_appointments_crm.lead_form
+msgid "Appointments"
+msgstr "Afspraken"
+
+#. module: pan_appointments_crm
+#: model_terms:ir.ui.view,arch_db:pan_appointments_crm.type_form
+msgid "CRM"
+msgstr "CRM"
+
+#. module: pan_appointments_crm
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_type__create_opportunity
+msgid "Create Opportunities"
+msgstr "Verkoopkansen maken"
+
+#. module: pan_appointments_crm
+#: model:ir.model,website_form_label:pan_appointments_crm.model_crm_lead
+msgid "Create an Opportunity"
+msgstr "Maak een verkoopkans"
+
+#. module: pan_appointments_crm
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_crm_lead__display_name
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_booking__display_name
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_invite__display_name
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_share__display_name
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_type__display_name
+msgid "Display Name"
+msgstr "Weergavenaam"
+
+#. module: pan_appointments_crm
+#: model:ir.model.fields,help:pan_appointments_crm.field_pan_appointment_type__team_id
+msgid "Empty: the team of the salesperson."
+msgstr "Leeg: het team van de verkoper."
+
+#. module: pan_appointments_crm
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_booking__had_opportunity
+msgid "Had Opportunity"
+msgstr "Had een verkoopkans"
+
+#. module: pan_appointments_crm
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_crm_lead__id
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_booking__id
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_invite__id
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_share__id
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_type__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_appointments_crm
+#: model:ir.model,name:pan_appointments_crm.model_crm_lead
+msgid "Lead"
+msgstr "Lead"
+
+#. module: pan_appointments_crm
+#: model_terms:ir.ui.view,arch_db:pan_appointments_crm.type_form
+msgid "Of the salesperson"
+msgstr "Van de verkoper"
+
+#. module: pan_appointments_crm
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_booking__opportunity_id
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_invite__opportunity_id
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_share__opportunity_id
+msgid "Opportunity"
+msgstr "Verkoopkans"
+
+#. module: pan_appointments_crm
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_type__same_salesperson
+msgid "Own Salesperson First"
+msgstr "Eigen verkoper eerst"
+
+#. module: pan_appointments_crm
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_crm_lead__pan_booking_count
+msgid "Pan Booking Count"
+msgstr "Aantal afspraken"
+
+#. module: pan_appointments_crm
+#: model:ir.model.fields,field_description:pan_appointments_crm.field_pan_appointment_type__team_id
+msgid "Sales Team"
+msgstr "Verkoopteam"
+
+#. module: pan_appointments_crm
+#: model:ir.model,name:pan_appointments_crm.model_pan_appointment_share
+msgid "Share Appointment Times"
+msgstr "Tijden voor een afspraak delen"
+
+#. module: pan_appointments_crm
+#: model_terms:ir.ui.view,arch_db:pan_appointments_crm.lead_form
+msgid "Share Times"
+msgstr "Tijden delen"

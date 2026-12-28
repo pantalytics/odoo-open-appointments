@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Pantalytics B.V.
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="cancel_form" model="ir.ui.view">
+        <field name="name">pan.appointment.cancel.form</field>
+        <field name="model">pan.appointment.cancel</field>
+        <field name="arch" type="xml">
+            <form string="Cancel Appointment">
+                <group>
+                    <field name="booking_ids" invisible="1" />
+                    <field name="reason" placeholder="The customer reads this" />
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Cancel Appointment" class="btn-primary" data-hotkey="q" />
+                    <button special="cancel" string="Discard" class="btn-secondary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
