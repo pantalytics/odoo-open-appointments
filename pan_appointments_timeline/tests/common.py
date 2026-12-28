@@ -25,6 +25,9 @@ class TimelineCase(MailCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # Demo data has appointments of its own, with their people on the timeline.
+        (cls.env["pan.appointment.type"].search([]) - cls.kind).active = False
+        cls.env["pan.appointment.resource"].search([]).active = False
         cls.desk = cls._user("desk", "pan_appointments.group_user")
         cls.boss = cls._user("boss", "pan_appointments.group_manager")
         cls.two = cls._resource("Two", capacity=2, sequence=1)
