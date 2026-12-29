@@ -7,6 +7,17 @@
     "category": "Services/Appointment",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-appointments",
+    "description": """
+<h3>Open source and community</h3>
+<p>Open Appointments is open source (LGPL-3). Discuss, report issues and contribute on GitHub:</p>
+<ul>
+<li><a href="https://github.com/pantalytics/odoo-open-appointments" target="_blank">Repository</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-appointments/issues" target="_blank">Issues</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-appointments/discussions" target="_blank">Discussions</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-appointments/pulls" target="_blank">Pull requests</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-appointments/blob/main/CONTRIBUTING.md" target="_blank">CONTRIBUTING.md</a></li>
+</ul>
+""",
     "license": "LGPL-3",
     "depends": ["calendar", "portal", "resource"],
     "data": [
